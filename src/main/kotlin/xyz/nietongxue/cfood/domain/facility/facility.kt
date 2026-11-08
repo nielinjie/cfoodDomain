@@ -55,6 +55,10 @@ class HouseService(
     }
 
     val facilities: MutableList<Facility> = mutableListOf()
+
+    /**
+     * 座位上坐着谁？
+     */
     val seats: MutableMap<Port, Id> = mutableMapOf()
 }
 

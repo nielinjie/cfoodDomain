@@ -61,6 +61,9 @@
                     <compilerPlugins>
                         <plugin>spring</plugin>
                     </compilerPlugins>
+                    <args>
+                        <arg>-XXLanguage:+ContextParameters</arg>
+                    </args>
                 </configuration>
             </plugin>
             <plugin>

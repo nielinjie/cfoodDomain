@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.patron
 
 import xyz.nietongxue.cfood.domain.Location
+import xyz.nietongxue.cfood.domain.World
 import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.move.Speed
@@ -18,8 +19,10 @@ import xyz.nietongxue.common.base.Id
  */
 
 class Mouth(
-    id: Id
-) : Patron, Actor(id) {
+    id: Id,
+    world: World
+
+) : Patron, Actor(id, world) {
     init {
 
         queue.addAll(

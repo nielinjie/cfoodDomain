@@ -25,8 +25,8 @@ class Stove(
     val orchestrateService: OrchestrateService,
     val objectService: ObjectService,
     val logisticService: LogisticService,
-    val world: World
-) : Actor(id),Station, OperationTaskHandle {
+    world: World
+) : Actor(id,world),Station, OperationTaskHandle {
     val logger = LoggerFactory.getLogger(this::class.java)!!
     override var task: OperationTask? = null
 

@@ -2,6 +2,7 @@ package xyz.nietongxue.cfood.domain.action
 
 import arrow.core.Either
 import org.slf4j.LoggerFactory
+import xyz.nietongxue.cfood.domain.World
 
 /**
  * 对 action queue 的操作。
@@ -33,6 +34,10 @@ interface ActionOperation {
         }
     }
 
+    /**
+     * 追加在最后。
+     *
+     */
     data class Append(val actions: List<Action>) : ActionOperation {
         constructor(vararg actions: Action) : this(actions.toList())
 
@@ -43,7 +48,7 @@ interface ActionOperation {
 
     /**
      * 移动到队尾，一般用在一个周期性动作完成一次。等待下一个周期再执行。
-     * 比如各种 listen。
+     * 比如各种 listen。没有 hear 到东西的时候。
      */
     data class MoveToEnd(val action: Action) : ActionOperation {
         override fun doWithQueue(queue: MutableList<Action>) {
@@ -53,7 +58,8 @@ interface ActionOperation {
     }
 
     /**
-     * 循环监听，将 listenAction 插入到 toActions 后面。
+     * 派生一些到队尾，并把自己放到队尾。
+     * 类似循环监听，将 listenAction 插入到 toActions 后面。
      * 一般用在“找 task”模式 -
      *  1. 找 task，
      *  2. task 被分解为解决动作。
@@ -66,6 +72,7 @@ interface ActionOperation {
         }
     }
 }
+
 
 interface Action
 
@@ -84,7 +91,8 @@ class ActionGroup(val seq: List<Action>, exceptionAction: Action) { //TODO 支�
  * 使用 action 实现动作的对象。
  */
 abstract class Actor(
-    val id: String
+    val id: String,
+    val world: World
 ) {
     val queue: MutableList<Action> = mutableListOf()
     val history: MutableList<Action> = mutableListOf()
@@ -102,14 +110,14 @@ abstract class Actor(
     }
 
     fun doOneAction(action: Action): ActionResult {
-        for (worker in abilities) {
-            when (val result = worker.act(action)) {
-                is Either.Left<*> -> continue
-                is Either.Right<*> -> return result.value as ActionResult
+        context(world.localMap!!) {
+            for (worker in abilities) {
+                when (val result = worker.act(action)) {
+                    is Either.Left<*> -> continue
+                    is Either.Right<*> -> return result.value as ActionResult
+                }
             }
+            error("no worker for $action")
         }
-        error("no worker for $action")
     }
-
-
 }

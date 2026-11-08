@@ -3,6 +3,7 @@ package xyz.nietongxue.cfood.domain.staff
 import xyz.nietongxue.cfood.domain.CheckTaskAction
 import xyz.nietongxue.cfood.domain.Location
 import xyz.nietongxue.cfood.domain.ObjectService
+import xyz.nietongxue.cfood.domain.World
 import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.carry.Carriable
@@ -11,7 +12,6 @@ import xyz.nietongxue.cfood.domain.logistic.LogisticAbility
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.logistic.LogisticTask
 import xyz.nietongxue.cfood.domain.logistic.TaskHandle
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
@@ -27,8 +27,8 @@ class Waiter(
     val objectService: ObjectService,
     val logisticService: LogisticService,
     id: Id = v7(),
-    val localMap: GameMap,
-) : Actor(id), Movable, Carriable, TaskHandle<LogisticTask>, Staff {
+    world: World
+) : Actor(id,world), Movable, Carriable, TaskHandle<LogisticTask>, Staff {
 
     fun init() {
         queue.add(CheckTaskAction)
@@ -45,7 +45,7 @@ class Waiter(
     override val abilities: List<Ability> = listOf(
         MoveAbility(this, objectService),
         CarryAbility(this, objectService),
-        LogisticAbility(this, logisticService, objectService, localMap)
+        LogisticAbility(this, logisticService, objectService, world.localMap!!)
     )
 
 

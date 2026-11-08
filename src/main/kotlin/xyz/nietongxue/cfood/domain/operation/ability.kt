@@ -6,10 +6,10 @@ import arrow.core.right
 import xyz.nietongxue.cfood.domain.*
 import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
+import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.common.base.stuff
-import xyz.nietongxue.common.response.ResponseChainResult
 
 
 interface OperationHandler {
@@ -44,7 +44,8 @@ class OperateAbility(
         )
     }
 
-    override fun act(action: Action): Either<ResponseChainResult.NotMe, ActionResult> {
+    context(map: GameMap)
+    override fun act(action: Action): DoAction {
         return when (action) {
             //处理操作本身的能力。
             is RequestInputAction -> {

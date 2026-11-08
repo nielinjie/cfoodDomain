@@ -1,6 +1,5 @@
 package xyz.nietongxue.cfood.domain.logistic
 
-import arrow.core.Either
 import arrow.core.right
 import xyz.nietongxue.cfood.domain.CheckTaskAction
 import xyz.nietongxue.cfood.domain.Location
@@ -19,7 +18,6 @@ import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.MoveAction
 import xyz.nietongxue.cfood.domain.move.PathPlan
 import xyz.nietongxue.common.base.Id
-import xyz.nietongxue.common.response.ResponseChainResult.NotMe
 
 class LogisticAbility(
     val actor: Actor,
@@ -73,7 +71,8 @@ class LogisticAbility(
     }
 
 
-    override fun act(action: Action): Either<NotMe, ActionResult> {
+    context(map: GameMap)
+    override fun act(action: Action): DoAction {
 
         return if (actor is TaskHandle<*>) when (action) {
             is TaskStateUpdate -> {

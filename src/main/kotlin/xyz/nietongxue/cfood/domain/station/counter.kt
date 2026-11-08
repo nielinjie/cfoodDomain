@@ -1,15 +1,11 @@
 package xyz.nietongxue.cfood.domain.station
 
-import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
 import xyz.nietongxue.cfood.domain.*
-import xyz.nietongxue.cfood.domain.action.Ability
-import xyz.nietongxue.cfood.domain.action.Action
-import xyz.nietongxue.cfood.domain.action.ActionOperation
-import xyz.nietongxue.cfood.domain.action.ActionResult
-import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.facility.Port
+import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.operation.CheckInputAction
 import xyz.nietongxue.common.base.Id
 import xyz.nietongxue.common.base.Name
@@ -30,11 +26,12 @@ class Counter(
     override val ports: List<Port>,
     val objectService: ObjectService,
     val orderService: OrderService,
-    val productService: ProductService
-) : Actor(id),Station {
+    val productService: ProductService, world: World
+) : Actor(id, world), Station {
     override val abilities: List<Ability> = listOf(
         object : Ability() {
-            override fun act(action: Action): Either<ResponseChainResult.NotMe, ActionResult> {
+            context(map: GameMap)
+            override fun act(action: Action): DoAction {
                 return when (action) {
                     is CheckInputAction -> {
                         val objects = objectService.getByOwner(id)

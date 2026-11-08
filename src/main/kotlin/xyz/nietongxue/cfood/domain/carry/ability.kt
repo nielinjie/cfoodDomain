@@ -1,15 +1,16 @@
 package xyz.nietongxue.cfood.domain.carry
 
-import arrow.core.Either
-import arrow.core.right
 import xyz.nietongxue.cfood.domain.ObjectService
-import xyz.nietongxue.cfood.domain.action.*
+import xyz.nietongxue.cfood.domain.action.Ability
+import xyz.nietongxue.cfood.domain.action.Action
+import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.Movable
-import xyz.nietongxue.common.response.ResponseChainResult
 
 class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability() {
 
-    override fun act(action: Action): Either<ResponseChainResult.NotMe, ActionResult> {
+    context(map: GameMap)
+    override fun act(action: Action): DoAction {
         return if (actor is Movable && actor is Carriable)
             when (action) {
                 is LoadAction -> {
@@ -18,9 +19,9 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                     require(objectService.getLocation(action.obj).samePosition(actor.location))
                     actor.carrying = action.obj
                     objectService.lock(action.obj, actor.id)
-                    ActionResult(ActionOperation.Consume).also {
+                    finish().also {
                         logging.info("载入对象 - ${action.obj}")
-                    }.right()
+                    }
                 }
 
                 is UnloadAction -> {
@@ -29,9 +30,9 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                     val obj = actor.carrying
                     actor.carrying = null
                     objectService.release(obj!!, actor.id)
-                    ActionResult(ActionOperation.Consume).also {
+                    finish().also {
                         logging.info("卸载对象 - $obj")
-                    }.right()
+                    }
                 }
 
                 is TransformAction -> {
@@ -41,9 +42,9 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                     val obj = actor.carrying
                     actor.carrying = null
                     objectService.transfer(obj!!, action.accepter.id, actor.id)
-                    ActionResult(ActionOperation.Consume).also {
+                    finish().also {
                         logging.info("转交对象 - $obj to ${action.accepter.id}")
-                    }.right()
+                    }
                 }
 
                 else -> notMe

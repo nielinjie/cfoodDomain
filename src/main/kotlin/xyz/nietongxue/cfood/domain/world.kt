@@ -67,12 +67,14 @@ class World(
                             ports = it.ports,
                             objectService = objectService,
                             orderService = orderService,
-                            productService = objectService.productService
+                            productService = objectService.productService,
+                            world = this
                         ).also {
                             it.init()
                         }
                     )
                 }
+
                 "Storage" -> {
                     houseService.facilities.add(
                         Storage(
@@ -91,7 +93,7 @@ class World(
                 Carrier(
                     objectService = objectService,
                     logisticService = logisticService,
-                    localMap = localMap
+                    world = this
                 ).also { c ->
                     c.location = Location.XY(it.location.x, it.location.y)
                     c.init()

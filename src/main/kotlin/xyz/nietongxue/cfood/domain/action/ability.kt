@@ -5,6 +5,7 @@ import arrow.core.left
 import arrow.core.right
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.common.base.Record
 import xyz.nietongxue.common.response.ResponseChainResult
 
@@ -17,12 +18,55 @@ import xyz.nietongxue.common.response.ResponseChainResult
 abstract class Ability {
     typealias DoAction = Either<ResponseChainResult.NotMe, ActionResult>
 
+    context(map: GameMap)
     abstract fun act(action: Action): DoAction
     val notMe = ResponseChainResult.NotMe.left()
     val logging = ActionLogging
+
+    fun ActionResult.done(): DoAction {
+        return this.right()
+    }
+
     fun ActionOperation.done(): DoAction {
         return ActionResult(this).right()
     }
+
+    fun List<ActionOperation>.done(): DoAction {
+        return ActionResult(this).right()
+    }
+
+    /**
+     * 当前动作完成。放到最后等待。比如循环监听类动作。
+     */
+    fun Action.nextTurn() = ActionResult(ActionOperation.MoveToEnd(this)).done()
+
+    /**
+     * 当前动作完成。放到最后等待。比如循环监听类动作。
+     */
+    fun Action.nextTurn(toActions: List<Action>) =
+        ActionResult(ActionOperation.ListenLoop(toActions, this)).done()
+
+    /**
+     * 当前动作完成。下一件。
+     */
+    fun finish() = ActionResult(ActionOperation.Consume).done()
+
+    /**
+     * 改变动作，比如分解了当前动作，变成一波步骤动作。
+     */
+
+    fun changeTo(vararg toActions: Action) = ActionResult(ActionOperation.ReplaceHead(toActions.toList())).done()
+
+    /**
+     * 插入动作，然后继续做同一件事。比如插入一些前置条件动作，然后再试。
+     */
+    fun Action.insert(vararg toActions: Action) = changeTo(*toActions, this)
+
+    /**
+     * 继续做同一件事。
+     */
+    fun Action.keep() = ActionResult(ActionOperation.ReplaceHead(listOf(this))).done()
+
 }
 
 object ActionLogging : Logging() {
