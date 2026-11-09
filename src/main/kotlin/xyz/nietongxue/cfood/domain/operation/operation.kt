@@ -23,8 +23,8 @@ data class Operation(
 ) : HasId {
     /**
      * 检查输入,
-     * 如果满足，返回 objectId，
-     * 否则返回 缺少的 productId
+     * 如果满足，返回 objectId，right
+     * 否则返回 缺少的 productId, left
      */
     fun checkInput(existed: List<Object>): Either<String, List<Object>> {
         val existedPair = existed.map { it.productId to it.id }.toMutableSet()

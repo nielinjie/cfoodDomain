@@ -19,9 +19,7 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                     require(objectService.getLocation(action.obj).samePosition(actor.location))
                     actor.carrying = action.obj
                     objectService.lock(action.obj, actor.id)
-                    finish().also {
-                        logging.info("载入对象 - ${action.obj}")
-                    }
+                    finish().event("载入对象 - ${action.obj}")
                 }
 
                 is UnloadAction -> {
@@ -30,9 +28,7 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                     val obj = actor.carrying
                     actor.carrying = null
                     objectService.release(obj!!, actor.id)
-                    finish().also {
-                        logging.info("卸载对象 - $obj")
-                    }
+                    finish().event("卸载对象 - $obj")
                 }
 
                 is TransformAction -> {
@@ -42,9 +38,7 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                     val obj = actor.carrying
                     actor.carrying = null
                     objectService.transfer(obj!!, action.accepter.id, actor.id)
-                    finish().also {
-                        logging.info("转交对象 - $obj to ${action.accepter.id}")
-                    }
+                    finish().event("转交对象 - $obj to ${action.accepter.id}")
                 }
 
                 else -> notMe

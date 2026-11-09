@@ -14,11 +14,11 @@ class TakeSeatAbility(val patron: Patron, val houseService: HouseService, val wo
             is FindSeatAction -> {
                 val seat = houseService.findSeat(patron)
                 if (seat == null)
-                    action.keep()
+                    action.keep().trace("没有找到座位")
                 else {
                     val move = patron.moveTo(seat.position())
                     val seatDown = TryTakeSeatAction(seat)
-                    changeTo(move, seatDown)
+                    changeTo(move, seatDown).trace("找到，将移动到座位")
                 }
             }
 
@@ -27,14 +27,14 @@ class TakeSeatAbility(val patron: Patron, val houseService: HouseService, val wo
                 if (action.port.position() == patron.location.position()) {
                     if (houseService.seatAvailable(action.port)) {
                         houseService.takeSeat(action.port, patron.id)
-                        finish()
+                        finish().event("已落座")
                     } else {
-                        action.keep()
+                        action.keep().trace("座位已被占用") //TODO 应该是重新找座位。
                     }
                 } else {
                     action.insert(
                         patron.moveTo(action.port.position())
-                    )
+                    ).trace("将移动到座位")
                 }
             }
 

@@ -1,14 +1,11 @@
 package xyz.nietongxue.cfood.domain.logistic
 
-import arrow.core.right
 import xyz.nietongxue.cfood.domain.CheckTaskAction
 import xyz.nietongxue.cfood.domain.Location
 import xyz.nietongxue.cfood.domain.ObjectService
 import xyz.nietongxue.cfood.domain.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
-import xyz.nietongxue.cfood.domain.action.ActionOperation.*
-import xyz.nietongxue.cfood.domain.action.ActionResult
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.carry.LoadAction
 import xyz.nietongxue.cfood.domain.carry.TransformAction
@@ -77,42 +74,29 @@ class LogisticAbility(
         return if (actor is TaskHandle<*>) when (action) {
             is TaskStateUpdate -> {
                 require(actor.task != null)
-                logging.info("任务执行完成 - ${action.taskId}")
                 logisticService.finish(actor.task!!)
                 actor.task = null
-                ActionResult(Consume)
-                    .right()
+                finish().event("任务执行完成 - ${action.taskId}")
             }
 
             is CheckTaskAction -> {
-                (if (actor.task != null) ActionResult(
-                    MoveToEnd(
-                        action
-                    )
-                )
+                if (actor.task != null) action.nextTurn().trace("已有任务")
                 else {
                     val task = logisticService.dispatch(actor.id)
                     require(actor is Movable)
                     if (task != null) {
                         (actor as TaskHandle<LogisticTask>).task = task
-                        logging.info("接受任务 - $task")
-                        ActionResult(
-                            ListenLoop(
-                                when (task) {
-                                    is LogisticUnloadTask -> task.toActions(actor)
-                                    is LogisticTransformTask -> task.toActions(actor)
-                                    else -> error("unknown task type")
-                                }, action
-                            )
-                        )
+                        action.nextTurn(
+                            when (task) {
+                                is LogisticUnloadTask -> task.toActions(actor)
+                                is LogisticTransformTask -> task.toActions(actor)
+                                else -> error("unknown task type")
+                            }
+                        ).event("接受任务 - $task")
                     } else {
-                        ActionResult(
-                            MoveToEnd(
-                                action
-                            )
-                        )
+                        action.nextTurn().trace("没有可以承担的任务")
                     }
-                }).right()
+                }
             }
 
             else -> notMe

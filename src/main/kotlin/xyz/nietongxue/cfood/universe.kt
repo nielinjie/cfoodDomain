@@ -12,7 +12,7 @@ import java.util.concurrent.ScheduledFuture
 class Universe(
     val world: World,
     val taskScheduler: TaskScheduler,
-    val universeConfig: UniverseConfig
+    universeConfig: UniverseConfig
 ) {
     val timeStep: Int = universeConfig.timeStep
 
@@ -40,12 +40,12 @@ class Universe(
 @Component
 class UniverseConfig(
 
-){
+) {
     // 后台步长
     // 跟广播频率有关系，后台步长跟广播频率相同时最顺滑。
     // 如果关播频率大于步长，比如 2 倍。
     // 则相当于丢掉一个步长，此时获得的 speed 是其中一个步长的 speed，不是两个步长的 speed。
 
     val timeStep: Int = 500
-    val broadcastStep:Int = 500
+    val broadcastStep: Int = 500
 }

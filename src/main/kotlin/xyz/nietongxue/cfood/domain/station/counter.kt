@@ -1,16 +1,15 @@
 package xyz.nietongxue.cfood.domain.station
 
-import arrow.core.left
-import arrow.core.right
 import xyz.nietongxue.cfood.domain.*
-import xyz.nietongxue.cfood.domain.action.*
+import xyz.nietongxue.cfood.domain.action.Ability
+import xyz.nietongxue.cfood.domain.action.Action
+import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.facility.Port
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.operation.CheckInputAction
 import xyz.nietongxue.common.base.Id
 import xyz.nietongxue.common.base.Name
 import xyz.nietongxue.common.base.v7
-import xyz.nietongxue.common.response.ResponseChainResult
 
 
 /**
@@ -39,16 +38,16 @@ class Counter(
                         grouped.forEach { (orderId, objects) ->
                             val order = orderService.orders.find { it.id == orderId }!!
                             if (order.satisfy(objectService, productService, objects)) {
-                                logging.info("订单完成 - $order")
+                                logging.trace("订单完成 - $order")
                                 orderService.finish(order)
-                                logging.info("Object输出 - ${objects.map { it.id }}")
+                                logging.trace("Object输出 - ${objects.map { it.id }}")
                                 objectService.output(objects)
                             }
                         }
-                        ActionResult(ActionOperation.MoveToEnd(action)).right()
+                       action.nextTurn().trace("订单检查完成")
                     }
 
-                    else -> ResponseChainResult.NotMe.left()
+                    else -> notMe
                 }
             }
         }

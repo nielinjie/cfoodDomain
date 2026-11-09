@@ -52,32 +52,25 @@ class OperateAbility(
                 require(operationTaskHandle.task != null)
                 operationTaskHandle.task!!.operation.consume.group().forEach { (productId, quantity) ->
                     logisticService.logisticTransformRequest(productId, quantity, operationTaskHandle as Station).also {
-                        logging.info("提交物流请求 - $it")
+                        logging.event("提交物流请求 - $it")
                     }
                 }
-                ActionResult(ActionOperation.Consume).right()
+                finish()
             }
 
             is CheckInputAction -> {
                 if (operationTaskHandle.task == null) return ActionResult(ActionOperation.Consume).right()
                 val existed = objectService.getByOwner(actor.id)
                 when (val checkInput = operationTaskHandle.task!!.operation.checkInput(existed)) {
-                    is Either.Left -> ActionResult(ActionOperation.MoveToEnd(action)).right().also {
-                        logging.info("check input not satisfied - ${checkInput.left()}")
-                    }
+                    is Either.Left -> action.nextTurn().trace("check input not satisfied - ${checkInput.left()}")
 
                     is Either.Right -> {
                         checkInput.value.forEach {
                             objectService.consume(it.id, actor.id)
                         }
-                        ActionResult(
-                            ActionOperation.ListenLoop(
-                                operationTaskHandle.task!!.operation.toActions(checkInput.value),
-                                action
-                            )
-                        ).right().also {
-                            logging.info("check input done.")
-                        }
+                        action.nextTurn(
+                            operationTaskHandle.task!!.operation.toActions(checkInput.value),
+                        ).event("输入已满足")
                     }
                 }
             }
@@ -88,37 +81,33 @@ class OperateAbility(
                 val time = System.currentTimeMillis() - startedTime
                 val progress = (time.toDouble() / operation.time.toMillis()) * 100
                 if (progress >= 100) {
-                    logging.info("任务完成 - ${action.operation}")
                     val product = operation.product
                     objectService.product(product.id, 1, hasLocation.location, stuff("orderId" to operation.orderId))
                     logisticService.logisticTransformRequest(product.id, 1, world.getStation("counter")!!)
-                    ActionResult(ActionOperation.Consume).right()
+                    finish().event("任务完成 - ${action.operation}")
                 } else {
-                    logging.info("任务进行中 - ${action.operation}, progress = $progress")
-                    ActionResult(ActionOperation.ReplaceHead(action.also {
+                    action.also {
                         it.progress = progress.toInt()
-                    })).right()
+                    }.keep().trace("任务进行中 - ${action.operation}, progress = $progress")
                 }
             }
             //处理关于任务执行的能力。
             is TaskStateUpdate -> {
                 require(operationTaskHandle.task != null)
-                logging.info("任务执行完成 - ${action.taskId}")
                 orchestrateService.finish(operationTaskHandle.task!!)
                 operationTaskHandle.task = null
-                ActionResult(ActionOperation.Consume).right()
+                finish().event("任务执行完成 - ${action.taskId}")
             }
 
             is CheckTaskAction -> {
-                (if (operationTaskHandle.task != null) ActionResult(ActionOperation.MoveToEnd(action))
+                if (operationTaskHandle.task != null) action.nextTurn().trace("已有任务进行中")
                 else {
                     val task = orchestrateService.dispatch(actor.id)
                     if (task != null) {
                         operationTaskHandle.task = task
-                        logging.info("接受任务 - $task")
-                        ActionResult(ActionOperation.ListenLoop(task.toActions(), action))
-                    } else ActionResult(ActionOperation.MoveToEnd(action))
-                }).right()
+                        action.nextTurn(task.toActions()).event("接受任务 - $task")
+                    } else action.nextTurn().trace("无任务可接")
+                }
             }
 
             else -> {

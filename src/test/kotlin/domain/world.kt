@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.test.context.TestConstructor
 import org.springframework.test.context.TestConstructor.AutowireMode
 import xyz.nietongxue.cfood.Main
+import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.map.SimpleMap
 import java.time.LocalDateTime
@@ -17,7 +18,7 @@ import java.time.LocalDateTime
 class WorldTest(
     val world: World,
     val objectService: ObjectService,
-    val logisticService: xyz.nietongxue.cfood.domain.logistic.LogisticService,
+    val logisticService: LogisticService,
     productService: ProductService,
     routingService: RoutingService,
     bomService: BOMService,

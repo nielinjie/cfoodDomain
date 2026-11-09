@@ -6,6 +6,7 @@ import arrow.core.right
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import xyz.nietongxue.cfood.domain.map.GameMap
+import xyz.nietongxue.common.base.LogLevel
 import xyz.nietongxue.common.base.Record
 import xyz.nietongxue.common.response.ResponseChainResult
 
@@ -20,8 +21,21 @@ abstract class Ability {
 
     context(map: GameMap)
     abstract fun act(action: Action): DoAction
+
     val notMe = ResponseChainResult.NotMe.left()
     val logging = ActionLogging
+
+    fun DoAction.event(message: String): DoAction {
+        return this.also {
+            logging.event(message)
+        }
+    }
+
+    fun DoAction.trace(message: String): DoAction {
+        return this.also {
+            logging.trace(message)
+        }
+    }
 
     fun ActionResult.done(): DoAction {
         return this.right()
@@ -71,14 +85,18 @@ abstract class Ability {
 
 object ActionLogging : Logging() {
     override val logger = LoggerFactory.getLogger(this::class.java)!!
-
 }
 
 abstract class Logging {
     val records = mutableListOf<Record<String>>()
     abstract val logger: Logger
-    fun info(msg: String) {
-        records.add(Record(msg))
-        logger.info(msg)
+    fun trace(msg: String) {
+        records.add(Record(msg, level = LogLevel.TRACE))
+        logger.trace(msg)
+    }
+
+    fun event(message: String) {
+        records.add(Record(message, level = LogLevel.INFO))
+        logger.info(message)
     }
 }
