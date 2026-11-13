@@ -3,11 +3,13 @@ package xyz.nietongxue.cfood.domain.patron
 import xyz.nietongxue.cfood.domain.World
 import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
+import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.facility.HouseService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.moveTo
 
-class TakeSeatAbility(val patron: Patron, val houseService: HouseService, val world: World) : Ability() {
+class TakeSeatAbility(val actor: Actor, val patron: Patron, val houseService: HouseService, val world: World) :
+    Ability() {
     context(map: GameMap)
     override fun act(action: Action): DoAction {
         return when (action) {
@@ -27,7 +29,7 @@ class TakeSeatAbility(val patron: Patron, val houseService: HouseService, val wo
                 if (action.port.position() == patron.location.position()) {
                     if (houseService.seatAvailable(action.port)) {
                         houseService.takeSeat(action.port, patron.id)
-                        finish().event("已落座")
+                        finish().event(actor.id, "已落座")
                     } else {
                         action.keep().trace("座位已被占用") //TODO 应该是重新找座位。
                     }

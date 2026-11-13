@@ -76,7 +76,10 @@ interface ActionOperation {
 
 interface Action
 
-data class ActionResult(val effects: List<ActionOperation>) {
+data class ActionResult(
+    val effects: List<ActionOperation>,
+    val stepPass: Boolean = true // 此步过去，否则下一步继续在此时间内。也就是此步不花单独的时间。
+) {
     constructor(vararg effects: ActionOperation) : this(effects.toList())
 }
 
@@ -106,6 +109,7 @@ abstract class Actor(
             it.effects.forEach {
                 it.doWithQueue(queue)
             }
+            if (!it.stepPass) tick()
         }
     }
 

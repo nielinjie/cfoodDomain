@@ -15,6 +15,7 @@ import xyz.nietongxue.cfood.domain.logistic.TaskHandle
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.common.base.Id
+import xyz.nietongxue.common.base.Name
 import xyz.nietongxue.common.base.v7
 
 /**
@@ -33,6 +34,7 @@ import xyz.nietongxue.common.base.v7
  */
 
 class Carrier(
+    override val name: Name,
     val objectService: ObjectService,
     val logisticService: LogisticService,
     id: Id = v7(),

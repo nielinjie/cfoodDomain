@@ -3,20 +3,17 @@ package xyz.nietongxue.cfood.domain.action
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
+import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.map.GameMap
-import xyz.nietongxue.common.base.LogLevel
-import xyz.nietongxue.common.base.Record
 import xyz.nietongxue.common.response.ResponseChainResult
-
 
 /**
  * 对特定 action 动作的实现。
  * 对 Action 的处理，体现了 Actor 的能力，所以叫 ability
  */
 
-abstract class Ability {
+abstract class Ability(
+) {
     typealias DoAction = Either<ResponseChainResult.NotMe, ActionResult>
 
     context(map: GameMap)
@@ -28,6 +25,11 @@ abstract class Ability {
     fun DoAction.event(message: String): DoAction {
         return this.also {
             logging.event(message)
+        }
+    }
+    fun DoAction.event(actor:String, message: String, vararg objs: String): DoAction {
+        return this.also {
+            logging.event(actor, message, objs.toList())
         }
     }
 
@@ -83,20 +85,3 @@ abstract class Ability {
 
 }
 
-object ActionLogging : Logging() {
-    override val logger = LoggerFactory.getLogger(this::class.java)!!
-}
-
-abstract class Logging {
-    val records = mutableListOf<Record<String>>()
-    abstract val logger: Logger
-    fun trace(msg: String) {
-        records.add(Record(msg, level = LogLevel.TRACE))
-        logger.trace(msg)
-    }
-
-    fun event(message: String) {
-        records.add(Record(message, level = LogLevel.INFO))
-        logger.info(message)
-    }
-}

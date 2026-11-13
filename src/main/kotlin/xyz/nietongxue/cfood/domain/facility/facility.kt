@@ -36,11 +36,19 @@ class HouseService(
 
 ) {
 
-    fun findSeat(hasLocation: HasLocation, strategy: SeatFindingStrategy = SeatFindingStrategy.RandomSeatFindingStrategy): Port? {
+    fun getFacility(id: Id): Facility? {
+        return facilities.find { it.id == id }
+    }
+
+    fun findSeat(
+        hasLocation: HasLocation,
+        strategy: SeatFindingStrategy = SeatFindingStrategy.RandomSeatFindingStrategy
+    ): Port? {
         return facilities.filterIsInstance<Table>().flatMap { it.ports }.firstOrNull { port ->
             seats[port] == null
         }
     }
+
     fun seatAvailable(port: Port): Boolean {
         return seats[port] == null
     }

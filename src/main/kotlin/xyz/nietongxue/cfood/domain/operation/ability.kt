@@ -50,12 +50,10 @@ class OperateAbility(
             //处理操作本身的能力。
             is RequestInputAction -> {
                 require(operationTaskHandle.task != null)
-                operationTaskHandle.task!!.operation.consume.group().forEach { (productId, quantity) ->
-                    logisticService.logisticTransformRequest(productId, quantity, operationTaskHandle as Station).also {
-                        logging.event("提交物流请求 - $it")
-                    }
+                val tasks = operationTaskHandle.task!!.operation.consume.group().map { (productId, quantity) ->
+                    logisticService.logisticTransformRequest(productId, quantity, operationTaskHandle as Station)
                 }
-                finish()
+                finish().event(actor.id, "提交材料请求", *tasks.toTypedArray())
             }
 
             is CheckInputAction -> {
@@ -84,7 +82,7 @@ class OperateAbility(
                     val product = operation.product
                     objectService.product(product.id, 1, hasLocation.location, stuff("orderId" to operation.orderId))
                     logisticService.logisticTransformRequest(product.id, 1, world.getStation("counter")!!)
-                    finish().event("任务完成 - ${action.operation}")
+                    finish().event(actor.id, "任务完成 - ${action.operation}")
                 } else {
                     action.also {
                         it.progress = progress.toInt()
@@ -96,7 +94,7 @@ class OperateAbility(
                 require(operationTaskHandle.task != null)
                 orchestrateService.finish(operationTaskHandle.task!!)
                 operationTaskHandle.task = null
-                finish().event("任务执行完成 - ${action.taskId}")
+                finish().event(actor.id, "任务执行完成", action.taskId)
             }
 
             is CheckTaskAction -> {
@@ -105,7 +103,7 @@ class OperateAbility(
                     val task = orchestrateService.dispatch(actor.id)
                     if (task != null) {
                         operationTaskHandle.task = task
-                        action.nextTurn(task.toActions()).event("接受任务 - $task")
+                        action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
                     } else action.nextTurn().trace("无任务可接")
                 }
             }

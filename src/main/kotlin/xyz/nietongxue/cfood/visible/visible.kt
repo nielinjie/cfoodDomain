@@ -1,11 +1,9 @@
 package xyz.nietongxue.cfood.visible
 
-import com.fasterxml.jackson.annotation.JsonIgnore
 import org.springframework.stereotype.Service
-import xyz.nietongxue.cfood.UniverseConfig
 import xyz.nietongxue.cfood.domain.ObjectService
 import xyz.nietongxue.cfood.domain.Position
-import xyz.nietongxue.cfood.domain.Size
+import xyz.nietongxue.cfood.domain.ProductService
 import xyz.nietongxue.cfood.domain.facility.HouseService
 import xyz.nietongxue.cfood.domain.facility.Storage
 import xyz.nietongxue.cfood.domain.facility.Table
@@ -15,9 +13,6 @@ import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.staff.StaffService
 import xyz.nietongxue.cfood.domain.station.Counter
 import xyz.nietongxue.cfood.domain.station.Stove
-import xyz.nietongxue.cfood.visible.Pose.Walking.Companion.fromMovable
-import xyz.nietongxue.common.collections.Change
-import xyz.nietongxue.common.collections.changes
 import xyz.nietongxue.common.json.JsonWithType
 
 @JsonWithType
@@ -27,6 +22,7 @@ interface Model {
     object Stove : Model
     object Counter : Model
     object Storage : Model
+    object Object : Model
 }
 
 @JsonWithType
@@ -40,84 +36,60 @@ interface Pose {
             }
         }
     }
+
+    object UI : Pose //在 ui 中，不在 stage 中。
 }
 
-
-data class Visible(
-    val id: String, val position: Position, val speed: Speed, val pose: Pose, val model: Model = Model.Person
-)
-
-data class Rectangle(
-    val position: Position, val size: Size
-) {
-    fun include(position: Position): Boolean {
-        return position.x in position.x..position.x + size.width && position.y in position.y..position.y + size.height
-    }
+@JsonWithType
+interface Visible {
+    val id: String
 }
 
+data class GameVisible(
+    override val id: String, val position: Position, val speed: Speed, val model: Model, val pose: Pose,
+) : Visible
 
-class VisualConfig(
-    val window: Rectangle,
-)
-
-data class SnapShot(
-    val visibles: List<Visible>,
-    val window: Rectangle,
-    val version: Long,
-    val timeStep: Int,
-    val broadcastStep: Int
-) {
-
-    @JsonIgnore
-    fun getByIds(ids: List<String>): List<Visible> {
-        return visibles.filter { it.id in ids }
-    }
-
-    fun diff(new: SnapShot): List<Change<Visible>> {
-        return changes(this.visibles, new.visibles, { it.id }, { a, b -> a == b })
-    }
-
-}
+data class StaticVisible(
+    override val id: String, val model: Model, val pose: Pose, val label: String?
+) : Visible
 
 
 @Service
 class VisibleService(
-    val objectService: ObjectService, val houseService: HouseService, val staffService: StaffService,
-    val universeConfig: UniverseConfig
+    val objectService: ObjectService,
+    val houseService: HouseService,
+    val staffService: StaffService,
+    val productService: ProductService
 ) {
+    fun getVisible(id: String): Visible? {
+        return objectVisible(id) ?: facilityVisible(id) ?: staffVisible(id)
+    }
 
-    var currentSnapShot: MutableMap<Long, SnapShot> = mutableMapOf()
-
-    fun snapshot(window: Rectangle): SnapShot {
-        return SnapShot(
-            (staffService.staff.map {
-                Visible("v_s_${it.id}", it.location.position(), it.speed, fromMovable(it), Model.Person)
-            } + houseService.facilities.map {
-                Visible(
-                    "v_f_${it.id}", it.location.position(), Speed.zero, Pose.Idle, when (it) {
-                        is Table -> Model.Table
-                        is Stove -> Model.Stove
-                        is Counter -> Model.Counter
-                        is Storage -> Model.Storage
-                        else -> throw RuntimeException("Unknown facility type")
-                    }
-                )
-            }).filter {
-                window.include(it.position)
-            },
-            window, System.currentTimeMillis(), universeConfig.timeStep, universeConfig.broadcastStep
+    fun staffVisible(id: String, dynamic: Boolean = false): Visible? = (staffService.getStaff(id)?.let {
+        return if (dynamic) GameVisible(
+            id,
+            it.location.position(),
+            it.speed,
+            Model.Person,
+            Pose.Walking.fromMovable(it),
         )
-    }
+        else StaticVisible(id, Model.Person, Pose.UI, it.javaClass.simpleName)
+    })
 
-    fun changes(window: Rectangle, oldVersion: Long): List<Change<Visible>> {
-        val thisVersion = System.currentTimeMillis()
-        return snapshot(window).let {
-            val re = currentSnapShot[oldVersion]!!.diff(it)
-            currentSnapShot[thisVersion] = it
-            re
-        }
-    }
+    fun objectVisible(id: String): StaticVisible? = (objectService.get(id)?.let {
+        StaticVisible(id, Model.Object, Pose.UI, it.productId.let { productService.getById(it)?.name } ?: "object")
+    })
 
-
+    fun facilityVisible(id: String): StaticVisible? = (houseService.getFacility(id)?.let {
+        StaticVisible(
+            id, when (it) {
+                is Table -> Model.Table
+                is Stove -> Model.Stove
+                is Counter -> Model.Counter
+                is Storage -> Model.Storage
+                else -> throw RuntimeException("Unknown facility $it")
+            }, Pose.UI, null
+        )
+    })
 }
 

@@ -26,7 +26,7 @@ class MoveAbility(val actor: Actor, val objectService: ObjectService) : Ability(
                 is MoveAction -> {
                     if (actor.location.samePosition(action.dest)) {
                         actor.speed = Speed.zero
-                        finish().event("到达目的地 - ${action.dest}")
+                        finish().event(actor.id,"到达目的地 - ${action.dest}",)
                     } else {
                         val index = action.plan.positions.indexOf(actor.location.position())
                         require(index >= 0)

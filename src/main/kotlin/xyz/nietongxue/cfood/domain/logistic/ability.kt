@@ -76,7 +76,7 @@ class LogisticAbility(
                 require(actor.task != null)
                 logisticService.finish(actor.task!!)
                 actor.task = null
-                finish().event("任务执行完成 - ${action.taskId}")
+                finish().event(actor.id ,"任务执行完成",action.taskId)
             }
 
             is CheckTaskAction -> {
@@ -92,7 +92,7 @@ class LogisticAbility(
                                 is LogisticTransformTask -> task.toActions(actor)
                                 else -> error("unknown task type")
                             }
-                        ).event("接受任务 - $task")
+                        ).event(actor.id,"接受任务",task.id)
                     } else {
                         action.nextTurn().trace("没有可以承担的任务")
                     }

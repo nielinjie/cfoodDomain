@@ -91,6 +91,7 @@ class World(
         worldDeclare.carriers.forEach {
             staffService.staff.add(
                 Carrier(
+                    name = it.name,
                     objectService = objectService,
                     logisticService = logisticService,
                     world = this
@@ -164,6 +165,7 @@ data class StationDeclare(
 )
 
 data class CarrierDeclare(
+    val name: String,
     val location: LocationDeclare,
 )
 

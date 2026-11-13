@@ -27,11 +27,12 @@ class LogisticService(
         logger.info("logistic task created -  $task")
     }
 
-    fun logisticTransformRequest(productId: String, quantity: Int, dest: Station) {
+    fun logisticTransformRequest(productId: String, quantity: Int, dest: Station): String {
         val task = LogisticTransformTask(productId = productId, quantity = quantity, destStation = dest)
         tasks.add(task)
         states[task.id] = Waiting
         logger.info("logistic transform task created - $task")
+        return task.id
     }
 
     override fun dispatch(acceptId: Id): LogisticTask? {
@@ -52,7 +53,7 @@ class LogisticService(
 }
 
 
-interface TaskHandle<T:Task>  {
+interface TaskHandle<T : Task> {
     var task: T?
 }
 

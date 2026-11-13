@@ -1,23 +1,24 @@
 package xyz.nietongxue.cfood.visible
 
+import org.springframework.context.event.EventListener
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
+import reactor.core.publisher.Flux
+import reactor.core.publisher.Sinks
 import xyz.nietongxue.cfood.UniverseConfig
 import xyz.nietongxue.cfood.domain.*
 import java.time.LocalDateTime
-import java.util.concurrent.ConcurrentHashMap
-
 
 @RestController
 class VisibleController(
-    val visibleService: VisibleService, val world: World,
+    val snapshotService: SnapshotService, val world: World,
     val universeConfig: UniverseConfig
 ) {
 
-    val sse: MutableMap<String, SseEmitter> = ConcurrentHashMap()
+
+    val snapshotSink = Sinks.many().multicast().onBackpressureBuffer<SnapShot>(1024, false)
+    val eventsSink = Sinks.many().multicast().onBackpressureBuffer<RichEvent.RichEventMessage>(1024, false)
 
     init {
         Thread {
@@ -28,10 +29,16 @@ class VisibleController(
         }.start()
     }
 
+    @EventListener
+    fun events(event: RichEvent.RichEventMessage) {
+        eventsSink.tryEmitNext(event)
+    }
+
     @GetMapping("/world/snapshot")
     fun snapshot(): SnapShot {
-        return visibleService.snapshot(Rectangle(Position.zero, Size(400, 300)))
+        return snapshotService.snapshot(Rectangle(Position.zero, Size(400, 300)))
     }
+
 
     @PostMapping("/order")
     fun order() {
@@ -46,36 +53,17 @@ class VisibleController(
     }
 
     @GetMapping("/world/snapshot/stream", produces = ["text/event-stream"])
-    fun snapshotStream(@RequestParam id: String): SseEmitter {
-        val existing = sse[id]
-        if (existing != null) {
-            return existing
-        }
+    fun snapshotStream(): Flux<SnapShot> {
+        return snapshotSink.asFlux().onBackpressureLatest()
+    }
 
-        val emitter = SseEmitter(0L)
-
-        emitter.onCompletion {
-            sse.remove(id)
-        }
-        emitter.onTimeout {
-            sse.remove(id)
-        }
-        emitter.onError { _ ->
-            sse.remove(id)
-        }
-
-        sse[id] = emitter
-        return emitter
+    @GetMapping("/events/stream", produces = ["text/event-stream"])
+    fun eventStreamWithId(): Flux<RichEvent.RichEventMessage> {
+        return eventsSink.asFlux().onBackpressureLatest()
     }
 
     private fun broadcast() {
-        val snapshot = visibleService.snapshot(Rectangle(Position.zero, Size(400, 300)))
-        sse.values.forEach { emitter ->
-            try {
-                emitter.send(snapshot)
-            } catch (e: Exception) {
-                // ignore
-            }
-        }
+        val snapshot = snapshotService.snapshot(Rectangle(Position.zero, Size(400, 300)))
+        snapshotSink.tryEmitNext(snapshot)
     }
 }
