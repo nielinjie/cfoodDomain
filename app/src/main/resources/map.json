@@ -1,0 +1,51 @@
+{
+  "stations" : [ {
+    "name" : "main",
+    "type" : "Stove",
+    "location" : {
+      "x" : 200,
+      "y" : 150
+    },
+    "size": {
+      "width": 20,
+      "height": 20
+    },
+    "ports": []
+  }, {
+    "name" : "storage",
+    "type" : "Storage",
+    "location" : {
+      "x" : 200,
+      "y" : 200
+    },
+    "size": {
+      "width": 20,
+      "height": 20
+    },
+    "ports": []
+  } ,{
+    "name" : "counter",
+    "type" : "Counter",
+    "location" : {
+      "x" : 100,
+      "y" : 150
+    },
+    "size": {
+      "width": 20,
+      "height": 20
+    },
+    "ports": []
+  } ],
+  "staffs" : [ {
+    "name": "Barry",
+    "type": "Carrier",
+    "location" : {
+      "x" : 10,
+      "y" : 10
+    }
+  } ],
+  "map" : {
+    "width" : 400,
+    "height" : 300
+  }
+}
