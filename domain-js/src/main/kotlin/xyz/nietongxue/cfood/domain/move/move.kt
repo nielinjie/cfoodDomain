@@ -1,0 +1,126 @@
+package xyz.nietongxue.cfood.domain.move
+
+import kotlin.js.ExperimentalJsExport
+import kotlin.js.JsExport
+import xyz.nietongxue.cfood.domain.location.Location
+import xyz.nietongxue.cfood.domain.location.Position
+import xyz.nietongxue.cfood.domain.map.GameMap
+import xyz.nietongxue.cfood.domain.path.PathFinder
+import xyz.nietongxue.cfood.domain.action.Action
+import kotlin.math.sqrt
+
+/**
+ * 方向枚举
+ */
+enum class Direction {
+    N, S, E, W,
+    NE, NW, SE, SW, NONE;
+
+    companion object {
+        fun fromString(direction: String): Direction {
+            return when (direction.uppercase()) {
+                "N", "NORTH" -> N
+                "S", "SOUTH" -> S
+                "E", "EAST" -> E
+                "W", "WEST" -> W
+                "NE", "NORTHEAST" -> NE
+                "NW", "NORTHWEST" -> NW
+                "SE", "SOUTHEAST" -> SE
+                "SW", "SOUTHWEST" -> SW
+                "NONE" -> NONE
+                else -> error("Invalid direction: $direction")
+            }
+        }
+
+        fun fromTwoPositions(start: Position, end: Position): Direction {
+            val dx = end.x - start.x
+            val dy = end.y - start.y
+
+            return when {
+                dx > 0 && dy < 0 -> NE
+                dx < 0 && dy < 0 -> NW
+                dx > 0 && dy > 0 -> SE
+                dx < 0 && dy > 0 -> SW
+                dx > 0 -> E
+                dx < 0 -> W
+                dy < 0 -> N
+                dy > 0 -> S
+                else -> NONE
+            }
+        }
+    }
+}
+
+/**
+ * 方向度
+ */
+data class Degree(val dy: Double, val dx: Double) {
+    fun getDirection(): Direction {
+        return when {
+            dx > 0 && dy < 0 -> Direction.NE
+            dx < 0 && dy < 0 -> Direction.NW
+            dx > 0 && dy > 0 -> Direction.SE
+            dx < 0 && dy > 0 -> Direction.SW
+            dx > 0 -> Direction.E
+            dx < 0 -> Direction.W
+            dy < 0 -> Direction.N
+            dy > 0 -> Direction.S
+            else -> Direction.NONE
+        }
+    }
+}
+
+/**
+ * 速度
+ */
+data class Speed(val degree: Degree, val direction: Direction = degree.getDirection(), val distance: Double) {
+    companion object {
+        val zero = Speed(Degree(0.0, 0.0), distance = 0.0)
+        
+        fun fromTwoPositions(start: Position, end: Position): Speed {
+            val dx = end.x - start.x
+            val dy = end.y - start.y
+
+            if (dx == 0 && dy == 0) return zero
+
+            val distance = sqrt((dx * dx + dy * dy).toDouble())
+            return Speed(Degree(dy.toDouble(), dx.toDouble()), distance = distance)
+        }
+    }
+}
+
+/**
+ * 路径规划
+ */
+class PathPlan(val positions: List<Position>) {
+    companion object {
+        fun create(start: Position, dest: Position, map: GameMap): PathPlan {
+            val path = PathFinder(map).findPath(start, dest)
+            return PathPlan(path)
+        }
+    }
+}
+
+/**
+ * 移动动作
+ */
+data class MoveAction(val dest: Location, var plan: PathPlan) : Action
+
+/**
+ * 具有位置的接口
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+interface HasLocation {
+    val location: Location
+    fun position(): Position = location.position()
+}
+
+/**
+ * 可移动接口
+ */
+interface Movable : HasLocation {
+    override var location: Location
+    var speed: Speed
+    val maxSpeed: Int
+}

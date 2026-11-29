@@ -1,0 +1,105 @@
+package xyz.nietongxue.cfood.domain.facility
+
+import kotlin.js.ExperimentalJsExport
+import kotlin.js.JsExport
+import xyz.nietongxue.cfood.domain.base.HasId
+import xyz.nietongxue.cfood.domain.base.HasName
+import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.location.Location
+import xyz.nietongxue.cfood.domain.location.Position
+import xyz.nietongxue.cfood.domain.location.Size
+import xyz.nietongxue.cfood.domain.move.HasLocation
+
+/**
+ * 设施接口
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+interface Facility : HasId, HasLocation, HasName, HasSize, HasPorts
+
+/**
+ * 具有尺寸
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+interface HasSize {
+    val size: Size
+}
+
+/**
+ * 具有端口
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+interface HasPorts {
+    val ports: List<Port>
+}
+
+/**
+ * 端口 - 设施上的分区，比如座位、输入点等
+ */
+data class Port(
+    val refPosition: Position,
+    val name: String,
+    val facility: Facility
+) {
+    fun position(): Position {
+        return Position(
+            facility.position().x + refPosition.x,
+            facility.position().y + refPosition.y
+        )
+    }
+
+    fun idString(): String {
+        return "${facility.id}-${name}"
+    }
+}
+
+/**
+ * 房屋服务 - 管理设施
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+class HouseService {
+    fun getFacility(id: Id): Facility? {
+        return facilities.find { it.id == id }
+    }
+
+    fun findSeat(
+        hasLocation: HasLocation,
+        strategy: SeatFindingStrategy = SeatFindingStrategy.RandomSeatFindingStrategy
+    ): Port? {
+        // 简化实现：找到第一个空闲的端口
+        return facilities.filterIsInstance<Table>().flatMap { it.ports }.firstOrNull { port ->
+            !seats.containsKey(port)
+        }
+    }
+
+    fun seatAvailable(port: Port): Boolean {
+        return !seats.containsKey(port)
+    }
+
+    fun takeSeat(port: Port, id: Id) {
+        require(!seats.containsKey(port) || seats[port] == id)
+        seats[port] = id
+    }
+
+    fun unTakeSeat(port: Port) {
+        seats.remove(port)
+    }
+
+    val facilities: MutableList<Facility> = mutableListOf()
+
+    /**
+     * 座位上坐着谁？
+     */
+    val seats: MutableMap<Port, Id> = mutableMapOf()
+}
+
+/**
+ * 找座位策略
+ */
+sealed class SeatFindingStrategy {
+    object RandomSeatFindingStrategy : SeatFindingStrategy()
+    object NearestSeatFindingStrategy : SeatFindingStrategy()
+}

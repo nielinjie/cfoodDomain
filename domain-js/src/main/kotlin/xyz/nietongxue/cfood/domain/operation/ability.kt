@@ -1,0 +1,157 @@
+package xyz.nietongxue.cfood.domain.operation
+
+import xyz.nietongxue.cfood.domain.action.*
+import xyz.nietongxue.cfood.domain.base.Either
+import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.logistic.LogisticService
+import xyz.nietongxue.cfood.domain.map.GameMap
+import xyz.nietongxue.cfood.domain.move.HasLocation
+import xyz.nietongxue.cfood.domain.obj.Object
+import xyz.nietongxue.cfood.domain.obj.ObjectService
+import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
+import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.task.CheckTaskAction
+import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
+import xyz.nietongxue.cfood.domain.world.World
+
+/**
+ * 操作任务处理器接口
+ */
+interface OperationTaskHandle {
+    var task: OperationTask?
+}
+
+/**
+ * 操作任务
+ */
+data class OperationTask(
+    override val id: Id,
+    val operation: Operation
+) : xyz.nietongxue.cfood.domain.task.Task
+
+/**
+ * 请求输入动作
+ */
+class RequestInputAction : Action
+
+/**
+ * 检查输入动作
+ */
+class CheckInputAction : Action
+
+/**
+ * 操作执行动作
+ */
+class OperationAction(
+    val operation: Operation,
+    var progress: Int,
+    val startedTime: Double
+) : Action
+
+/**
+ * 执行步骤的能力
+ */
+open class OperateAbility(
+    val actor: Actor, // Actor - 需要动态类型
+    val operationTaskHandle: OperationTaskHandle,
+    val hasLocation: HasLocation, // HasLocation - 有位置的
+    val logisticService: LogisticService,
+    val objectService: ObjectService,
+    val orchestrateService: OrchestrateService,
+    val world: World
+) : Ability() {
+
+    fun OperationTask.toActions(): List<Action> {
+        return listOf(
+            RequestInputAction(),
+            CheckInputAction()
+        )
+    }
+
+    fun Operation.toActions(inputs: List<Object>): List<Action> {
+        return listOf(
+            OperationAction(this, 0, js("Date.now()") as Double),
+            TaskStateUpdate(this.id)
+        )
+    }
+
+    override fun act(action: Action, map: GameMap): DoAction {
+        return when (action) {
+            // 处理操作本身的能力
+            is RequestInputAction -> {
+                require(operationTaskHandle.task != null)
+                val tasks = operationTaskHandle.task!!.operation.consume.group().map { (productId, quantity) ->
+                    logisticService.logisticTransformRequest(productId.toString(), quantity, actor as Station)
+                }
+                finish().event(actor.id, "提交材料请求", *tasks.toTypedArray())
+            }
+
+            is CheckInputAction -> {
+                if (operationTaskHandle.task == null) return finish()
+                
+                val existed = objectService.getByOwner(actor.id)
+                when (val checkInput = operationTaskHandle.task!!.operation.checkInput(existed)) {
+                    is Either.Left -> action.nextTurn().trace("check input not satisfied - ${checkInput.value}")
+
+                    is Either.Right -> {
+                        checkInput.value.forEach {
+                            objectService.consume(it.id, actor.id)
+                        }
+                        action.nextTurn(
+                            operationTaskHandle.task!!.operation.toActions(checkInput.value)
+                        ).event("输入已满足")
+                    }
+                }
+            }
+
+            is OperationAction -> {
+                val startedTime = action.startedTime
+                val operation = action.operation
+                val currentTime = js("Date.now()") as Double
+                val time = currentTime - startedTime
+                val progress = (time / operation.time.millis) * 100
+                
+                if (progress >= 100) {
+                    val product = operation.product
+                    // 创建产品对象，添加 orderId 标签
+                    objectService.product(product.id, 1, hasLocation.location, mutableMapOf("orderId" to operation.orderId))
+                    logisticService.logisticTransformRequest(product.id.toString(), 1, world.getStation("counter")!!)
+                    finish().event(actor.id, "任务完成 - ${action.operation}")
+                } else {
+                    action.progress = progress.toInt()
+                    action.keep().trace("任务进行中 - ${action.operation}, progress = $progress")
+                }
+            }
+            
+            // 处理关于任务执行的能力
+            is TaskStateUpdate -> {
+                require(operationTaskHandle.task != null)
+                orchestrateService.finish(operationTaskHandle.task!!)
+                operationTaskHandle.task = null
+                finish().event(actor.id, "任务执行完成", action.taskId)
+            }
+
+            is CheckTaskAction -> {
+                console.info("Checking task in CheckTaskAction...")
+                if (operationTaskHandle.task != null) action.nextTurn().trace("已有任务进行中")
+                else {
+                    console.info("Checking task...")
+                    val task = orchestrateService.dispatch(actor.id)
+                    console.info("Task: $task")
+                    if (task != null) {
+                        console.info("task != null, setting task")
+                        console.info("task is OperationTask",task is OperationTask)
+
+                        operationTaskHandle.task = (task as OperationTask)
+                        console.info("set task")
+                        action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
+                    } else action.nextTurn().trace("无任务可接")
+                }
+            }
+
+            else -> {
+                notMe()
+            }
+        }
+    }
+}

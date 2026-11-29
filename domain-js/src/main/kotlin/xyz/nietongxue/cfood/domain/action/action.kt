@@ -1,0 +1,189 @@
+package xyz.nietongxue.cfood.domain.action
+
+import xyz.nietongxue.cfood.domain.base.Either
+import xyz.nietongxue.cfood.domain.events.ActionLogging
+import xyz.nietongxue.cfood.domain.logging.getLogger
+import xyz.nietongxue.cfood.domain.map.GameMap
+import xyz.nietongxue.cfood.domain.world.World
+
+/**
+ * 动作接口
+ */
+interface Action
+
+/**
+ * 动作结果
+ */
+data class ActionResult(
+    val effects: List<ActionOperation>,
+    val stepPass: Boolean = true
+) {
+    constructor(vararg effects: ActionOperation) : this(effects.toList())
+
+    fun right(): DoAction = Either.Right<NotMe, ActionResult>(this)
+}
+
+/**
+ * 动作操作 - 对 action queue 的操作
+ */
+sealed class ActionOperation {
+    data class ReplaceHead(val actions: List<Action>) : ActionOperation() {
+        constructor(vararg actions: Action) : this(actions.toList())
+    }
+
+    object Consume : ActionOperation()
+
+    data class Append(val actions: List<Action>) : ActionOperation() {
+        constructor(vararg actions: Action) : this(actions.toList())
+    }
+
+    data class MoveToEnd(val action: Action) : ActionOperation()
+
+    data class ListenLoop(val toActions: List<Action>, val listenAction: Action) : ActionOperation()
+}
+
+data object NotMe
+
+typealias DoAction = Either<NotMe, ActionResult>
+
+/**
+ * 能力抽象类 - 对特定 action 动作的实现
+ */
+abstract class Ability {
+
+
+    protected val logger = getLogger<Ability>()
+    protected val logging = ActionLogging
+
+
+    fun notMe() = Either.Left<NotMe, ActionResult>(NotMe)
+    /**
+     * 执行动作
+     */
+    abstract fun act(action: Action, map: GameMap): DoAction
+
+
+    /**
+     * 记录事件
+     */
+    protected fun logEvent(message: String) {
+        logging.event(message)
+        logger.info(message)
+    }
+
+    protected fun logEvent(actor: String, message: String, vararg objs: String) {
+        logging.event(actor, message, objs.toList())
+        logger.info("[$actor] $message ${objs.joinToString()}")
+    }
+
+    protected fun logTrace(message: String) {
+        logging.trace(message)
+        logger.debug(message)
+    }
+
+    /**
+     * 完成动作
+     */
+    protected fun finish(): DoAction {
+        return ActionResult(ActionOperation.Consume).right()
+    }
+
+    /**
+     * 当前动作放到最后等待（循环监听）
+     */
+    protected fun Action.nextTurn(): DoAction {
+        return ActionResult(ActionOperation.MoveToEnd(this)).right()
+    }
+
+    /**
+     * 当前动作放到最后，前面插入其他动作
+     */
+    protected fun Action.nextTurn(toActions: List<Action>): DoAction {
+        return ActionResult(ActionOperation.ListenLoop(toActions, this)).right()
+    }
+
+    /**
+     * 改变动作为一系列新动作
+     */
+    protected fun changeTo(vararg toActions: Action): DoAction {
+        return ActionResult(ActionOperation.ReplaceHead(toActions.toList())).right()
+    }
+
+    /**
+     * 继续做同一件事
+     */
+    protected fun Action.keep(): DoAction {
+        return ActionResult(ActionOperation.ReplaceHead(listOf(this))).right()
+    }
+}
+
+/**
+ * Actor - 使用 action 实现动作的对象
+ */
+abstract class Actor(
+    val id: String,
+    val world: World
+) {
+    val queue: MutableList<Action> = mutableListOf()
+    val history: MutableList<Action> = mutableListOf()
+
+    abstract val abilities: List<Ability>
+
+    fun current(): Action? = queue.firstOrNull()
+
+    fun tick() {
+        val act = current() ?: return
+        val map = world.localMap ?: return
+        this.doOneAction(act, map)?.also { result ->
+            result.effects.forEach { effect ->
+                when (effect) {
+                    is ActionOperation.Consume -> queue.removeFirstOrNull()
+                    is ActionOperation.ReplaceHead -> {
+                        queue.removeFirstOrNull()
+                        queue.addAll(0, effect.actions)
+                    }
+
+                    is ActionOperation.Append -> queue.addAll(effect.actions)
+                    is ActionOperation.MoveToEnd -> {
+                        queue.removeFirstOrNull()
+                        queue.add(effect.action)
+                    }
+
+                    is ActionOperation.ListenLoop -> {
+                        queue.removeFirstOrNull()
+                        queue.addAll(effect.toActions + effect.listenAction)
+                    }
+                }
+            }
+            if (!result.stepPass) tick()
+        }
+    }
+
+    fun doOneAction(action: Action, map: GameMap): ActionResult {
+        for (worker in abilities) {
+            when (val result = worker.act(action, map)) {
+                is Either.Left<*, *> -> continue
+                is Either.Right<*, *> -> return result.value as ActionResult
+            }
+        }
+        error("no worker for $action")
+    }
+}
+
+/**
+ * Ability 扩展函数 - event 和 trace
+ */
+fun DoAction.event(message: String): DoAction {
+    ActionLogging.event(message)
+    return this
+}
+
+fun DoAction.event(actor: String, message: String, vararg objs: String): DoAction {
+    ActionLogging.event(actor, message, objs.toList())
+    return this
+}
+
+fun DoAction.trace(message: String): DoAction {
+    ActionLogging.trace(message)
+    return this
+}

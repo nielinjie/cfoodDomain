@@ -1,9 +1,15 @@
 plugins {
     id("org.jetbrains.kotlin.jvm")
+    `maven-publish`
 }
 
 group = "xyz.nietongxue"
 version = "0.1.0-SNAPSHOT"
+
+// Configure JAR artifact name
+tasks.jar {
+    archiveBaseName.set("cfood_domain")
+}
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
@@ -49,7 +55,6 @@ dependencies {
     
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.21")
     
-    implementation("com.github.ben-manes.caffeine:caffeine:3.1.8")
     implementation("org.slf4j:slf4j-api:2.0.17")
     
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -59,4 +64,20 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     enabled = false // Tests require app module dependencies
+}
+
+// Configure publishing to local Maven repository
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            from(components["java"])
+            groupId = "xyz.nietongxue"
+            artifactId = "cfood_domain"
+            version = project.version.toString()
+        }
+    }
+    
+    repositories {
+        mavenLocal()
+    }
 }

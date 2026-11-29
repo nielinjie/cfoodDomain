@@ -1,0 +1,98 @@
+plugins {
+    kotlin("multiplatform")
+}
+
+group = "xyz.nietongxue"
+version = "0.1.0-SNAPSHOT"
+
+kotlin {
+    js(IR) {
+        browser {
+            binaries.executable()
+            generateTypeScriptDefinitions()
+            // 启用 source map 以支持调试
+            commonWebpackConfig {
+                sourceMaps = true
+            }
+        }
+        
+        nodejs {
+            binaries.executable()
+        }
+        
+        // 配置编译器选项
+        compilations.all {
+            compileTaskProvider.configure {
+                compilerOptions {
+                    freeCompilerArgs.addAll(
+                        "-Xcontext-parameters",
+                        "-opt-in=kotlin.js.ExperimentalJsExport",  // 允许使用 @JsExport
+                        "-Xes-long-as-bigint"  // 将 Long 类型导出为 bigint
+                    )
+                }
+            }
+        }
+    }
+    
+    sourceSets {
+        val commonMain by getting {
+            dependencies {
+                // 公共依赖
+            }
+        }
+        val jsMain by getting {
+            kotlin.srcDir("src/main/kotlin")
+            dependencies {
+                implementation(kotlin("stdlib-js"))
+            }
+        }
+        val jsTest by getting {
+            kotlin.srcDir("src/test/kotlin")
+            dependencies {
+                implementation(kotlin("test-js"))
+            }
+        }
+    }
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+// 配置 JS 编译选项
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xcontext-parameters",
+            "-Xes-long-as-bigint"  // 将 Long 类型导出为 bigint
+        )
+    }
+}
+
+// 自动将编译后的文件复制到 web-ui/public
+tasks.register("copyToWebUi") {
+    dependsOn("jsBrowserProductionWebpack")
+    
+    doLast {
+        val outputFile = file("build/kotlin-webpack/js/productionExecutable/domain-js.js")
+        val targetDir = file("../web-ui/public")
+        
+        if (outputFile.exists()) {
+            copy {
+                from(outputFile)
+                into(targetDir)
+            }
+            println("✅ domain-js.js 已自动更新到 web-ui/public/")
+        } else {
+            throw GradleException("❌ 编译输出文件不存在: ${outputFile.path}")
+        }
+    }
+}
+
+// 在 jsBrowserProductionWebpack 任务完成后自动执行复制
+tasks.named("jsBrowserProductionWebpack").configure {
+    finalizedBy("copyToWebUi")
+}
+
+

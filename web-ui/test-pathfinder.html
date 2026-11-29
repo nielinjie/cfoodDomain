@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathFinder 调试测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #007bff;
+        }
+        .test-title {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .result {
+            font-family: 'Courier New', monospace;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .failure {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        canvas {
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 PathFinder 调试测试</h1>
+        
+        <button onclick="runAllTests()">运行所有测试</button>
+        
+        <div id="results"></div>
+    </div>
+
+    <!-- 加载 domain-js -->
+    <script src="/domain-js.js"></script>
+    
+    <script>
+        // 等待模块加载完成
+        window.addEventListener('load', () => {
+            console.log('页面加载完成');
+        });
+
+        async function runAllTests() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+
+            try {
+                // 获取 domain-js 模块
+                const domainJs = window.cfood || window.xyz?.nietongxue?.cfood;
+                
+                if (!domainJs) {
+                    resultsDiv.innerHTML = '<div class="test-section"><div class="result failure">❌ 无法加载 domain-js 模块</div></div>';
+                    return;
+                }
+
+                console.log('Domain JS:', domainJs);
+
+                // 测试1: 基本路径查找
+                await runTest('测试1: 基本路径查找 (0,0) -> (5,5)', () => {
+                    const map = new domainJs.SimpleMap(10, 10);
+                    const pathFinder = new domainJs.PathFinder(map);
+                    const start = new domainJs.Position(0, 0);
+                    const end = new domainJs.Position(5, 5);
+                    
+                    const path = pathFinder.findPath(start, end);
+                    
+                    return {
+                        success: path.length > 0,
+                        message: `路径长度: ${path.length}<br>路径: ${Array.from(path).map(p => `(${p.x}, ${p.y})`).join(' -> ')}`,
+                        path: path
+                    };
+                });
+
+                // 测试2: 终点不可达
+                await runTest('测试2: 终点不可达 (超出地图)', () => {
+                    const map = new domainJs.SimpleMap(10, 10);
+                    const pathFinder = new domainJs.PathFinder(map);
+                    const start = new domainJs.Position(0, 0);
+                    const end = new domainJs.Position(15, 15);
+                    
+                    const path = pathFinder.findPath(start, end);
+                    
+                    return {
+                        success: path.length === 0,
+                        message: `路径长度: ${path.length} - ${path.length === 0 ? '正确返回空值' : '错误'}`
+                    };
+                });
+
+                // 测试3: 相同起点和终点
+                await runTest('测试3: 相同起点和终点 (5,5) -> (5,5)', () => {
+                    const map = new domainJs.SimpleMap(10, 10);
+                    const pathFinder = new domainJs.PathFinder(map);
+                    const pos = new domainJs.Position(5, 5);
+                    
+                    const path = pathFinder.findPath(pos, pos);
+                    
+                    return {
+                        success: path.length === 1,
+                        message: `路径长度: ${path.length} - ${path.length === 1 ? '正确' : '错误'}`
+                    };
+                });
+
+                // 测试4: 相邻位置
+                await runTest('测试4: 相邻位置 (5,5) -> (6,5)', () => {
+                    const map = new domainJs.SimpleMap(10, 10);
+                    const pathFinder = new domainJs.PathFinder(map);
+                    const start = new domainJs.Position(5, 5);
+                    const end = new domainJs.Position(6, 5);
+                    
+                    const path = pathFinder.findPath(start, end);
+                    
+                    return {
+                        success: path.length === 2,
+                        message: `路径长度: ${path.length}<br>路径: ${Array.from(path).map(p => `(${p.x}, ${p.y})`).join(' -> ')}`
+                    };
+                });
+
+            } catch (error) {
+                resultsDiv.innerHTML += `<div class="test-section"><div class="result failure">❌ 错误: ${error.message}</div></div>`;
+                console.error(error);
+            }
+        }
+
+        async function runTest(title, testFn) {
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                const result = await testFn();
+                const statusClass = result.success ? 'success' : 'failure';
+                const statusIcon = result.success ? '✅' : '❌';
+                
+                const testHtml = `
+                    <div class="test-section">
+                        <div class="test-title">${title}</div>
+                        <div class="result ${statusClass}">
+                            ${statusIcon} ${result.message}
+                        </div>
+                    </div>
+                `;
+                
+                resultsDiv.innerHTML += testHtml;
+            } catch (error) {
+                const testHtml = `
+                    <div class="test-section">
+                        <div class="test-title">${title}</div>
+                        <div class="result failure">
+                            ❌ 异常: ${error.message}
+                        </div>
+                    </div>
+                `;
+                resultsDiv.innerHTML += testHtml;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Domain-JS World Simulation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 2em;
+    }
+    
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 1.1em;
+    }
+    
+    .card {
+      background: #f8f9fa;
+      border-left: 4px solid #667eea;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+    
+    .card h2 {
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 1.3em;
+    }
+    
+    .version {
+      font-family: 'Courier New', monospace;
+      background: #667eea;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    
+    .status {
+      font-family: 'Courier New', monospace;
+      background: #28a745;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    
+    .tick-count {
+      font-family: 'Courier New', monospace;
+      background: #17a2b8;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1em;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    #startBtn {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+    
+    #stopBtn {
+      background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+    }
+    
+    #output {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      min-height: 150px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    #output p {
+      margin: 8px 0;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    #actionLogPanel {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff9e6;
+      border: 2px solid #ffc107;
+      border-radius: 6px;
+      min-height: 200px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    
+    .log-entry {
+      padding: 8px 12px;
+      margin: 5px 0;
+      background: white;
+      border-left: 3px solid #ffc107;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+    }
+    
+    .log-entry.INFO {
+      border-left-color: #17a2b8;
+    }
+    
+    .log-entry.WARN {
+      border-left-color: #ffc107;
+    }
+    
+    .log-entry.ERROR {
+      border-left-color: #dc3545;
+      background: #fff5f5;
+    }
+    
+    .log-timestamp {
+      color: #6c757d;
+      font-size: 0.85em;
+    }
+    
+    .log-level {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 0.8em;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+    
+    .log-level.INFO {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+    
+    .log-level.WARN {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .log-level.ERROR {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .info-item {
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    
+    .info-item label {
+      display: block;
+      color: #666;
+      font-size: 0.9em;
+      margin-bottom: 5px;
+    }
+    
+    .info-item span {
+      display: block;
+      color: #333;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌍 Domain-JS World Simulation</h1>
+    <p class="subtitle">基于 Kotlin/JS 的领域仿真系统</p>
+    
+    <div class="card">
+      <h2>📊 系统状态</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>版本</label>
+          <span id="version" class="version">加载中...</span>
+        </div>
+        <div class="info-item">
+          <label>状态</label>
+          <span id="status" class="status">未初始化</span>
+        </div>
+        <div class="info-item">
+          <label>Tick 计数</label>
+          <span id="tickCount" class="tick-count">0</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h2>🎮 控制面板</h2>
+      <p>按顺序操作：初始化 World → 启动仿真 → 观察运行状态</p>
+      <div class="button-group">
+        <button id="initBtn">🔄 初始化 World</button>
+        <button id="startBtn" disabled>▶️ 启动仿真</button>
+        <button id="stopBtn" disabled>⏸️ 停止仿真</button>
+      </div>
+      <div id="output"></div>
+    </div>
+    
+    <div class="card">
+      <h2>📝 Action Logging</h2>
+      <p>实时显示系统动作日志，输出面板仅显示日志条数统计</p>
+      <div id="actionLogPanel"></div>
+    </div>
+    
+    <div class="card">
+      <h2>💡 使用说明</h2>
+      <ul style="margin-left: 20px; line-height: 1.8;">
+        <li><strong>初始化 World：</strong>加载 map.json 和 products.json 配置文件</li>
+        <li><strong>启动仿真：</strong>开始执行 tick 循环，每 100ms 更新一次世界状态</li>
+        <li><strong>停止仿真：</strong>暂停 tick 循环，可以查看当前状态</li>
+        <li>输出日志会显示在下方区域，每 10 个 tick 输出一次摘要</li>
+      </ul>
+    </div>
+  </div>
+  
+  <!-- 先加载 Kotlin/JS UMD 模块 -->
+  <script src="/domain-js.js"></script>
+  <script>
+    // 调试：检查 UMD 模块是否加载
+    console.log('After loading domain-js.js:')
+    console.log('window["domain-js"]:', window['domain-js'])
+    
+    const exported = window['domain-js']
+    if (exported) {
+      console.log('Exported keys:', Object.keys(exported))
+    }
+  </script>
+  <!-- 再加载我们的应用代码 -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

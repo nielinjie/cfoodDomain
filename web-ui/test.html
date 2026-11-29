@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test DomainJSModule</title>
+</head>
+<body>
+  <h1>Testing DomainJSModule Load</h1>
+  <div id="result"></div>
+  
+  <script src="/@fs/Users/nielinjie/Projects/cf-domain/domain-js/build/dist/js/productionExecutable/domain-js.js"></script>
+  <script>
+    const result = document.getElementById('result')
+    
+    console.log('Global objects:', Object.keys(window))
+    console.log('xyz:', window.xyz)
+    
+    if (window.xyz) {
+      console.log('xyz.nietongxue:', window.xyz.nietongxue)
+      if (window.xyz.nietongxue) {
+        console.log('xyz.nietongxue.cfood:', window.xyz.nietongxue.cfood)
+        if (window.xyz.nietongxue.cfood) {
+          console.log('xyz.nietongxue.cfood.domain:', window.xyz.nietongxue.cfood.domain)
+          if (window.xyz.nietongxue.cfood.domain) {
+            console.log('xyz.nietongxue.cfood.domain.js:', window.xyz.nietongxue.cfood.domain.js)
+            if (window.xyz.nietongxue.cfood.domain.js) {
+              console.log('DomainJSModule:', window.xyz.nietongxue.cfood.domain.js.DomainJSModule)
+              
+              if (window.xyz.nietongxue.cfood.domain.js.DomainJSModule) {
+                result.innerHTML = '<h2>✅ Success!</h2><p>DomainJSModule found at: window.xyz.nietongxue.cfood.domain.js.DomainJSModule</p>'
+                
+                // Test it
+                const module = new window.xyz.nietongxue.cfood.domain.js.DomainJSModule()
+                result.innerHTML += `<p>Version: ${module.version}</p>`
+              } else {
+                result.innerHTML = '<h2>❌ Failed</h2><p>DomainJSModule not found in expected location</p>'
+              }
+            }
+          }
+        }
+      }
+    } else {
+      result.innerHTML = '<h2>❌ Failed</h2><p>xyz object not found on window</p>'
+    }
+  </script>
+</body>
+</html>
