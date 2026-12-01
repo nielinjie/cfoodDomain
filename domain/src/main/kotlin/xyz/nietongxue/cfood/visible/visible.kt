@@ -4,6 +4,7 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.facility.Facility
 import xyz.nietongxue.cfood.domain.logistic.LogisticTask
 import xyz.nietongxue.cfood.domain.obj.Object
+import xyz.nietongxue.cfood.domain.operation.Operation
 import xyz.nietongxue.cfood.domain.operation.OperationTask
 import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.product.Product
@@ -16,18 +17,25 @@ data class Visible(val id: String, val text: String)
 
 class VisibleService(val world: World) {
 
-    fun getTaskById(id:String): Task?{
+
+    fun getOperationById(id: String): Operation? {
+        return world.orchestrateService.tasks.map { it.operation }
+            .firstOrNull { it.id == id }
+    }
+
+    fun getTaskById(id: String): Task? {
         return world.orchestrateService.getTaskById(id) ?: world.logisticService.getTaskById(id)
     }
+
     fun getStuffById(id: String): Any? {
         return (
                 world.productService.getById(id) ?: world.objectService.getIncludingDestroyed(id)
                 ?: world.houseService.getFacility(id)
-                ?: world.staffService.getStaff(id)) ?:world.orderService.getById(id)
+                ?: world.staffService.getStaff(id)) ?: world.orderService.getById(id)
     }
 
     fun visible(id: String): Visible? {
-        return (this.getStuffById(id)?: this.getTaskById(id))?.let {
+        return (this.getStuffById(id) ?: this.getTaskById(id)?: this.getOperationById(id))?.let {
             (it as? HasId)?.let {
                 Visible(
                     it.id, when (it) {
@@ -36,11 +44,13 @@ class VisibleService(val world: World) {
                         is Facility -> it.name
                         is Product -> it.name
                         is Order -> it.code
-                        is Task -> when(it){
+                        is Task -> when (it) {
                             is LogisticTask -> "Logistic Task"
                             is OperationTask -> "Operation Task"
                             else -> "Task: ${it.id}"
                         }
+                        is Operation -> "Operation: ${it.name}"
+
                         else -> "unknow stuff"
                     }
                 )

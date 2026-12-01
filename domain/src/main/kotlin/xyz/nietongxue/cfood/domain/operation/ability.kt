@@ -46,6 +46,7 @@ class CheckInputAction : Action
  */
 class OperationAction(
     val operation: Operation,
+    val taskId: String,
     var progress: Int,
     val startedTime: Long
 ) : Action
@@ -70,9 +71,9 @@ open class OperateAbility(
         )
     }
 
-    fun Operation.toActions(inputs: List<Object>): List<Action> {
+    fun Operation.toActions(taskId: String, inputs: List<Object>): List<Action> {
         return listOf(
-            OperationAction(this, 0, currentTimeMillis()),
+            OperationAction(this, taskId, 0, currentTimeMillis()),
             TaskStateUpdate(this.id)
         )
     }
@@ -83,7 +84,7 @@ open class OperateAbility(
             is RequestInputAction -> {
                 require(operationTaskHandle.task != null)
                 val tasks = operationTaskHandle.task!!.operation.consume.group().map { (productId, quantity) ->
-                    logisticService.logisticTransformRequest(productId.toString(), quantity, actor as Station)
+                    logisticService.logisticTransformRequest(productId, quantity, actor as Station)
                 }
                 finish().event(actor.id, "提交材料请求", *tasks.toTypedArray())
             }
@@ -101,7 +102,10 @@ open class OperateAbility(
                             objectService.consume(it.id, actor.id)
                         }
                         action.nextTurn(
-                            operationTaskHandle.task!!.operation.toActions(checkInput.value)
+                            operationTaskHandle.task!!.operation.toActions(
+                                operationTaskHandle.task!!.id,
+                                checkInput.value
+                            )
                         ).event(actor.id, "输入已满足")
                     }
                 }
@@ -135,8 +139,9 @@ open class OperateAbility(
             is TaskStateUpdate -> {
                 require(operationTaskHandle.task != null)
                 orchestrateService.finish(operationTaskHandle.task!!)
-                operationTaskHandle.task = null
-                finish().event(actor.id, "任务执行完成", action.taskId)
+                finish().event(actor.id, "任务执行完成", operationTaskHandle.task!!.id).also {
+                    operationTaskHandle.task = null
+                }
             }
 
             is CheckTaskAction -> {
