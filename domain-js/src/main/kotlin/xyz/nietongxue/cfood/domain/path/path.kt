@@ -73,11 +73,7 @@ class PathFinder(val map: GameMap, val config: Config = Config()) {
 
     fun findPath(start: Position, end: Position): List<Position> {
         return findPath(start.x, start.y, end.x, end.y).map { Point(it.x, it.y) }
-            .map { Position(it.x, it.y) }.also {
-                console.info("Path found: ", it)
-                console.info("start, end", start, end)
-                console.info("map", map)
-            }
+            .map { Position(it.x, it.y) }
     }
 
     fun findPath(startX: Int, startY: Int, endX: Int, endY: Int): List<Point> {

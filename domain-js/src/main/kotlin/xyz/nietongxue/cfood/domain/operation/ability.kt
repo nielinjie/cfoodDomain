@@ -92,7 +92,7 @@ open class OperateAbility(
                 val existed = objectService.getByOwner(actor.id)
                 when (val checkInput = operationTaskHandle.task!!.operation.checkInput(existed)) {
                     is Either.Left -> action.nextTurn()
-                        .trace(actor.id, "check input not satisfied - ${checkInput.value}")
+                        .trace(actor.id, "输入未满足", checkInput.value)
 
                     is Either.Right -> {
                         checkInput.value.forEach {
@@ -138,18 +138,11 @@ open class OperateAbility(
             }
 
             is CheckTaskAction -> {
-                console.info("Checking task in CheckTaskAction...")
                 if (operationTaskHandle.task != null) action.nextTurn().trace(actor.id, "已有任务进行中")
                 else {
-                    console.info("Checking task...")
                     val task = orchestrateService.dispatch(actor.id)
-                    console.info("Task: $task")
                     if (task != null) {
-                        console.info("task != null, setting task")
-                        console.info("task is OperationTask", task is OperationTask)
-
                         operationTaskHandle.task = (task as OperationTask)
-                        console.info("set task")
                         action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
                     } else action.nextTurn().trace(actor.id, "无任务可接")
                 }

@@ -1,8 +1,5 @@
 package xyz.nietongxue.cfood.domain.location
 
-import kotlin.js.ExperimentalJsExport
-import kotlin.js.JsExport
-
 /**
  * 位置数据类
  */
@@ -45,6 +42,7 @@ data class XY(val x: Int, val y: Int) : Location {
 /**
  * 位置接口
  */
+@JsExport
 interface Location {
 
     fun position(): Position

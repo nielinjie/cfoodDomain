@@ -1,6 +1,4 @@
 package xyz.nietongxue.cfood.domain.obj
-import kotlin.js.ExperimentalJsExport
-import kotlin.js.JsExport
 
 import xyz.nietongxue.cfood.domain.base.*
 import xyz.nietongxue.cfood.domain.location.Location
@@ -35,7 +33,6 @@ class Object(
 /**
  * 对象状态
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 sealed class ObjectState {
     object Free : ObjectState()
@@ -45,7 +42,6 @@ sealed class ObjectState {
 /**
  * 对象服务 - 管理游戏中的物理对象
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 class ObjectService(
     val productService: ProductService
@@ -59,6 +55,11 @@ class ObjectService(
         input(productId = product.id, quantity = quantity, location = location, labels = labels)
     }
 
+    /**
+     * 输入了 obj
+     * 产生和输入没有太多差别，主要是语义不同。
+     * @see product
+     */
     fun input(productId: Id, quantity: Int = 1, location: Location, labels: Stuff = stuff()) {
         for (i in 1..quantity) {
             val obj = Object(id = v7(), productId = productId, labels = labels.toMutableMap())
@@ -68,6 +69,9 @@ class ObjectService(
         }
     }
 
+    /**
+     * 产生了 obj。
+     */
     fun product(productId: Id, quantity: Int = 1, location: Location, labels: Stuff) {
         input(productId, quantity, location, labels) // 实际上是一样的，语义不同。
     }

@@ -182,6 +182,83 @@
       overflow-y: auto;
     }
     
+    .action-log-header {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .action-log-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .log-tool-btn {
+      padding: 6px 12px;
+      background: white;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      transition: all 0.2s;
+    }
+    
+    .log-tool-btn:hover {
+      background: #fff9e6;
+      border-color: #ff9800;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .log-tool-btn:active {
+      transform: translateY(0);
+    }
+    
+    .log-level-filter {
+      padding: 6px 12px;
+      background: white;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      outline: none;
+      transition: all 0.2s;
+    }
+    
+    .log-level-filter:hover,
+    .log-level-filter:focus {
+      border-color: #ff9800;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .trace-checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: white;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    
+    .trace-checkbox-label:hover {
+      background: #fff9e6;
+      border-color: #ff9800;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .trace-checkbox-label input[type="checkbox"] {
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+    }
+    
     .log-entry {
       padding: 8px 12px;
       margin: 5px 0;
@@ -243,6 +320,16 @@
       <div class="button-group">
         <button id="startBtn">▶️ 启动</button>
       </div>
+      <div class="action-log-header">
+        <div class="action-log-tools">
+          <button id="scrollToBottomBtn" class="log-tool-btn" title="滚动到底部">⬇️</button>
+          <button id="scrollToTopBtn" class="log-tool-btn" title="滚动到顶部">⬆️</button>
+          <label class="trace-checkbox-label" title="显示 Trace 日志">
+            <input type="checkbox" id="showTraceCheckbox" />
+            <span>Trace</span>
+          </label>
+        </div>
+      </div>
       <div id="actionLogPanel"></div>
     </div>
     
@@ -262,17 +349,8 @@
   
   <!-- 先加载 Kotlin/JS UMD 模块 -->
   <script src="/domain-js.js"></script>
-  <script>
-    // 调试：检查 UMD 模块是否加载
-    console.log('After loading domain-js.js:')
-    console.log('window["domain-js"]:', window['domain-js'])
-    
-    const exported = window['domain-js']
-    if (exported) {
-      console.log('Exported keys:', Object.keys(exported))
-    }
-  </script>
+
   <!-- 再加载我们的应用代码 -->
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

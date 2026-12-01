@@ -35,8 +35,6 @@ class MoveAbility(val actor: Actor, val objectService: ObjectService) : Ability(
                         finish()
                     } else {
                         val index = action.plan.positions.indexOf(actor.location.position())
-                        console.log(action.plan.positions)
-                        console.log(actor.location.position())
                         if (index < 0) error("路径规划错误")
                         
                         val nextIndex = minOf(index + actor.maxSpeed, action.plan.positions.size - 1)

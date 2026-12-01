@@ -44,3 +44,4 @@ build/
 
 ### Mac OS ###
 .DS_Store
+/web-ui/public/domain-js.js
