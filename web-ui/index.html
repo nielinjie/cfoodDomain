@@ -44,25 +44,13 @@
     
     .card {
       background: #f8f9fa;
-      border-left: 4px solid #667eea;
-      padding: 20px;
+      padding: 15px;
       margin-bottom: 20px;
       border-radius: 8px;
     }
     
-    .card h2 {
-      color: #667eea;
-      margin-bottom: 10px;
-      font-size: 1.3em;
-    }
-    
-    .version {
-      font-family: 'Courier New', monospace;
-      background: #667eea;
-      color: white;
-      padding: 4px 12px;
-      border-radius: 4px;
-      font-size: 0.9em;
+    .button-group {
+      margin-bottom: 15px;
     }
     
     .status {
@@ -83,10 +71,72 @@
       font-size: 0.9em;
     }
     
+    .status-bar {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .status-info {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.9em;
+      color: #666;
+    }
+    
+    .status-info span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .output-panel {
+      padding: 10px;
+      background: white;
+      border-radius: 4px;
+      min-height: 0;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.85em;
+      border: 1px solid #dee2e6;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+    
+    .output-panel.collapsed {
+      max-height: 0;
+      padding: 0;
+      overflow: hidden;
+      border: none;
+      min-height: 0;
+    }
+    
+    .output-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #e9ecef;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      color: #495057;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    
+    .output-toggle:hover {
+      background: #dee2e6;
+    }
+    
     .button-group {
       display: flex;
       gap: 10px;
-      margin-top: 15px;
     }
     
     button {
@@ -122,30 +172,13 @@
       background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
     }
     
-    #output {
-      margin-top: 20px;
-      padding: 15px;
-      background: #f0f0f0;
-      border-radius: 6px;
-      min-height: 150px;
-      max-height: 400px;
-      overflow-y: auto;
-    }
-    
-    #output p {
-      margin: 8px 0;
-      color: #333;
-      line-height: 1.6;
-    }
-    
     #actionLogPanel {
-      margin-top: 20px;
-      padding: 15px;
+      padding: 10px;
       background: #fff9e6;
-      border: 2px solid #ffc107;
-      border-radius: 6px;
-      min-height: 200px;
-      max-height: 500px;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      min-height: 300px;
+      max-height: 600px;
       overflow-y: auto;
     }
     
@@ -200,84 +233,30 @@
       background: #f8d7da;
       color: #721c24;
     }
-    
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-    
-    .info-item {
-      background: white;
-      padding: 15px;
-      border-radius: 6px;
-      text-align: center;
-    }
-    
-    .info-item label {
-      display: block;
-      color: #666;
-      font-size: 0.9em;
-      margin-bottom: 5px;
-    }
-    
-    .info-item span {
-      display: block;
-      color: #333;
-      font-size: 1.2em;
-      font-weight: bold;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>🌍 Domain-JS World Simulation</h1>
-    <p class="subtitle">基于 Kotlin/JS 的领域仿真系统</p>
     
     <div class="card">
-      <h2>📊 系统状态</h2>
-      <div class="info-grid">
-        <div class="info-item">
-          <label>版本</label>
-          <span id="version" class="version">加载中...</span>
-        </div>
-        <div class="info-item">
-          <label>状态</label>
-          <span id="status" class="status">未初始化</span>
-        </div>
-        <div class="info-item">
-          <label>Tick 计数</label>
-          <span id="tickCount" class="tick-count">0</span>
-        </div>
-      </div>
-    </div>
-    
-    <div class="card">
-      <h2>🎮 控制面板</h2>
-      <p>按顺序操作：初始化 World → 启动仿真 → 观察运行状态</p>
       <div class="button-group">
-        <button id="initBtn">🔄 初始化 World</button>
-        <button id="startBtn" disabled>▶️ 启动仿真</button>
-        <button id="stopBtn" disabled>⏸️ 停止仿真</button>
+        <button id="startBtn">▶️ 启动</button>
       </div>
-      <div id="output"></div>
-    </div>
-    
-    <div class="card">
-      <h2>📝 Action Logging</h2>
-      <p>实时显示系统动作日志，输出面板仅显示日志条数统计</p>
       <div id="actionLogPanel"></div>
     </div>
     
-    <div class="card">
-      <h2>💡 使用说明</h2>
-      <ul style="margin-left: 20px; line-height: 1.8;">
-        <li><strong>初始化 World：</strong>加载 map.json 和 products.json 配置文件</li>
-        <li><strong>启动仿真：</strong>开始执行 tick 循环，每 100ms 更新一次世界状态</li>
-        <li><strong>停止仿真：</strong>暂停 tick 循环，可以查看当前状态</li>
-        <li>输出日志会显示在下方区域，每 10 个 tick 输出一次摘要</li>
-      </ul>
+    <div class="status-bar">
+      <div class="status-info">
+        <span>状态: <span id="status" class="status">未初始化</span></span>
+        <span>Tick: <span id="tickCount" class="tick-count">0</span></span>
+        <span>日志: <span id="logCount" class="tick-count">0</span></span>
+      </div>
+      <div class="output-toggle" onclick="toggleOutput()">
+        <span id="outputToggleIcon">▶️</span>
+        <span>输出</span>
+      </div>
+      <div id="output" class="output-panel collapsed"></div>
     </div>
   </div>
   

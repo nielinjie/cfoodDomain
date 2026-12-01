@@ -35,8 +35,15 @@
         "x": 0,
         "y": 0
       }
+    },
+    {
+      "name": "Alice",
+      "type": "Waiter",
+      "location": {
+        "x": 0,
+        "y": 0
+      }
     }
-
   ],
   "map": {
     "width": 200,
