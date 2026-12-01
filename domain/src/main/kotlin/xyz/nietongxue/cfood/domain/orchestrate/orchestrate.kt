@@ -47,7 +47,9 @@ class OrchestrateService(
     val tasks = mutableListOf<OperationTask>()
     val states = mutableMapOf<Id, TaskState>()
 
-    fun getTaskById(id: Id): OperationTask? = tasks.find { it.id == id }
+    fun getTaskById(id: Id): OperationTask?  {
+        return tasks.find { it.id == id }
+    }
 
     fun plan(): Plan {
         logger.info("plan() called - creating plan")

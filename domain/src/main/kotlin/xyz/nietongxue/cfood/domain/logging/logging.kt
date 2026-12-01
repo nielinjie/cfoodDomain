@@ -51,7 +51,6 @@ class Logger(private val name: String) {
     }
     
     private fun log(level: LogLevel, message: String) {
-        val record = LogRecord(level = level, message = message, logger = name)
         when (level) {
             LogLevel.TRACE -> console.log("[TRACE] [$name] $message")
             LogLevel.DEBUG -> console.log("[DEBUG] [$name] $message")

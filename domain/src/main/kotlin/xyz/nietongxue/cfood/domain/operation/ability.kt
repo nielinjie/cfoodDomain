@@ -3,6 +3,7 @@ package xyz.nietongxue.cfood.domain.operation
 import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.base.currentTimeMillis
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
@@ -11,6 +12,7 @@ import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
+import xyz.nietongxue.cfood.domain.task.Task
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -27,7 +29,7 @@ interface OperationTaskHandle {
 data class OperationTask(
     override val id: Id,
     val operation: Operation
-) : xyz.nietongxue.cfood.domain.task.Task
+) : Task
 
 /**
  * 请求输入动作
@@ -45,7 +47,7 @@ class CheckInputAction : Action
 class OperationAction(
     val operation: Operation,
     var progress: Int,
-    val startedTime: Double
+    val startedTime: Long
 ) : Action
 
 /**
@@ -70,7 +72,7 @@ open class OperateAbility(
 
     fun Operation.toActions(inputs: List<Object>): List<Action> {
         return listOf(
-            OperationAction(this, 0, js("Date.now()") as Double),
+            OperationAction(this, 0, currentTimeMillis()),
             TaskStateUpdate(this.id)
         )
     }

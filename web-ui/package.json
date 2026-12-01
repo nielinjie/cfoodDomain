@@ -5,12 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "update-domain": "bash update-domain-js.sh",
-    "predev": "cd .. && ./gradlew :domain-js:copyToWebUi -x kotlinStoreYarnLock"
-  },
-  "dependencies": {
-    "cf-domain-domain-js": "file:../domain-js/build/dist/js/productionExecutable"
+    "preview": "vite preview"
   },
   "devDependencies": {
     "vite": "^5.4.0"
