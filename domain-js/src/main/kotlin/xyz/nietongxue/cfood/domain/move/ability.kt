@@ -31,7 +31,7 @@ class MoveAbility(val actor: Actor, val objectService: ObjectService) : Ability(
                 is MoveAction -> {
                     if (actor.location.samePosition(action.dest)) {
                         actor.speed = Speed.zero
-                        logEvent("${actor.id} 到达目的地 - ${action.dest}")
+                        logEvent(actor.id,"到达目的地 - ${action.dest}")
                         finish()
                     } else {
                         val index = action.plan.positions.indexOf(actor.location.position())
@@ -56,7 +56,7 @@ class MoveAbility(val actor: Actor, val objectService: ObjectService) : Ability(
                             )
                         }
                         
-                        logTrace("移动中，已到 - ${actor.location} ，速度 - ${actor.speed}，下个位置 - $next2")
+                        logTrace(actor.id,"移动中，已到 - ${actor.location} ，速度 - ${actor.speed}，下个位置 - $next2")
                         action.keep()
                     }
                 }

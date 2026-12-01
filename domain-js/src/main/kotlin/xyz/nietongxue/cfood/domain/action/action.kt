@@ -63,22 +63,18 @@ abstract class Ability {
     abstract fun act(action: Action, map: GameMap): DoAction
 
 
-    /**
-     * 记录事件
-     */
-    protected fun logEvent(message: String) {
-        logging.event(message)
-        logger.info(message)
-    }
+
 
     protected fun logEvent(actor: String, message: String, vararg objs: String) {
         logging.event(actor, message, objs.toList())
         logger.info("[$actor] $message ${objs.joinToString()}")
     }
 
-    protected fun logTrace(message: String) {
-        logging.trace(message)
-        logger.debug(message)
+
+
+    protected fun logTrace(actor: String, message: String, vararg objs: String) {
+        logging.trace(actor, message, objs.toList())
+        logger.trace("[$actor] $message ${objs.joinToString()}")
     }
 
     /**
@@ -185,5 +181,10 @@ fun DoAction.event(actor: String, message: String, vararg objs: String): DoActio
 
 fun DoAction.trace(message: String): DoAction {
     ActionLogging.trace(message)
+    return this
+}
+
+fun DoAction.trace(actor: String, message: String, vararg objs: String): DoAction {
+    ActionLogging.trace(actor, message, objs.toList())
     return this
 }

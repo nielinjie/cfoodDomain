@@ -98,13 +98,13 @@ class OperateAbility(
             }
 
             is CheckTaskAction -> {
-                if (operationTaskHandle.task != null) action.nextTurn().trace("已有任务进行中")
+                if (operationTaskHandle.task != null) action.nextTurn().trace(actor.id,"已有任务进行中")
                 else {
                     val task = orchestrateService.dispatch(actor.id)
                     if (task != null) {
                         operationTaskHandle.task = task
                         action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
-                    } else action.nextTurn().trace("无任务可接")
+                    } else action.nextTurn().trace(actor.id,"无任务可接")
                 }
             }
 

@@ -46,7 +46,7 @@ class LogisticAbility(
 
     private fun LogisticTransformTask.toActions(actor: Movable): List<Action> {
         val obj = objectService.getOneFree(this.productId)?.id ?: return listOf<Action>().also {
-            logTrace("没有可用的 ${this.productId}")
+            logTrace((actor as Actor).id,"没有可用的 ${this.productId}")
         }
         val objLocation = objectService.getLocation(obj)
 
@@ -76,13 +76,13 @@ class LogisticAbility(
                     if (actor.task == null) error("No task")
                     logisticService.finish(actor.task!!)
                     actor.task = null
-                    logEvent("${actor.id} 任务执行完成 ${action.taskId}")
+                    logEvent(actor.id,"任务执行完成 ${action.taskId}")
                     finish()
                 }
 
                 is CheckTaskAction -> {
                     if (actor.task != null) {
-                        logTrace("已有任务")
+                        logTrace(actor.id,"已有任务进行中。")
                         action.nextTurn()
                     } else {
                         val task = logisticService.dispatch(actor.id) as? LogisticTask
@@ -100,11 +100,11 @@ class LogisticAbility(
 
                             if (actions.isEmpty()) action.nextTurn()
                             else {
-                                logEvent("${actor.id} 接受任务 ${task.id}")
+                                logEvent(actor.id,"接受任务",task.id)
                                 action.nextTurn(actions)
                             }
                         } else {
-                            logTrace("没有可以承担的任务")
+                            logTrace(actor.id,"没有可以承担的任务")
                             action.nextTurn()
                         }
                     }

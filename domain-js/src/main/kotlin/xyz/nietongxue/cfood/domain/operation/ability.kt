@@ -88,10 +88,11 @@ open class OperateAbility(
 
             is CheckInputAction -> {
                 if (operationTaskHandle.task == null) return finish()
-                
+
                 val existed = objectService.getByOwner(actor.id)
                 when (val checkInput = operationTaskHandle.task!!.operation.checkInput(existed)) {
-                    is Either.Left -> action.nextTurn().trace("check input not satisfied - ${checkInput.value}")
+                    is Either.Left -> action.nextTurn()
+                        .trace(actor.id, "check input not satisfied - ${checkInput.value}")
 
                     is Either.Right -> {
                         checkInput.value.forEach {
@@ -99,7 +100,7 @@ open class OperateAbility(
                         }
                         action.nextTurn(
                             operationTaskHandle.task!!.operation.toActions(checkInput.value)
-                        ).event("输入已满足")
+                        ).event(actor.id, "输入已满足")
                     }
                 }
             }
@@ -110,19 +111,24 @@ open class OperateAbility(
                 val currentTime = js("Date.now()") as Double
                 val time = currentTime - startedTime
                 val progress = (time / operation.time.millis) * 100
-                
+
                 if (progress >= 100) {
                     val product = operation.product
                     // 创建产品对象，添加 orderId 标签
-                    objectService.product(product.id, 1, hasLocation.location, mutableMapOf("orderId" to operation.orderId))
+                    objectService.product(
+                        product.id,
+                        1,
+                        hasLocation.location,
+                        mutableMapOf("orderId" to operation.orderId)
+                    )
                     logisticService.logisticTransformRequest(product.id.toString(), 1, world.getStation("counter")!!)
                     finish().event(actor.id, "任务完成 - ${action.operation}")
                 } else {
                     action.progress = progress.toInt()
-                    action.keep().trace("任务进行中 - ${action.operation}, progress = $progress")
+                    action.keep().trace(actor.id, "任务进行中 - ${action.operation}, progress = $progress")
                 }
             }
-            
+
             // 处理关于任务执行的能力
             is TaskStateUpdate -> {
                 require(operationTaskHandle.task != null)
@@ -133,19 +139,19 @@ open class OperateAbility(
 
             is CheckTaskAction -> {
                 console.info("Checking task in CheckTaskAction...")
-                if (operationTaskHandle.task != null) action.nextTurn().trace("已有任务进行中")
+                if (operationTaskHandle.task != null) action.nextTurn().trace(actor.id, "已有任务进行中")
                 else {
                     console.info("Checking task...")
                     val task = orchestrateService.dispatch(actor.id)
                     console.info("Task: $task")
                     if (task != null) {
                         console.info("task != null, setting task")
-                        console.info("task is OperationTask",task is OperationTask)
+                        console.info("task is OperationTask", task is OperationTask)
 
                         operationTaskHandle.task = (task as OperationTask)
                         console.info("set task")
                         action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
-                    } else action.nextTurn().trace("无任务可接")
+                    } else action.nextTurn().trace(actor.id, "无任务可接")
                 }
             }
 

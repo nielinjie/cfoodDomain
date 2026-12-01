@@ -25,7 +25,11 @@ data class LogRecord(
  * 替代 SLF4J
  */
 class Logger(private val name: String) {
-    
+
+
+    fun trace(message: String) {
+        log(LogLevel.TRACE, message)
+    }
     fun debug(message: String) {
         log(LogLevel.DEBUG, message)
     }

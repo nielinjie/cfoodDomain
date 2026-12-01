@@ -75,6 +75,17 @@ object ActionLogging {
         listener?.invoke(record)
         console.info("[EVENT] $json")
     }
+
+    @kotlin.js.JsName("traceWithContext")
+    fun trace(actor: String, message: String, obj: List<String>) {
+        val json = "{ \"actor\": \"$actor\", \"message\": \"$message\", \"obj\": [${obj.joinToString(",") { "\"$it\"" }}] }"
+        val record = LogRecord(message = json, level = LogLevel.TRACE)
+        records.add(record)
+        listener?.invoke(record)
+        console.info("[TRACE] $json")
+    }
+
+
     
     /**
      * WARN 级别日志
