@@ -24,7 +24,7 @@ interface ParsedLogMessage {
 }
 
 // 全局变量
-const domainJsExport = (globalThis as any)['domain-js'] as DomainJsExport
+const domainJsExport = (globalThis as any)['domain'] as DomainJsExport
 let storyF: any = domainJsExport.xyz?.nietongxue?.cfood?.Story
 let story: any = null
 let tickCount: number = 0

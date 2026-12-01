@@ -75,17 +75,31 @@ tasks.register("copyToWebUi") {
     dependsOn("jsBrowserProductionWebpack")
     
     doLast {
-        val outputFile = file("build/kotlin-webpack/js/productionExecutable/domain-js.js")
+        val outputDir = file("build/kotlin-webpack/js/productionExecutable")
         val targetDir = file("../web-ui/public")
         
-        if (outputFile.exists()) {
+        // 复制 domain.js
+        val jsFile = outputDir.resolve("domain.js")
+        if (jsFile.exists()) {
             copy {
-                from(outputFile)
+                from(jsFile)
                 into(targetDir)
             }
-            println("✅ domain-js.js 已自动更新到 web-ui/public/")
+            println("✅ domain.js 已自动更新到 web-ui/public/")
         } else {
-            throw GradleException("❌ 编译输出文件不存在: ${outputFile.path}")
+            throw GradleException("❌ 编译输出文件不存在: ${jsFile.path}")
+        }
+        
+        // 复制 domain.js.map (source map)
+        val mapFile = outputDir.resolve("domain.js.map")
+        if (mapFile.exists()) {
+            copy {
+                from(mapFile)
+                into(targetDir)
+            }
+            println("✅ domain.js.map 已自动更新到 web-ui/public/")
+        } else {
+            println("⚠️ domain.js.map 不存在，跳过")
         }
     }
 }

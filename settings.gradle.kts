@@ -1,6 +1,6 @@
 rootProject.name = "cf-domain"
 
 //include("domain")
-include("domain-js")
+include("domain")
 include("web-ui")
 //include("app")

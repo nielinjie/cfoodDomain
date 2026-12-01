@@ -45,3 +45,5 @@ build/
 ### Mac OS ###
 .DS_Store
 /web-ui/public/domain-js.js
+/web-ui/public/domain.js
+/web-ui/public/domain.js.map

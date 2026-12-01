@@ -22,15 +22,13 @@ import xyz.nietongxue.cfood.domain.task.TaskState
 /**
  * 处理中的操作状态
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
+
 data class ProcessingOperation(val acceptId: Id)
 
 /**
  * 编排服务 - 负责订单到任务的转换和调度
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
+
 class OrchestrateService(
     val productService: ProductService,
     val routingService: RoutingService,
@@ -49,7 +47,8 @@ class OrchestrateService(
     val tasks = mutableListOf<OperationTask>()
     val states = mutableMapOf<Id, TaskState>()
 
-    @kotlin.js.JsName("createPlan")
+    fun getTaskById(id: Id): OperationTask? = tasks.find { it.id == id }
+
     fun plan(): Plan {
         logger.info("plan() called - creating plan")
         val waitingOrders = orderService.getWaiting()

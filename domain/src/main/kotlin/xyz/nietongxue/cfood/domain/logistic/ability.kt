@@ -76,13 +76,13 @@ class LogisticAbility(
                     if (actor.task == null) error("No task")
                     logisticService.finish(actor.task!!)
                     actor.task = null
-                    logEvent(actor.id,"任务执行完成 ${action.taskId}")
+                    logEvent(actor.id,"任务执行完成",action.taskId)
                     finish()
                 }
 
                 is CheckTaskAction -> {
                     if (actor.task != null) {
-                        logTrace(actor.id,"已有任务进行中。")
+                        logTrace(actor.id,"已有任务进行中")
                         action.nextTurn()
                     } else {
                         val task = logisticService.dispatch(actor.id) as? LogisticTask

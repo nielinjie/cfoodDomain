@@ -142,6 +142,10 @@ class OrderService(
     val orders = mutableListOf<Order>()
     var listener: OrderListener? = null
 
+    fun getById(id: Id): Order? {
+        return orders.firstOrNull { it.id == id }
+    }
+
     fun getWaiting(): List<Order> {
         return orders.filter { it.state == OrderState.Waiting }
     }

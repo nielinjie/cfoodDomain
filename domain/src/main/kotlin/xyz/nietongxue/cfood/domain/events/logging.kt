@@ -6,7 +6,6 @@ import xyz.nietongxue.cfood.domain.logging.LogLevel
 /**
  * 日志记录
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 data class LogRecord(
     val message: String,
@@ -17,7 +16,6 @@ data class LogRecord(
 /**
  * Action 日志记录器 - 单例
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 object ActionLogging {
     private val records = mutableListOf<LogRecord>()

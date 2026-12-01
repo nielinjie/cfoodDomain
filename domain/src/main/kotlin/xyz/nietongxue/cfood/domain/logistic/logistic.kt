@@ -19,6 +19,10 @@ class LogisticService : TaskManager {
     val tasks = mutableListOf<LogisticTask>()
     val states = mutableMapOf<Id, TaskState>()
 
+    fun getTaskById(id: Id): Task? {
+        return tasks.firstOrNull { it.id == id }
+    }
+
     fun logisticRequest(productId: String, quantity: Int, dest: Location) {
         val task = LogisticUnloadTask(productId = productId, quantity = quantity, dest = dest)
         tasks.add(task)

@@ -37,6 +37,7 @@ class Object(
 sealed class ObjectState {
     object Free : ObjectState()
     data class Locked(val owner: Id) : ObjectState()
+    object Destroyed : ObjectState()
 }
 
 /**
@@ -78,15 +79,14 @@ class ObjectService(
 
     fun consume(objId: Id, ownerId: Id) {
         require(states[objId] is ObjectState.Locked && (states[objId] as ObjectState.Locked).owner == ownerId)
-        states.remove(objId)
+        states[objId] = ObjectState.Destroyed
         locations.remove(objId)
-        objects.removeAll { it.id == objId }
     }
 
-    fun get(id: Id): Object? = objects.find { it.id == id }
+    fun get(id: Id, ): Object? = objects.find { it.id == id && states[it.id] != ObjectState.Destroyed }
 
     fun getByProductId(productId: Id): List<Object> {
-        return objects.filter { it.productId == productId }
+        return objects.filter { it.productId == productId && states[it.id] != ObjectState.Destroyed }
     }
 
     fun getByOwner(owner: Id): List<Object> {
@@ -132,11 +132,5 @@ class ObjectService(
         locations[objectId] = location
     }
 
-    fun output(objects: List<Object>) {
-        for (obj in objects) {
-            states.remove(obj.id)
-            locations.remove(obj.id)
-            this.objects.removeAll { it.id == obj.id }
-        }
-    }
+    fun getIncludingDestroyed(id: Id): Object? = objects.find { it.id == id }
 }

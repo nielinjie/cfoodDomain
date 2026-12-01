@@ -121,8 +121,8 @@ open class OperateAbility(
                         hasLocation.location,
                         mutableMapOf("orderId" to operation.orderId)
                     )
-                    logisticService.logisticTransformRequest(product.id.toString(), 1, world.getStation("counter")!!)
-                    finish().event(actor.id, "任务完成 - ${action.operation}")
+                    logisticService.logisticTransformRequest(product.id, 1, world.getStation("counter")!!)
+                    finish().event(actor.id, "工序执行完成", action.operation.id)
                 } else {
                     action.progress = progress.toInt()
                     action.keep().trace(actor.id, "任务进行中 - ${action.operation}, progress = $progress")
