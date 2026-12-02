@@ -51,10 +51,59 @@ class OperationAction(
     val startedTime: Long
 ) : Action
 
+
+class OperateTaskHandleAbility(
+    val actor: Actor, // Actor - 需要动态类型
+    val operationTaskHandle: OperationTaskHandle,
+    val hasLocation: HasLocation, // HasLocation - 有位置的
+    val logisticService: LogisticService,
+    val objectService: ObjectService,
+    val orchestrateService: OrchestrateService,
+    val world: World
+) : Ability() {
+    fun OperationTask.toActions(): List<Action> {
+        return listOf(
+            RequestInputAction(),
+            CheckInputAction()
+        )
+    }
+    override fun act(action: Action, map: GameMap): DoAction {
+        return when (action) {
+
+
+            // 处理关于任务执行的能力
+            is TaskStateUpdate -> {
+                require(operationTaskHandle.task != null)
+                orchestrateService.finish(operationTaskHandle.task!!)
+                finish().event(actor.id, "任务执行完成", operationTaskHandle.task!!.id).also {
+                    operationTaskHandle.task = null
+                }
+            }
+
+            is CheckTaskAction -> {
+                if (operationTaskHandle.task != null) action.nextTurn().trace(actor.id, "已有任务进行中")
+                else {
+                    val task = orchestrateService.dispatch(actor.id)
+                    if (task != null) {
+                        operationTaskHandle.task = (task as OperationTask)
+                        action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
+                    } else action.nextTurn().trace(actor.id, "无任务可接")
+                }
+            }
+
+            else -> {
+                notMe()
+            }
+
+    }
+}}
+
+
+
 /**
  * 执行步骤的能力
  */
-open class OperateAbility(
+class OperateAbility(
     val actor: Actor, // Actor - 需要动态类型
     val operationTaskHandle: OperationTaskHandle,
     val hasLocation: HasLocation, // HasLocation - 有位置的
@@ -135,25 +184,7 @@ open class OperateAbility(
                 }
             }
 
-            // 处理关于任务执行的能力
-            is TaskStateUpdate -> {
-                require(operationTaskHandle.task != null)
-                orchestrateService.finish(operationTaskHandle.task!!)
-                finish().event(actor.id, "任务执行完成", operationTaskHandle.task!!.id).also {
-                    operationTaskHandle.task = null
-                }
-            }
 
-            is CheckTaskAction -> {
-                if (operationTaskHandle.task != null) action.nextTurn().trace(actor.id, "已有任务进行中")
-                else {
-                    val task = orchestrateService.dispatch(actor.id)
-                    if (task != null) {
-                        operationTaskHandle.task = (task as OperationTask)
-                        action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
-                    } else action.nextTurn().trace(actor.id, "无任务可接")
-                }
-            }
 
             else -> {
                 notMe()
