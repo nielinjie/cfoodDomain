@@ -1,25 +1,23 @@
 package xyz.nietongxue.cfood.domain.staff
 
-import kotlin.js.ExperimentalJsExport
-import kotlin.js.JsExport
+import xyz.nietongxue.cfood.domain.action.Ability
+import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Name
 import xyz.nietongxue.cfood.domain.base.v7
-import xyz.nietongxue.cfood.domain.obj.ObjectService
-import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.carry.Carriable
 import xyz.nietongxue.cfood.domain.carry.CarryAbility
+import xyz.nietongxue.cfood.domain.location.Location
+import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.logistic.LogisticAbility
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.logistic.LogisticTask
-import xyz.nietongxue.cfood.domain.logistic.TaskHandle
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
+import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
-import xyz.nietongxue.cfood.domain.location.Location
-import xyz.nietongxue.cfood.domain.location.XY
-import xyz.nietongxue.cfood.domain.action.Ability
-import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.task.TaskHandle
+import xyz.nietongxue.cfood.domain.world.World
 
 /**
  * 搬运工
@@ -35,7 +33,6 @@ import xyz.nietongxue.cfood.domain.action.Actor
  *      5. move to dest
  *      6. drop/transform
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 class Carrier(
     override val name: Name,

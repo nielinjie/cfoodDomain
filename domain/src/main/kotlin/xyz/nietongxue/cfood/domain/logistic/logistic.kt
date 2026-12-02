@@ -55,9 +55,3 @@ class LogisticService : TaskManager {
     }
 }
 
-/**
- * 任务处理器接口
- */
-interface TaskHandle<T : Task> {
-    var task: T?
-}

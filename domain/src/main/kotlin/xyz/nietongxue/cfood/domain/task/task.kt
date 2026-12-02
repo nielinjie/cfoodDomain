@@ -22,6 +22,9 @@ interface TaskManager {
      */
     fun finish(task: Task)
 }
+interface TaskHandle<T : Task> {
+    var task: T?
+}
 
 /**
  * 任务状态

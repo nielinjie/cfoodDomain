@@ -16,6 +16,7 @@ import xyz.nietongxue.cfood.domain.operation.OperationTask
 import xyz.nietongxue.cfood.domain.operation.OperationTaskHandle
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
+import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.world.World
 
 /**
@@ -33,7 +34,7 @@ class Stove(
     val objectService: ObjectService,
     val logisticService: LogisticService,
     world: World
-) : Actor(id, world), Station, OperationTaskHandle {
+) : Actor(id, world), Station, TaskHandle<OperationTask> {
     
     override var task: OperationTask? = null
     

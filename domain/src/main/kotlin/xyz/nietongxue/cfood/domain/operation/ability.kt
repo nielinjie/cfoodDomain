@@ -13,6 +13,7 @@ import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.Task
+import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -54,7 +55,7 @@ class OperationAction(
 
 class OperateTaskHandleAbility(
     val actor: Actor, // Actor - 需要动态类型
-    val operationTaskHandle: OperationTaskHandle,
+    val operationTaskHandle: TaskHandle<OperationTask>,
     val hasLocation: HasLocation, // HasLocation - 有位置的
     val logisticService: LogisticService,
     val objectService: ObjectService,
@@ -105,7 +106,7 @@ class OperateTaskHandleAbility(
  */
 class OperateAbility(
     val actor: Actor, // Actor - 需要动态类型
-    val operationTaskHandle: OperationTaskHandle,
+    val operationTaskHandle: TaskHandle<OperationTask>,
     val hasLocation: HasLocation, // HasLocation - 有位置的
     val logisticService: LogisticService,
     val objectService: ObjectService,
