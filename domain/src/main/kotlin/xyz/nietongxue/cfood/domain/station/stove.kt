@@ -13,7 +13,6 @@ import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.operation.OperateAbility
 import xyz.nietongxue.cfood.domain.operation.OperateTaskHandleAbility
 import xyz.nietongxue.cfood.domain.operation.OperationTask
-import xyz.nietongxue.cfood.domain.operation.OperationTaskHandle
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
@@ -22,7 +21,6 @@ import xyz.nietongxue.cfood.domain.world.World
 /**
  * 炉灶工作站 - 负责加工操作
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 class Stove(
     override val name: Name,

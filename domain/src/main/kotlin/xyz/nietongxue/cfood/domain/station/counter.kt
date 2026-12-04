@@ -19,7 +19,6 @@ import xyz.nietongxue.cfood.domain.world.World
 /**
  * 柜台 - 完成交易的中心，收取订单，输出订单
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 class Counter(
     override val name: Name,

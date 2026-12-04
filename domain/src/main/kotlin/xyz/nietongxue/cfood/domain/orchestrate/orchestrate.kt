@@ -38,9 +38,7 @@ class OrchestrateService(
     
     private val logger = getLogger<OrchestrateService>()
 
-    init {
-        orderService.listener = this
-    }
+
 
     var plan: Plan? = null
     var execution: PlanExecution? = null

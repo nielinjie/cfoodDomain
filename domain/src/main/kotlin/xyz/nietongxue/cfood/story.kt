@@ -1,9 +1,9 @@
 package xyz.nietongxue.cfood
 
+import xyz.nietongxue.cfood.domain.base.LocalDateTime
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
 import xyz.nietongxue.cfood.domain.location.XY
-import xyz.nietongxue.cfood.domain.order.LocalDateTime
 import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.order.OrderLine
 import xyz.nietongxue.cfood.domain.order.OrderState
@@ -42,9 +42,9 @@ class Story {
             val order = Order(
                 code = "TOMATO_EGG_ORDER", lines = listOf(
                     OrderLine(productCode = "TOMATO_EGG", quantity = 3)
-                ), requiredTime = LocalDateTime.now().plusHours(12), state = OrderState.Waiting
-            )
-            orderService.accept(order)
+                ), requiredTime = LocalDateTime.now().plusHours(12),
+            ).also { it.state = OrderState.Waiting(it) }
+            orderService.add(order)
         }
     }
 
