@@ -11,9 +11,8 @@ import xyz.nietongxue.cfood.domain.task.TaskState
 /**
  * 物流服务 - 管理物流任务
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-class LogisticService : TaskManager {
+
+class LogisticService : TaskManager<LogisticTask> {
     private val logger = getLogger<LogisticService>()
 
     val tasks = mutableListOf<LogisticTask>()
@@ -38,7 +37,7 @@ class LogisticService : TaskManager {
         return task.id
     }
 
-    override fun dispatch(acceptId: String): Task? {
+    override fun dispatch(acceptId: String): LogisticTask? {
         return tasks.firstOrNull { task ->
             states[task.id] == TaskState.Waiting
         }?.also { task ->
@@ -48,8 +47,7 @@ class LogisticService : TaskManager {
         }
     }
 
-    override fun finish(task: Task) {
-        require(task is LogisticTask)
+    override fun finish(task: LogisticTask) {
         states[task.id] = TaskState.Finished
         logger.info("finish task - $task")
     }

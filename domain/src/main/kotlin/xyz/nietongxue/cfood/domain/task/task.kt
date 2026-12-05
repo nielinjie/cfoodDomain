@@ -11,17 +11,18 @@ interface Task : HasId
 /**
  * 任务管理器接口
  */
-interface TaskManager {
+interface TaskManager<T : Task> {
     /**
      * 任务分配给xxx。
      */
-    fun dispatch(acceptId: String): Task?
+    fun dispatch(acceptId: String): T?
 
     /**
      * 任务完成，交还。
      */
-    fun finish(task: Task)
+    fun finish(task: T)
 }
+
 interface TaskHandle<T : Task> {
     var task: T?
 }
@@ -29,7 +30,7 @@ interface TaskHandle<T : Task> {
 /**
  * 任务状态
  */
- interface TaskState {
+interface TaskState {
     object Waiting : TaskState
     object Finished : TaskState
 }

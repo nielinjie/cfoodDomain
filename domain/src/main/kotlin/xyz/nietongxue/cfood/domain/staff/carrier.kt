@@ -8,6 +8,7 @@ import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.carry.Carriable
 import xyz.nietongxue.cfood.domain.carry.CarryAbility
 import xyz.nietongxue.cfood.domain.location.Location
+import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.logistic.LogisticAbility
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
@@ -38,6 +39,7 @@ class Carrier(
     override val name: Name,
     val objectService: ObjectService,
     val logisticService: LogisticService,
+    val locationService: LocationService,
     id: Id = v7(),
     world: World
 ) : Actor(id, world), Carriable, TaskHandle<LogisticTask>, Staff {
@@ -53,8 +55,8 @@ class Carrier(
     override var speed: Speed = Speed.zero
 
     override val abilities: List<Ability> = listOf(
-        MoveAbility(this, objectService),
-        CarryAbility(this, objectService),
-        LogisticAbility(this, logisticService, objectService, world.localMap!!)
+        MoveAbility(this, objectService, locationService),
+        CarryAbility(this, objectService,locationService),
+        LogisticAbility(this, logisticService, objectService,locationService, world.localMap!!)
     )
 }

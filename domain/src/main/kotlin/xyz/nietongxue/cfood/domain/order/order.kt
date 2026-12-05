@@ -14,89 +14,73 @@ import xyz.nietongxue.cfood.domain.routing.RoutingService
  * 订单状态
  */
 interface OrderState {
-    fun accept(objects: List<Object>, productService: ProductService): Pair<OrderState, List<Object>>
-    fun satisfy(): Boolean
-    data class Waiting(val order: Order) : OrderState {
-        val objects: Map<String, List<Object>> = emptyMap()
 
-        /**
-         * @return 新状态和剩余对象
-         */
-        override fun accept(obj: List<Object>, productService: ProductService): Pair<OrderState, List<Object>> {
-            val remain = mutableListOf<Object>()
-            val newObjects = mutableMapOf<String, List<Object>>().also { it.putAll(objects) }
-            var used: Int = 0
-            obj.forEach { obj ->
-                val findLine = order.findLineByProduct(obj.productId, productService)
-                if (findLine == null) {
+    /**
+     * 接收一批对象
+     *
+     * @return (新状态, 本次产生的分配记录, 未使用的对象)
+     */
+    fun accept(
+        objs: List<Object>,
+        productService: ProductService
+    ): Triple<OrderState, List<ObjectAssigned>, List<Object>> {
+        val remain = mutableListOf<Object>()
+        val newObjects = mutableMapOf<String, List<Object>>().also { it.putAll(objectsByLines) }
+        val newSatisfied = mutableListOf<ObjectAssigned>()
+        objs.forEach { obj ->
+            val findLine = order.findLineByProduct(obj.productId, productService)
+            if (findLine == null) {
+                remain.add(obj)
+            } else {
+                // 基于本次已累积的结果判断，保证同一批中的多个对象都能被分配
+                val lineObjects = newObjects[findLine.id] ?: listOf()
+                if (findLine.satisfied(productService, lineObjects)) {
                     remain.add(obj)
                 } else {
-                    if (findLine.satisfied(productService, objects[findLine.id] ?: listOf())) {
-                        remain.add(obj)
-                    } else {
-                        newObjects[findLine.id] = objects[findLine.id]!!.toMutableList().apply { add(obj) }
-                        used += 1
-                    }
+                    newObjects[findLine.id] = lineObjects + obj
+                    newSatisfied.add(ObjectAssigned(obj.id, order.id, findLine.id))
                 }
             }
-            return when {
-                used == 0 -> Pair(this, remain)
-                satisfy() -> Pair(OrderState.Finished, remain)
-                else -> Pair(OrderState.Processing(newObjects, order), remain)
-            }
         }
-
-        override fun satisfy(): Boolean {
-            return order.lines.all { line ->
-                objects[line.id]?.count() == line.quantity
-            }
-        }
+        return Triple(
+            when {
+                satisfy(newObjects) -> OrderState.Finished(newObjects, order)
+                else -> OrderState.Processing(newObjects, order)
+            }, newSatisfied, remain
+        )
 
     }
 
-    data class Processing(val objects: Map<String, List<Object>>, val order: Order) : OrderState {
-        /**
-         * @return 新状态和剩余对象
-         */
-        override fun accept(obj: List<Object>, productService: ProductService): Pair<OrderState, List<Object>> {
-            val remain = mutableListOf<Object>()
-            val newObjects = mutableMapOf<String, List<Object>>().also { it.putAll(objects) }
-            var used: Int = 0
-            obj.forEach { obj ->
-                val findLine = order.findLineByProduct(obj.productId, productService)
-                if (findLine == null) {
-                    remain.add(obj)
-                } else {
-                    if (findLine.satisfied(productService, objects[findLine.id] ?: listOf())) {
-                        remain.add(obj)
-                    } else {
-                        newObjects[findLine.id] = objects[findLine.id]!!.toMutableList().apply { add(obj) }
-                        used += 1
-                    }
-                }
-            }
-            return when {
-                used == 0 -> Pair(this, remain)
-                satisfy() -> Pair(OrderState.Finished, remain)
-                else -> Pair(OrderState.Processing(newObjects, order), remain)
-            }
-        }
+    fun satisfy(): Boolean = satisfy(objectsByLines)
 
-        override fun satisfy(): Boolean {
-            return order.lines.all { line ->
-                objects[line.id]?.count() == line.quantity
-            }
+    fun satisfy(objects: Map<String, List<Object>>): Boolean {
+        return order.lines.all { line ->
+            (objects[line.id]?.size ?: 0) == line.quantity
         }
     }
 
-    object Finished : OrderState {
-        override fun accept(objects: List<Object>, productService: ProductService): Pair<OrderState, List<Object>> {
-            return Pair(this, objects)
-        }
+    val objectsByLines: Map<String, List<Object>> // 订单行对应的对象列表
+    val order: Order
 
-        override fun satisfy(): Boolean {
-            return true
-        }
+    fun objectsToLine(): Map<String, String> {
+        return objectsByLines.flatMap { entry ->
+            entry.value.map { obj ->
+                obj.id to entry.key
+            }
+        }.toMap()
+    } // object id -> orderLine id
+
+
+    data class Processing(
+        override val objectsByLines: Map<String, List<Object>>, // 订单行对应的对象列表
+        override val order: Order
+    ) : OrderState
+
+    data class Finished(
+        override val objectsByLines: Map<String, List<Object>>,
+        override val order: Order
+    ) : OrderState {
+
     }
 }
 
@@ -128,10 +112,11 @@ class Order(
     var state: OrderState? = null
 ) : HasId {
     fun findLineByProduct(productId: String, productService: ProductService): OrderLine? {
-        val productCode = productService.getByCode(productId)?.code ?: return null
-        return lines.find { it.productCode == productCode }
+        val product = productService.getById(productId) ?: return null
+        return lines.find { it.productCode == product.code }
     }
 }
+
 
 /**
  * 创建订单的工厂函数（供 JS 调用）
@@ -143,7 +128,8 @@ fun createOrder(code: String, lines: List<OrderLine>, requiredTime: LocalDateTim
         lines = lines,
         requiredTime = requiredTime,
     ).also {
-        it.state = OrderState.Waiting(it)
+        // 预先为每个订单行初始化空的对象列表
+        it.state = OrderState.Processing(it.lines.associate { line -> line.id to emptyList() }, it)
     }
 }
 
@@ -159,10 +145,11 @@ interface OrderListener {
     fun orderChangeEvent(order: Order)
 }
 
+data class ObjectAssigned(val objectId: Id, val orderId: Id, val orderLineId: Id)
+
 /**
  * 订单服务
  */
-@JsExport
 class OrderService(
     val productService: ProductService,
     val routingService: RoutingService,
@@ -171,12 +158,13 @@ class OrderService(
     val orders = mutableListOf<Order>()
     var listener: OrderListener? = null
 
+
     fun getById(id: Id): Order? {
         return orders.firstOrNull { it.id == id }
     }
 
     fun getWaiting(): List<Order> {
-        return orders.filter { it.state is OrderState.Waiting }
+        return orders.filter { it.state !is OrderState.Finished }
     }
 
     fun add(order: Order) {
@@ -188,22 +176,31 @@ class OrderService(
         listener?.orderChangeEvent(order)
     }
 
-    fun finish(order: Order) {
-        order.state = OrderState.Finished
-    }
 
-    fun accept(objects: List<Object>) {
+    fun accept(objects: List<Object>): List<ObjectAssigned> {
+        require(objects.all {
+            it.id !in objectsUsed().keys
+        })
         val orders = this.orders.filter {
-            it.state != OrderState.Finished
+            it.state !is OrderState.Finished
         }
-        orders.forEach { order ->
-            val (newState, remain) = order.state!!.accept(objects, productService)
+        var newAssigned = listOf<ObjectAssigned>()
+        var remain = objects // 上一个订单未使用的对象，交给下一个订单继续匹配
+        for (order in orders) {
+            if (remain.isEmpty()) break
+            val (newState, assigned, newRemain) = order.state!!.accept(remain, productService)
             order.state = newState
             orderEvent(order)
-            if (remain.isNotEmpty()) {
-                accept(remain)
-            }
+            newAssigned = newAssigned + assigned
+            remain = newRemain
         }
+        return newAssigned
+    }
+
+    fun objectsUsed(): Map<String, String> {//object id -> order id{
+        return orders.flatMap { order ->
+            order.state!!.objectsToLine().toList()
+        }.toMap()
     }
 }
 

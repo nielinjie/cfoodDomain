@@ -7,6 +7,7 @@ import xyz.nietongxue.cfood.domain.action.DoAction
 import xyz.nietongxue.cfood.domain.carry.LoadAction
 import xyz.nietongxue.cfood.domain.carry.TransformAction
 import xyz.nietongxue.cfood.domain.carry.UnloadAction
+import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.MoveAction
@@ -23,6 +24,7 @@ class LogisticAbility(
     val actor: Actor,
     val logisticService: LogisticService,
     val objectService: ObjectService,
+    val locationService: LocationService,
     val localMap: GameMap
 ) : Ability() {
 
@@ -33,12 +35,16 @@ class LogisticAbility(
         return listOf(
             MoveAction(
                 objLocation,
-                PathPlan.create(actor.location.position(), objLocation.position(), localMap)
+                PathPlan.create(
+                    locationService.position(actor.location),
+                    locationService.position(objLocation),
+                    localMap
+                )
             ),
             LoadAction(objLocation, obj),
             MoveAction(
                 this.dest,
-                PathPlan.create(objLocation.position(), this.dest.position(), localMap)
+                PathPlan.create(locationService.position(objLocation), locationService.position(this.dest), localMap)
             ),
             UnloadAction(this.dest),
             TaskStateUpdate(this.id)
@@ -47,19 +53,27 @@ class LogisticAbility(
 
     private fun LogisticTransformTask.toActions(actor: Movable): List<Action> {
         val obj = objectService.getOneFree(this.productId)?.id ?: return listOf<Action>().also {
-            logTrace((actor as Actor).id,"没有可用的 ${this.productId}")
+            logTrace((actor as Actor).id, "没有可用的 ${this.productId}")
         }
         val objLocation = objectService.getLocation(obj)
 
         return listOf(
             MoveAction(
                 objLocation,
-                PathPlan.create(actor.location.position(), objLocation.position(), localMap)
+                PathPlan.create(
+                    locationService.position(actor.location),
+                    locationService.position(objLocation),
+                    localMap
+                )
             ),
             LoadAction(objLocation, obj),
             MoveAction(
                 this.destStation.location,
-                PathPlan.create(objLocation.position(), this.destStation.location.position(), localMap)
+                PathPlan.create(
+                    locationService.position(objLocation),
+                    locationService.position(this.destStation.location),
+                    localMap
+                )
             ),
             TransformAction(
                 this.destStation.location,
@@ -75,15 +89,15 @@ class LogisticAbility(
             when (action) {
                 is TaskStateUpdate -> {
                     if (actor.task == null) error("No task")
-                    logisticService.finish(actor.task!!)
+                    logisticService.finish(actor.task as LogisticTask)
                     actor.task = null
-                    logEvent(actor.id,"任务执行完成",action.taskId)
+                    logEvent(actor.id, "任务执行完成", action.taskId)
                     finish()
                 }
 
                 is CheckTaskAction -> {
                     if (actor.task != null) {
-                        logTrace(actor.id,"已有任务进行中")
+                        logTrace(actor.id, "已有任务进行中")
                         action.nextTurn()
                     } else {
                         val task = logisticService.dispatch(actor.id) as? LogisticTask
@@ -101,11 +115,11 @@ class LogisticAbility(
 
                             if (actions.isEmpty()) action.nextTurn()
                             else {
-                                logEvent(actor.id,"接受任务",task.id)
+                                logEvent(actor.id, "接受任务", task.id)
                                 action.nextTurn(actions)
                             }
                         } else {
-                            logTrace(actor.id,"没有可以承担的任务")
+                            logTrace(actor.id, "没有可以承担的任务")
                             action.nextTurn()
                         }
                     }

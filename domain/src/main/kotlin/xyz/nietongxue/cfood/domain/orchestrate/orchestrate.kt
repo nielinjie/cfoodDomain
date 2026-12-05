@@ -34,7 +34,7 @@ class OrchestrateService(
     val routingService: RoutingService,
     val bomService: BOMService,
     val orderService: OrderService
-) : TaskManager, OrderListener {
+) : TaskManager<OperationTask>, OrderListener {
     
     private val logger = getLogger<OrchestrateService>()
 
@@ -109,7 +109,7 @@ class OrchestrateService(
         }
     }
 
-    override fun dispatch(acceptId: String): Task? {
+    override fun dispatch(acceptId: String): OperationTask? {
         logger.info("dispatch called - acceptId: $acceptId, tasks count: ${tasks.size}")
         
         val waitingTasks = tasks.filter { task ->
@@ -134,7 +134,7 @@ class OrchestrateService(
         return task
     }
 
-    override fun finish(task: Task) {
+    override fun finish(task: OperationTask) {
         require(task is OperationTask)
         states[task.id] = TaskState.Finished
     }

@@ -113,7 +113,6 @@ data class MoveAction(val dest: Location, var plan: PathPlan) : Action
 @JsExport
 interface HasLocation {
     val location: Location
-    fun position(): Position = location.position()
 }
 
 /**

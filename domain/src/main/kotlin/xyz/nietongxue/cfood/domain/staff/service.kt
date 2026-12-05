@@ -20,6 +20,8 @@ interface Staff : Movable, HasId, HasName
 @JsExport
 class StaffService {
     val staff = mutableListOf<Staff>()
-    
+
     fun getStaff(id: String): Staff? = staff.find { it.id == id }
+    fun getStaffByName(name: String): Staff? = staff.find { it.name == name }
 }
+

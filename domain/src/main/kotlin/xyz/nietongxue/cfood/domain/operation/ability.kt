@@ -43,7 +43,7 @@ class RequestInputAction : Action
 class CheckInputAction : Action
 
 /**
- * 操作执行动作
+ * 工艺执行步骤执行动作
  */
 class OperationAction(
     val operation: Operation,

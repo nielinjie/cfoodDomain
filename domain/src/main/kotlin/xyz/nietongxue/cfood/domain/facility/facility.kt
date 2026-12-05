@@ -43,12 +43,7 @@ data class Port(
     val name: String,
     val facility: Facility
 ) {
-    fun position(): Position {
-        return Position(
-            facility.position().x + refPosition.x,
-            facility.position().y + refPosition.y
-        )
-    }
+
 
     fun idString(): String {
         return "${facility.id}-${name}"
@@ -63,6 +58,9 @@ data class Port(
 class HouseService {
     fun getFacility(id: Id): Facility? {
         return facilities.find { it.id == id }
+    }
+    fun getFacilityByName(name: String): Facility? {
+        return facilities.find { it.name == name }
     }
 
     fun findSeat(

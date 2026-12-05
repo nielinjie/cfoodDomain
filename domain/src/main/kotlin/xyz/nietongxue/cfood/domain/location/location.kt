@@ -1,9 +1,11 @@
 package xyz.nietongxue.cfood.domain.location
 
+import xyz.nietongxue.cfood.domain.move.HasLocation
+import xyz.nietongxue.cfood.domain.world.World
+
 /**
  * 位置数据类
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 data class Position(val x: Int, val y: Int) {
     companion object {
@@ -14,7 +16,6 @@ data class Position(val x: Int, val y: Int) {
 /**
  * 尺寸数据类
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 data class Size(
     val width: Int,
@@ -28,16 +29,12 @@ data class Size(
 /**
  * 位置实现 - XY 坐标
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
+
 data class XY(val x: Int, val y: Int) : Location {
-    override fun position(): Position {
-        return Position(x, y)
-    }
-    
-    @kotlin.js.JsName("fromPosition")
     constructor(position: Position) : this(position.x, position.y)
 }
+
+data class Relative(val stuffName: String, val x: Int = 0, val y: Int = 0) : Location
 
 /**
  * 位置接口
@@ -45,9 +42,24 @@ data class XY(val x: Int, val y: Int) : Location {
 @JsExport
 interface Location {
 
-    fun position(): Position
 
-    fun samePosition(location: Location): Boolean {
-        return this.position() == location.position()
+}
+
+class LocationService(val world: World) {
+    fun getByStuff(stuff: String): Position {
+        return (world.stuffService.getStuffByName(stuff) as? HasLocation)?.let { this.position(it.location) }
+            ?: error("Stuff not found or not HasLocation")
+    }
+
+    fun position(location: Location): Position {
+        return when (location) {
+            is XY -> Position(location.x, location.y)
+            is Relative -> getByStuff(location.stuffName).let { Position(it.x + location.x, it.y + location.y) }
+            else -> throw IllegalArgumentException("Unknown location type")
+        }
+    }
+
+    fun samePosition(location1: Location, location2: Location): Boolean {
+        return position(location1) == position(location2)
     }
 }

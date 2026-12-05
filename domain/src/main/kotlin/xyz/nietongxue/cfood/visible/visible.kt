@@ -27,15 +27,10 @@ class VisibleService(val world: World) {
         return world.orchestrateService.getTaskById(id) ?: world.logisticService.getTaskById(id)
     }
 
-    fun getStuffById(id: String): Any? {
-        return (
-                world.productService.getById(id) ?: world.objectService.getIncludingDestroyed(id)
-                ?: world.houseService.getFacility(id)
-                ?: world.staffService.getStaff(id)) ?: world.orderService.getById(id)
-    }
+
 
     fun visible(id: String): Visible? {
-        return (this.getStuffById(id) ?: this.getTaskById(id)?: this.getOperationById(id))?.let {
+        return (world.stuffService.getStuffById(id) ?: this.getTaskById(id)?: this.getOperationById(id))?.let {
             (it as? HasId)?.let {
                 Visible(
                     it.id, when (it) {

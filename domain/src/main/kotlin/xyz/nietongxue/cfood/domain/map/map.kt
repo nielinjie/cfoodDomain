@@ -6,7 +6,6 @@ import kotlin.js.JsExport
 /**
  * 游戏地图接口
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 interface GameMap {
     /** 地图宽度 */
@@ -31,7 +30,6 @@ interface GameMap {
 /**
  * 简单地图实现
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 class SimpleMap(override val width: Int, override val height: Int) : GameMap {
     override fun isWalkable(x: Int, y: Int): Boolean {

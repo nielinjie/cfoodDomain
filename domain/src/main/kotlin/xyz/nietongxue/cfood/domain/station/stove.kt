@@ -21,7 +21,6 @@ import xyz.nietongxue.cfood.domain.world.World
 /**
  * 炉灶工作站 - 负责加工操作
  */
-@JsExport
 class Stove(
     override val name: Name,
     id: Id = v7(),
@@ -33,14 +32,14 @@ class Stove(
     val logisticService: LogisticService,
     world: World
 ) : Actor(id, world), Station, TaskHandle<OperationTask> {
-    
+
     override var task: OperationTask? = null
-    
+
     fun init() {
         // 添加检查任务动作到队列
         queue.add(CheckTaskAction)
     }
-    
+
     override val abilities: List<Ability> = listOf(
         OperateAbility(
             this@Stove,

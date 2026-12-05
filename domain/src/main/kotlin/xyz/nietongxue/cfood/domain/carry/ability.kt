@@ -4,6 +4,7 @@ import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
+import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.obj.ObjectService
@@ -11,15 +12,15 @@ import xyz.nietongxue.cfood.domain.obj.ObjectService
 /**
  * 携带能力
  */
-class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability() {
+class CarryAbility(val actor: Actor, val objectService: ObjectService,val locationService: LocationService) : Ability() {
 
     override fun act(action: Action, map: GameMap): DoAction {
         return if (actor is Movable && actor is Carriable) {
             when (action) {
                 is LoadAction -> {
-                    if (!action.location.samePosition(actor.location)) error("Not at the same position")
+                    if (!locationService.samePosition(action.location, actor.location)) error("Not at the same position")
                     if (actor.carrying != null) error("carrying !=null")
-                    if (!objectService.getLocation(action.obj).samePosition(actor.location)) error("Object not at the same position")
+                    if (!locationService.samePosition(objectService.getLocation(action.obj), actor.location)) error("Object not at the same position")
                     
                     actor.carrying = action.obj
                     objectService.lock(action.obj, actor.id)
@@ -28,7 +29,7 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                 }
 
                 is UnloadAction -> {
-                    if (!action.location.samePosition(actor.location)) error("Not at the same position")
+                    if (!locationService.samePosition(action.location, actor.location)) error("Not at the same position")
                     if (actor.carrying == null) error("carrying ==null")
                     
                     val obj = actor.carrying
@@ -41,9 +42,9 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService) : Ability
                 }
 
                 is TransformAction -> {
-                    if (!action.location.samePosition(actor.location)) error("Not at the same position")
+                    if (!locationService.samePosition(action.location, actor.location)) error("Not at the same position")
                     val accepterLocation = action.accepter.location
-                    if (!action.location.samePosition(accepterLocation)) error("Accepter not at the same position")
+                    if (!locationService.samePosition(action.location, accepterLocation)) error("Accepter not at the same position")
                     if (actor.carrying == null) error("carrying ==null")
                     
                     val obj = actor.carrying
