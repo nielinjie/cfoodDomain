@@ -7,6 +7,7 @@ import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.path.PathFinder
 import xyz.nietongxue.cfood.domain.action.Action
+import xyz.nietongxue.cfood.domain.world.World
 import kotlin.math.sqrt
 
 /**
@@ -76,7 +77,7 @@ data class Degree(val dy: Double, val dx: Double) {
 data class Speed(val degree: Degree, val direction: Direction = degree.getDirection(), val distance: Double) {
     companion object {
         val zero = Speed(Degree(0.0, 0.0), distance = 0.0)
-        
+
         fun fromTwoPositions(start: Position, end: Position): Speed {
             val dx = end.x - start.x
             val dy = end.y - start.y
@@ -105,6 +106,12 @@ class PathPlan(val positions: List<Position>) {
  * 移动动作
  */
 data class MoveAction(val dest: Location, var plan: PathPlan) : Action
+
+fun moveAction(from: Location, to: Location, world: World): MoveAction {
+    val path =
+        PathFinder(world.localMap!!).findPath(world.locationService.position(from), world.locationService.position(to))
+    return MoveAction(to, PathPlan(path))
+}
 
 /**
  * 具有位置的接口

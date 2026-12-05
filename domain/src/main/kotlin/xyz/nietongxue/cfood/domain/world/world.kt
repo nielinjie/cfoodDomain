@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.world
 
 import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.HouseService
 import xyz.nietongxue.cfood.domain.location.LocationService
@@ -43,6 +44,7 @@ class World(
 ) {
     val stuffService = StuffService(this)
     val locationService = LocationService(this)
+    val deliverService = DeliverService(this)
     init {
         orderService.listener = orchestrateService
     }

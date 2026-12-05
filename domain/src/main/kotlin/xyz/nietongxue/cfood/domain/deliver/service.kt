@@ -2,17 +2,19 @@ package xyz.nietongxue.cfood.domain.deliver
 
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
+import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.logistic.ProcessingLogistic
 import xyz.nietongxue.cfood.domain.task.Task
 import xyz.nietongxue.cfood.domain.task.TaskManager
 import xyz.nietongxue.cfood.domain.task.TaskState
+import xyz.nietongxue.cfood.domain.world.World
 
 
-class DeliverTask(val objId: Id, val orderId: Id, override val id: Id = v7()) : Task {}
+class DeliverTask(val objId: Id, val orderId: Id, val table: Table, override val id: Id = v7()) : Task {}
 
-class DeliverService() : TaskManager<DeliverTask> {
+class DeliverService(val world: World) : TaskManager<DeliverTask> {
     val logger = getLogger<DeliverService>()
 
     val locationOfOrder = mutableMapOf<Id, Location>()

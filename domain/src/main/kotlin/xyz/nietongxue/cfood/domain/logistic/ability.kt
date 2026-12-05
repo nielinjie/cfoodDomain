@@ -5,7 +5,7 @@ import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
 import xyz.nietongxue.cfood.domain.carry.LoadAction
-import xyz.nietongxue.cfood.domain.carry.TransformAction
+import xyz.nietongxue.cfood.domain.carry.TransformToAction
 import xyz.nietongxue.cfood.domain.carry.UnloadAction
 import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.map.GameMap
@@ -75,7 +75,7 @@ class LogisticAbility(
                     localMap
                 )
             ),
-            TransformAction(
+            TransformToAction(
                 this.destStation.location,
                 obj,
                 this.destStation

@@ -34,7 +34,6 @@ import xyz.nietongxue.cfood.domain.world.World
  *      5. move to dest
  *      6. drop/transform
  */
-@JsExport
 class Carrier(
     override val name: Name,
     val objectService: ObjectService,

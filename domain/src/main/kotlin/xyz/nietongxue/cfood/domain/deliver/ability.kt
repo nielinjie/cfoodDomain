@@ -1,22 +1,37 @@
 package xyz.nietongxue.cfood.domain.deliver
 
-import xyz.nietongxue.cfood.domain.action.Ability
-import xyz.nietongxue.cfood.domain.action.Action
-import xyz.nietongxue.cfood.domain.action.Actor
-import xyz.nietongxue.cfood.domain.action.DoAction
-import xyz.nietongxue.cfood.domain.action.event
-import xyz.nietongxue.cfood.domain.action.trace
+import xyz.nietongxue.cfood.domain.action.*
+import xyz.nietongxue.cfood.domain.carry.TransformFromAction
+import xyz.nietongxue.cfood.domain.carry.TransformToAction
+import xyz.nietongxue.cfood.domain.location.Relative
 import xyz.nietongxue.cfood.domain.map.GameMap
+import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
-import xyz.nietongxue.cfood.domain.move.MoveAction
+import xyz.nietongxue.cfood.domain.move.moveAction
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
+import xyz.nietongxue.cfood.domain.world.Names.COUNTER
+import xyz.nietongxue.cfood.domain.world.Names.FACILITY
+import xyz.nietongxue.cfood.domain.world.World
+import xyz.nietongxue.cfood.domain.world.world
 
 
-fun DeliverTask.toActions():List<Action> {
+fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
+    val toLocation = Relative("$FACILITY:id:${this.table.id}")
     return listOf(
-        MoveAction(TODO(),TODO())
+        moveAction((actor as HasLocation).location, Relative("$FACILITY:type:$COUNTER"), world),
+        TransformFromAction(
+            this.objId,
+            actor.id
+        ),
+        moveAction(actor.location, toLocation, world),
+        TransformToAction(
+            toLocation,
+            objId,
+            this.table
+        ),
+        TaskStateUpdate(this.id)
     )
 }
 
@@ -40,17 +55,17 @@ class DeliverTaskHandleAbility(
             }
 
             is CheckTaskAction -> {
-                if(actor !is Movable) error("not movable")
+                if (actor !is Movable) error("not movable")
 
-                if(taskHandle.task !=null){
+                if (taskHandle.task != null) {
                     action.nextTurn().trace(actor.id, "已有任务进行中")
-                }else{
+                } else {
                     val task = deliverService.dispatch(actor.id)
-                    if(task!=null){
+                    if (task != null) {
                         taskHandle.task = task
-                        val actions = task.toActions()
-                        action.nextTurn(actions).event(actor.id, "接取任务",task.id)
-                    }else{
+                        val actions = task.toActions(actor, world = world)
+                        action.nextTurn(actions).event(actor.id, "接取任务", task.id)
+                    } else {
                         action.nextTurn().trace(actor.id, "没有可接取任务")
                     }
                 }

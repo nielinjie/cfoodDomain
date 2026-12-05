@@ -41,7 +41,7 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService,val locati
                     finish()
                 }
 
-                is TransformAction -> {
+                is TransformToAction -> {
                     if (!locationService.samePosition(action.location, actor.location)) error("Not at the same position")
                     val accepterLocation = action.accepter.location
                     if (!locationService.samePosition(action.location, accepterLocation)) error("Accepter not at the same position")

@@ -9,6 +9,8 @@ import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.move.HasLocation
+import xyz.nietongxue.cfood.domain.station.Counter
+import xyz.nietongxue.cfood.domain.station.Stove
 
 /**
  * 设施接口
@@ -53,14 +55,24 @@ data class Port(
 /**
  * 房屋服务 - 管理设施
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
+
 class HouseService {
     fun getFacility(id: Id): Facility? {
         return facilities.find { it.id == id }
     }
+
     fun getFacilityByName(name: String): Facility? {
         return facilities.find { it.name == name }
+    }
+
+    fun getFacilityByType(type: String): List<Facility> {
+        return when (type.lowercase()) {
+            "storage" -> facilities.filterIsInstance<Storage>()
+            "table" -> facilities.filterIsInstance<Table>()
+            "counter" -> facilities.filterIsInstance<Counter>()
+            "stove" -> facilities.filterIsInstance<Stove>()
+            else -> emptyList()
+        }
     }
 
     fun findSeat(

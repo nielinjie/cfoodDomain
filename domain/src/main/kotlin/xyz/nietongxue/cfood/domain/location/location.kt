@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.location
 
 import xyz.nietongxue.cfood.domain.move.HasLocation
+import xyz.nietongxue.cfood.domain.world.StuffStr
 import xyz.nietongxue.cfood.domain.world.World
 
 /**
@@ -34,7 +35,7 @@ data class XY(val x: Int, val y: Int) : Location {
     constructor(position: Position) : this(position.x, position.y)
 }
 
-data class Relative(val stuffName: String, val x: Int = 0, val y: Int = 0) : Location
+data class Relative(val stuffName: StuffStr, val x: Int = 0, val y: Int = 0) : Location
 
 /**
  * 位置接口
@@ -46,8 +47,8 @@ interface Location {
 }
 
 class LocationService(val world: World) {
-    fun getByStuff(stuff: String): Position {
-        return (world.stuffService.getStuffByName(stuff) as? HasLocation)?.let { this.position(it.location) }
+    fun getByStuff(stuff: StuffStr): Position {
+        return (world.stuffService.getStuff(stuff) as? HasLocation)?.let { this.position(it.location) }
             ?: error("Stuff not found or not HasLocation")
     }
 
