@@ -47,13 +47,12 @@ class OrchestrateService(
     }
 
     fun plan(): Plan {
-        logger.info("plan() called - creating plan")
         val waitingOrders = orderService.getUnPlaned()
         logger.info("waiting orders count: ${waitingOrders.size}")
-
+        //TODO if no waiting. not update
         val order = waitingOrders.firstOrNull() ?: error("no order")
         logger.info("processing order: ${order.id}, lines count: ${order.lines.size}")
-
+        orderService.planned(order)
         return order.lines.flatMap { line ->
             logger.info("processing order line - productCode: ${line.productCode}, quantity: ${line.quantity}")
             val product = productService.getByCode(line.productCode)
@@ -135,7 +134,6 @@ class OrchestrateService(
         require(task is OperationTask)
         states[task.id] = TaskState.Finished
     }
-
 
 
     fun updatePlan() {

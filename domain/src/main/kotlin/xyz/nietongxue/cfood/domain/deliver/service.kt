@@ -3,7 +3,6 @@ package xyz.nietongxue.cfood.domain.deliver
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.facility.Table
-import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.logistic.ProcessingLogistic
 import xyz.nietongxue.cfood.domain.task.Task

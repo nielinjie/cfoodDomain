@@ -167,6 +167,10 @@ class OrderService(
         return orders.filter { it.state is OrderState.PrePlan }
     }
 
+    fun planned(order: Order) {
+        order.state = OrderState.Processing(emptyMap(), order)
+    }
+
     fun add(order: Order) {
         orders.add(order)
 

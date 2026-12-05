@@ -4,6 +4,7 @@ import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
+import xyz.nietongxue.cfood.domain.action.event
 import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.Movable
@@ -85,9 +86,8 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService, val locat
                     ) error("Not at the same position")
                     if (actor.carrying != null) error("carrying != null")
                     objectService.transfer(action.obj, actor.id, action.from)
-                    logEvent(actor.id, "从...获取对象", action.obj, action.from)
-
-                    finish()
+                    actor.carrying = action.obj
+                    finish().event(actor.id, "从...获取对象", action.obj, action.from)
                 }
 
                 else -> notMe()

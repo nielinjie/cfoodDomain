@@ -56,6 +56,14 @@
         "x": 1,
         "y": 1
       }
+    },
+    {
+      "name": "Cathy",
+      "type": "Carrier",
+      "location": {
+        "x": 1,
+        "y": 1
+      }
     }
   ],
   "map": {

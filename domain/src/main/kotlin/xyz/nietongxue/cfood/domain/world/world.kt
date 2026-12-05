@@ -78,5 +78,8 @@ class World {
         }
     }
 
+    fun getStuff(value: StuffStr): Any? {
+        return stuffService.getStuff(value)
+    }
 }
 

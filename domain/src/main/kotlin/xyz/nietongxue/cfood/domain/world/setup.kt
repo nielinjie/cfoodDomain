@@ -9,6 +9,7 @@ import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.map.SimpleMap
 import xyz.nietongxue.cfood.domain.staff.Carrier
+import xyz.nietongxue.cfood.domain.staff.Waiter
 import xyz.nietongxue.cfood.domain.station.Counter
 import xyz.nietongxue.cfood.domain.station.Stove
 
@@ -184,16 +185,16 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
 
             "Waiter" -> {
                 // Waiter 类暂未实现，暂时当作 Carrier 处理
-                val carrier = Carrier(
+                val waiter = Waiter(
                     name = staff.name,
                     objectService = objectService,
-                    logisticService = logisticService,
+                    deliverService = deliverService,
                     locationService = locationService,
                     world = this
                 )
-                carrier.location = XY(staff.location.x, staff.location.y)
-                carrier.init()
-                staffService.staff.add(carrier)
+                waiter.location = XY(staff.location.x, staff.location.y)
+                waiter.init()
+                staffService.staff.add(waiter)
             }
 
             else -> {

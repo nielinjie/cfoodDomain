@@ -8,6 +8,7 @@ import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.moveAction
+import xyz.nietongxue.cfood.domain.station.Counter
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
@@ -19,15 +20,16 @@ import xyz.nietongxue.cfood.domain.world.world
 
 fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
     val toLocation = Relative("$FACILITY:id:${this.table.id}")
+    val fromStation = (world.stuffService.getStuff("$FACILITY:type:$COUNTER") as? Counter)?:error("not a counter there")
     val fromLocation = Relative("$FACILITY:type:$COUNTER")
     return listOf(
         moveAction((actor as HasLocation).location, fromLocation, world),
         TransformFromAction(
             fromLocation,
             this.objId,
-            actor.id
+            fromStation.id
         ),
-        moveAction(actor.location, toLocation, world),
+        moveAction(fromLocation, toLocation, world),
         TransformToAction(
             toLocation,
             objId,
