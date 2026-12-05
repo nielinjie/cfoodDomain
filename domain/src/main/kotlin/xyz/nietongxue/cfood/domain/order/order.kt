@@ -4,10 +4,12 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.LocalDateTime
 import xyz.nietongxue.cfood.domain.base.v7
+import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.materials.BOMService
 import xyz.nietongxue.cfood.domain.obj.Object
 import xyz.nietongxue.cfood.domain.product.ProductService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
+import xyz.nietongxue.cfood.domain.world.world
 
 
 /**
@@ -122,7 +124,7 @@ class Order(
  * 创建订单的工厂函数（供 JS 调用）
  */
 @JsExport
-fun createOrder(code: String, lines: List<OrderLine>, requiredTime: LocalDateTime): Order {
+fun createOrder(code: String, lines: List<OrderLine>, requiredTime: LocalDateTime, table: Table? = null): Order {
     return Order(
         code = code,
         lines = lines,
@@ -130,6 +132,7 @@ fun createOrder(code: String, lines: List<OrderLine>, requiredTime: LocalDateTim
     ).also {
         // 预先为每个订单行初始化空的对象列表
         it.state = OrderState.Processing(it.lines.associate { line -> line.id to emptyList() }, it)
+        if (table != null) world!!.deliverService.locationOfOrder[it.id] = table
     }
 }
 

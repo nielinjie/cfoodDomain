@@ -2,6 +2,7 @@ package xyz.nietongxue.cfood.domain.world
 
 import xyz.nietongxue.cfood.domain.facility.Port as FacilityPort
 import xyz.nietongxue.cfood.domain.facility.Storage
+import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.json.JsonUtils
 import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.location.Size
@@ -9,8 +10,63 @@ import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.map.SimpleMap
 import xyz.nietongxue.cfood.domain.staff.Carrier
 import xyz.nietongxue.cfood.domain.station.Counter
-import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.station.Stove
+
+/**
+ * 游戏地图声明
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+data class GameMapDeclare(
+    val width: Int,
+    val height: Int
+)
+
+/**
+ * 工作站声明
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+data class FacilityDeclare(
+    val name: String,
+    val type: String,
+    val location: LocationDeclare,
+    val size: Size,
+    val ports: List<PortDeclare>
+)
+
+/**
+ * 员工声明
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+data class StaffDeclare(
+    val name: String,
+    val type: String,
+    val location: LocationDeclare
+)
+
+/**
+ * 位置声明
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+data class LocationDeclare(
+    val x: Int,
+    val y: Int
+)
+
+/**
+ * 端口声明
+ */
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+data class PortDeclare(
+    val refX: Int,
+    val refY: Int,
+    val name: String
+)
+
 
 /**
  * 世界声明
@@ -18,7 +74,7 @@ import xyz.nietongxue.cfood.domain.station.Stove
 @OptIn(ExperimentalJsExport::class)
 @JsExport
 data class WorldDeclare(
-    val stations: List<StationDeclare>,
+    val facilities: List<FacilityDeclare>,
     val staffs: List<StaffDeclare>,
     val map: GameMapDeclare
 )
@@ -27,7 +83,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
     val localMap = SimpleMap(worldDeclare.map.width, worldDeclare.map.height)
     this.localMap = localMap
 
-    worldDeclare.stations.forEach { station ->
+    worldDeclare.facilities.forEach { station ->
         when (station.type) {
             "Stove" -> {
                 val facilityPorts = station.ports.map { p ->
@@ -50,6 +106,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                     ).also { it.init() }
                 )
             }
+
             "Counter" -> {
                 val facilityPorts = station.ports.map { p ->
                     FacilityPort(
@@ -71,6 +128,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                     ).also { it.init() }
                 )
             }
+
             "Storage" -> {
                 val facilityPorts = station.ports.map { p ->
                     FacilityPort(
@@ -81,6 +139,24 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                 }
                 houseService.facilities.add(
                     Storage(
+                        name = station.name,
+                        location = XY(station.location.x, station.location.y),
+                        size = station.size,
+                        ports = facilityPorts
+                    )
+                )
+            }
+
+            "Table" -> {
+                val facilityPorts = station.ports.map { p ->
+                    FacilityPort(
+                        refPosition = Position(p.refX, p.refY),
+                        name = p.name,
+                        facility = null!! // 需要后续设置
+                    )
+                }
+                houseService.facilities.add(
+                    Table(
                         name = station.name,
                         location = XY(station.location.x, station.location.y),
                         size = station.size,
@@ -105,6 +181,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                 carrier.init()
                 staffService.staff.add(carrier)
             }
+
             "Waiter" -> {
                 // Waiter 类暂未实现，暂时当作 Carrier 处理
                 val carrier = Carrier(
@@ -118,6 +195,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                 carrier.init()
                 staffService.staff.add(carrier)
             }
+
             else -> {
                 throw IllegalArgumentException("Unknown staff type: ${staff.type}")
             }
@@ -156,7 +234,7 @@ fun World.setupMap(json: String) {
         val mapDeclare = GameMapDeclare(width, height)
 
         // 解析 stations
-        val stationsRaw = tree["stations"]
+        val stationsRaw = tree["facilities"]
         if (stationsRaw == null || stationsRaw == js("undefined")) {
             throw IllegalArgumentException("Invalid map.json: missing 'stations' field")
         }
@@ -175,7 +253,7 @@ fun World.setupMap(json: String) {
                     ?: throw IllegalArgumentException("Station[$index] ($name): missing 'type' field")
 
                 // 验证 type 值
-                if (type !in listOf("Stove", "Counter", "Storage")) {
+                if (type !in listOf("Stove", "Counter", "Storage","Table")) {
                     throw IllegalArgumentException("Station[$index] ($name): invalid type '$type', must be one of [Stove, Counter, Storage]")
                 }
 
@@ -225,7 +303,7 @@ fun World.setupMap(json: String) {
                     PortDeclare(refX = refX, refY = refY, name = portName)
                 }
 
-                StationDeclare(
+                FacilityDeclare(
                     name = name,
                     type = type,
                     location = LocationDeclare(x = locX, y = locY),

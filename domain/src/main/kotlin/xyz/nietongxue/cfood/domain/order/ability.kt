@@ -3,14 +3,11 @@ package xyz.nietongxue.cfood.domain.order
 import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.DoAction
-import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.station.Counter
-import xyz.nietongxue.cfood.domain.task.Task
 
 
 data object CheckOrderAction : Action
@@ -28,7 +25,8 @@ class CheckOrderAbility(
                     it.id !in orderService.objectsUsed()
                 }
                 val assigned = orderService.accept(notUsed)
-                val deliverTasks = assigned.map { DeliverTask(it.objectId, it.orderId) }
+                val deliverTasks =
+                    assigned.map { DeliverTask(it.objectId, it.orderId, deliverService.locationOfOrder[it.orderId]!!) }
                 deliverService.request(*deliverTasks.toTypedArray())
                 action.nextTurn()
             }

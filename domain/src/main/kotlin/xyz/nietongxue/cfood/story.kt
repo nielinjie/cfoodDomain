@@ -3,12 +3,14 @@ package xyz.nietongxue.cfood
 import xyz.nietongxue.cfood.domain.base.LocalDateTime
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
+import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.order.OrderLine
 import xyz.nietongxue.cfood.domain.order.createOrder
 import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.setupMap
 import xyz.nietongxue.cfood.domain.world.setupProducts
+import xyz.nietongxue.cfood.domain.world.world
 import xyz.nietongxue.cfood.visible.Visible
 import xyz.nietongxue.cfood.visible.VisibleService
 
@@ -17,11 +19,9 @@ val story = Story()
 
 @JsExport
 class Story {
-    var world: World? = null
     var visibleService: VisibleService? = null
     fun start(mapJson: String, productsJson: String) {
-
-        world = World()
+        World()
         world!!.setupMap(mapJson)
         world!!.setupProducts(productsJson)
         visibleService = VisibleService(world!!)
@@ -40,10 +40,11 @@ class Story {
 
     fun inputOrder() {
         with(world!!) {
+            val table = world!!.stuffService.getStuffByUri("facility:type:table") as Table
             val order = createOrder(
                 code = "TOMATO_EGG_ORDER", lines = listOf(
                     OrderLine(productCode = "TOMATO_EGG", quantity = 3)
-                ), requiredTime = LocalDateTime.now().plusHours(12),
+                ), requiredTime = LocalDateTime.now().plusHours(12), table
             )
             orderService.add(order)
         }

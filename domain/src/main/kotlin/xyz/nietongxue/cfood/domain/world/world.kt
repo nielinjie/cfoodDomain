@@ -18,13 +18,13 @@ import xyz.nietongxue.cfood.domain.staff.StaffService
 import xyz.nietongxue.cfood.domain.station.Station
 
 
-val world = World()
+var world: World? = null
 
 /**
  * World - 世界主类，整合所有服务
  */
 
-class World(
+class World constructor(
     val productService: ProductService = ProductService(),
     val bomService: BOMService = BOMService(productService),
     val routingService: RoutingService = RoutingService(),
@@ -45,14 +45,16 @@ class World(
     val stuffService = StuffService(this)
     val locationService = LocationService(this)
     val deliverService = DeliverService(this)
+
     init {
         orderService.listener = orchestrateService
+        world = this
     }
 
     fun getStation(name: String): Station? {
         return houseService.facilities.filterIsInstance<Station>().firstOrNull { it.name == name }
     }
-    
+
     /**
      * 获取设施列表（返回 JavaScript 数组）
      */
@@ -60,7 +62,7 @@ class World(
     fun getFacilities(): Array<dynamic> {
         return houseService.facilities.toTypedArray().unsafeCast<Array<dynamic>>()
     }
-    
+
     /**
      * 获取员工列表（返回 JavaScript 数组）
      */
@@ -70,70 +72,13 @@ class World(
     }
 
     fun tick() {
-        try {
-            staffService.staff.forEach {
-                (it as? Actor)?.tick()
-            }
-            houseService.facilities.forEach {
-                (it as? Actor)?.tick()
-            }
-        }catch (e: Exception){
-            console.error("catching at tick top",e.message)
+        staffService.staff.forEach {
+            (it as? Actor)?.tick()
+        }
+        houseService.facilities.forEach {
+            (it as? Actor)?.tick()
         }
     }
+
 }
 
-/**
- * 游戏地图声明
- */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-data class GameMapDeclare(
-    val width: Int,
-    val height: Int
-)
-
-/**
- * 工作站声明
- */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-data class StationDeclare(
-    val name: String,
-    val type: String,
-    val location: LocationDeclare,
-    val size: Size,
-    val ports: List<PortDeclare>
-)
-
-/**
- * 员工声明
- */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-data class StaffDeclare(
-    val name: String,
-    val type: String,
-    val location: LocationDeclare
-)
-
-/**
- * 位置声明
- */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-data class LocationDeclare(
-    val x: Int,
-    val y: Int
-)
-
-/**
- * 端口声明
- */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-data class PortDeclare(
-    val refX: Int,
-    val refY: Int,
-    val name: String
-)

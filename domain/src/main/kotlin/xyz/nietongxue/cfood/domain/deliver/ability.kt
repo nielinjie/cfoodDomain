@@ -19,9 +19,11 @@ import xyz.nietongxue.cfood.domain.world.world
 
 fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
     val toLocation = Relative("$FACILITY:id:${this.table.id}")
+    val fromLocation = Relative("$FACILITY:type:$COUNTER")
     return listOf(
-        moveAction((actor as HasLocation).location, Relative("$FACILITY:type:$COUNTER"), world),
+        moveAction((actor as HasLocation).location, fromLocation, world),
         TransformFromAction(
+            fromLocation,
             this.objId,
             actor.id
         ),
@@ -63,7 +65,7 @@ class DeliverTaskHandleAbility(
                     val task = deliverService.dispatch(actor.id)
                     if (task != null) {
                         taskHandle.task = task
-                        val actions = task.toActions(actor, world = world)
+                        val actions = task.toActions(actor, world = world!!)
                         action.nextTurn(actions).event(actor.id, "接取任务", task.id)
                     } else {
                         action.nextTurn().trace(actor.id, "没有可接取任务")

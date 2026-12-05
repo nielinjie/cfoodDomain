@@ -17,9 +17,9 @@ class DeliverTask(val objId: Id, val orderId: Id, val table: Table, override val
 class DeliverService(val world: World) : TaskManager<DeliverTask> {
     val logger = getLogger<DeliverService>()
 
-    val locationOfOrder = mutableMapOf<Id, Location>()
-    fun setLocationOfOrder(orderId: Id, location: Location) {
-        locationOfOrder[orderId] = location
+    val locationOfOrder = mutableMapOf<Id, Table>()
+    fun setLocationOfOrder(orderId: Id, table: Table) {
+        locationOfOrder[orderId] = table
     }
 
     val tasks = mutableListOf<DeliverTask>()

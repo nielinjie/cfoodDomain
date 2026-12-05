@@ -56,7 +56,7 @@ class LocationService(val world: World) {
         return when (location) {
             is XY -> Position(location.x, location.y)
             is Relative -> getByStuff(location.stuffName).let { Position(it.x + location.x, it.y + location.y) }
-            else -> throw IllegalArgumentException("Unknown location type")
+            else -> throw IllegalArgumentException("Unknown location type - $location")
         }
     }
 
