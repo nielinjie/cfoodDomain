@@ -9,7 +9,7 @@ import xyz.nietongxue.cfood.domain.move.Movable
 /**
  * 员工接口
  */
-
+@JsExport
 interface Staff : Movable, HasId, HasName
 
 /**

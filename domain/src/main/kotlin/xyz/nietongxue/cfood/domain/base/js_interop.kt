@@ -54,6 +54,15 @@ object JsInterop {
     fun getObjectKeys(obj: dynamic): Array<String> {
         return js("Object.keys")(obj).unsafeCast<Array<String>>()
     }
+
+    /**
+     * 判断值是否为 null 或 undefined（JavaScript 运行时语义）
+     * 注意：Kotlin 非空类型在 JS 运行时仍可能承载 undefined，
+     * 因此不能用 `x == null`（会被编译期判定为恒假）
+     */
+    fun isNullOrUndefined(value: Any?): Boolean {
+        return js("{ return value == null; }") as Boolean
+    }
 }
 
 /**

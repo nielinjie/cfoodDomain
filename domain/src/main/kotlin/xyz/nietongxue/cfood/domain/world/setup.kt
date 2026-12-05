@@ -253,7 +253,7 @@ fun World.setupMap(json: String) {
                     ?: throw IllegalArgumentException("Station[$index] ($name): missing 'type' field")
 
                 // 验证 type 值
-                if (type !in listOf("Stove", "Counter", "Storage","Table")) {
+                if (type !in listOf("Stove", "Counter", "Storage", "Table")) {
                     throw IllegalArgumentException("Station[$index] ($name): invalid type '$type', must be one of [Stove, Counter, Storage]")
                 }
 

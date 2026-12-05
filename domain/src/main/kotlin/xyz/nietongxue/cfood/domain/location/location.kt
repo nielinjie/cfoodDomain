@@ -1,5 +1,6 @@
 package xyz.nietongxue.cfood.domain.location
 
+import xyz.nietongxue.cfood.domain.base.JsInterop
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.world.StuffStr
 import xyz.nietongxue.cfood.domain.world.World
@@ -48,11 +49,16 @@ interface Location {
 
 class LocationService(val world: World) {
     fun getByStuff(stuff: StuffStr): Position {
-        return (world.stuffService.getStuff(stuff) as? HasLocation)?.let { this.position(it.location) }
+        return (world.stuffService.getStuff(stuff) as? HasLocation)?.let {
+            this.position(it.location)
+        }
             ?: error("Stuff not found or not HasLocation")
     }
 
     fun position(location: Location): Position {
+        if (JsInterop.isNullOrUndefined(location)) {
+            error("location is null/undefined, no position")
+        }
         return when (location) {
             is XY -> Position(location.x, location.y)
             is Relative -> getByStuff(location.stuffName).let { Position(it.x + location.x, it.y + location.y) }

@@ -125,6 +125,8 @@ interface HasLocation {
 /**
  * 可移动接口
  */
+//TODO 如果没有这个 JsExport，就会出现 location 是 undefine 的问题，奇怪
+@JsExport
 interface Movable : HasLocation {
     override var location: Location
     var speed: Speed

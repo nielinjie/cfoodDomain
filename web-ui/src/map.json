@@ -45,16 +45,16 @@
       "name": "Barry",
       "type": "Carrier",
       "location": {
-        "x": 0,
-        "y": 0
+        "x": 1,
+        "y": 1
       }
     },
     {
       "name": "Alice",
       "type": "Waiter",
       "location": {
-        "x": 0,
-        "y": 0
+        "x": 1,
+        "y": 1
       }
     }
   ],
