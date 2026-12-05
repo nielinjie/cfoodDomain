@@ -8,13 +8,11 @@ import xyz.nietongxue.cfood.domain.operation.Consume
 import xyz.nietongxue.cfood.domain.operation.Operation
 import xyz.nietongxue.cfood.domain.operation.OperationTask
 import xyz.nietongxue.cfood.domain.order.Order
-import xyz.nietongxue.cfood.domain.order.OrderListener
 import xyz.nietongxue.cfood.domain.order.OrderService
 import xyz.nietongxue.cfood.domain.plan.Plan
 import xyz.nietongxue.cfood.domain.plan.PlanExecution
 import xyz.nietongxue.cfood.domain.product.ProductService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
-import xyz.nietongxue.cfood.domain.task.Task
 import xyz.nietongxue.cfood.domain.task.TaskManager
 import xyz.nietongxue.cfood.domain.task.TaskState
 
@@ -34,10 +32,9 @@ class OrchestrateService(
     val routingService: RoutingService,
     val bomService: BOMService,
     val orderService: OrderService
-) : TaskManager<OperationTask>, OrderListener {
-    
-    private val logger = getLogger<OrchestrateService>()
+) : TaskManager<OperationTask> {
 
+    private val logger = getLogger<OrchestrateService>()
 
 
     var plan: Plan? = null
@@ -45,18 +42,18 @@ class OrchestrateService(
     val tasks = mutableListOf<OperationTask>()
     val states = mutableMapOf<Id, TaskState>()
 
-    fun getTaskById(id: Id): OperationTask?  {
+    fun getTaskById(id: Id): OperationTask? {
         return tasks.find { it.id == id }
     }
 
     fun plan(): Plan {
         logger.info("plan() called - creating plan")
-        val waitingOrders = orderService.getWaiting()
+        val waitingOrders = orderService.getUnPlaned()
         logger.info("waiting orders count: ${waitingOrders.size}")
-        
+
         val order = waitingOrders.firstOrNull() ?: error("no order")
         logger.info("processing order: ${order.id}, lines count: ${order.lines.size}")
-        
+
         return order.lines.flatMap { line ->
             logger.info("processing order line - productCode: ${line.productCode}, quantity: ${line.quantity}")
             val product = productService.getByCode(line.productCode)
@@ -65,18 +62,18 @@ class OrchestrateService(
                 throw Error("Product not found: ${line.productCode}")
             }
             logger.info("product found - id: ${product.id}, name: ${product.name}")
-            
+
             val routing = routingService.getByProductId(product.id)
             if (routing == null) {
                 logger.error("Routing not found for product: ${product.id}")
                 throw Error("Routing not found for product: ${product.id}")
             }
             logger.info("routing found - lines count: ${routing.lines.size}")
-            
+
             val bom = bomService.getByProductId(product.id)
             val consume = bomService.getComponents(product.id)
             logger.info("bom components count: ${consume.size}")
-            
+
             routing.lines.flatMap { routingLine ->
                 logger.info("processing routing line - operation: ${routingLine.operation.name}")
                 routingLine.operation.let { routingOperation ->
@@ -111,18 +108,18 @@ class OrchestrateService(
 
     override fun dispatch(acceptId: String): OperationTask? {
         logger.info("dispatch called - acceptId: $acceptId, tasks count: ${tasks.size}")
-        
+
         val waitingTasks = tasks.filter { task ->
             states[task.id] == TaskState.Waiting
         }
-        
+
         logger.info("waiting tasks count: ${waitingTasks.size}")
         waitingTasks.forEach { task ->
             logger.info("waiting task - id: ${task.id}, operation: ${(task as? OperationTask)?.operation?.name}")
         }
-        
+
         val task = waitingTasks.firstOrNull()
-        
+
         if (task != null) {
             // 标记为已分配（但不设置为 Finished）
             // 注意：这里不改变状态，让 Stove 自己管理任务状态
@@ -130,7 +127,7 @@ class OrchestrateService(
         } else {
             logger.info("no waiting tasks available")
         }
-        
+
         return task
     }
 
@@ -139,9 +136,10 @@ class OrchestrateService(
         states[task.id] = TaskState.Finished
     }
 
-    override fun orderChangeEvent(order: Order) {
-        logger.info("order changed - order id: ${order.id}, lines: ${order.lines.size}")
-        
+
+
+    fun updatePlan() {
+
         // 生成计划
         try {
             plan = plan()
@@ -150,7 +148,7 @@ class OrchestrateService(
             logger.error("Failed to create plan: ${e.message}")
             throw e
         }
-        
+
         // 创建执行
         try {
             execution = PlanExecution(plan!!)
@@ -159,7 +157,7 @@ class OrchestrateService(
             logger.error("Failed to create execution: ${e.message}")
             throw e
         }
-        
+
         // 从执行中生成任务
         try {
             val newTasks = tasksFromExecution()
@@ -167,10 +165,10 @@ class OrchestrateService(
             newTasks.forEach { task ->
                 logger.info("task created - id: ${task.id}, operation: ${task.operation.name}")
             }
-            
+
             tasks.addAll(newTasks)
             states.putAll(newTasks.map { it.id to TaskState.Waiting })
-            
+
             logger.info("total tasks in service: ${tasks.size}")
         } catch (e: Exception) {
             logger.error("Failed to create tasks: ${e.message}")

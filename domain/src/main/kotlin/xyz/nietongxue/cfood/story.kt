@@ -43,10 +43,11 @@ class Story {
             val table = world!!.stuffService.getStuffByUri("facility:type:table") as Table
             val order = createOrder(
                 code = "TOMATO_EGG_ORDER", lines = listOf(
-                    OrderLine(productCode = "TOMATO_EGG", quantity = 3)
+                    OrderLine(productCode = "TOMATO_EGG", quantity = 1)
                 ), requiredTime = LocalDateTime.now().plusHours(12), table
             )
             orderService.add(order)
+            orchestrateService.updatePlan()
         }
     }
 

@@ -7,6 +7,7 @@ import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.materials.BOMService
 import xyz.nietongxue.cfood.domain.obj.Object
+import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.product.ProductService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
 import xyz.nietongxue.cfood.domain.world.world
@@ -84,6 +85,14 @@ interface OrderState {
     ) : OrderState {
 
     }
+
+    data class PrePlan(
+        override val order: Order
+    ) : OrderState {
+        override val objectsByLines: Map<String, List<Object>>
+            get() = emptyMap()
+
+    }
 }
 
 /**
@@ -131,22 +140,11 @@ fun createOrder(code: String, lines: List<OrderLine>, requiredTime: LocalDateTim
         requiredTime = requiredTime,
     ).also {
         // 预先为每个订单行初始化空的对象列表
-        it.state = OrderState.Processing(it.lines.associate { line -> line.id to emptyList() }, it)
+        it.state = OrderState.PrePlan(it)
         if (table != null) world!!.deliverService.locationOfOrder[it.id] = table
     }
 }
 
-/**
- * 订单项事件
- */
-data class OrderEvent(val order: Order)
-
-/**
- * 订单监听器接口
- */
-interface OrderListener {
-    fun orderChangeEvent(order: Order)
-}
 
 data class ObjectAssigned(val objectId: Id, val orderId: Id, val orderLineId: Id)
 
@@ -159,24 +157,19 @@ class OrderService(
     val bomService: BOMService,
 ) {
     val orders = mutableListOf<Order>()
-    var listener: OrderListener? = null
 
 
     fun getById(id: Id): Order? {
         return orders.firstOrNull { it.id == id }
     }
 
-    fun getWaiting(): List<Order> {
-        return orders.filter { it.state !is OrderState.Finished }
+    fun getUnPlaned(): List<Order> {
+        return orders.filter { it.state is OrderState.PrePlan }
     }
 
     fun add(order: Order) {
         orders.add(order)
-        orderEvent(order)
-    }
 
-    fun orderEvent(order: Order) {
-        listener?.orderChangeEvent(order)
     }
 
 
@@ -193,7 +186,6 @@ class OrderService(
             if (remain.isEmpty()) break
             val (newState, assigned, newRemain) = order.state!!.accept(remain, productService)
             order.state = newState
-            orderEvent(order)
             newAssigned = newAssigned + assigned
             remain = newRemain
         }

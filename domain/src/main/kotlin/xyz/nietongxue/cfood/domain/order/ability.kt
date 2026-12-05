@@ -3,6 +3,7 @@ package xyz.nietongxue.cfood.domain.order
 import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.DoAction
+import xyz.nietongxue.cfood.domain.action.event
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.map.GameMap
@@ -25,10 +26,21 @@ class CheckOrderAbility(
                     it.id !in orderService.objectsUsed()
                 }
                 val assigned = orderService.accept(notUsed)
-                val deliverTasks =
-                    assigned.map { DeliverTask(it.objectId, it.orderId, deliverService.locationOfOrder[it.orderId]!!) }
-                deliverService.request(*deliverTasks.toTypedArray())
-                action.nextTurn()
+                if (assigned.isNotEmpty()) {
+                    val deliverTasks =
+                        assigned.map {
+                            DeliverTask(
+                                it.objectId,
+                                it.orderId,
+                                deliverService.locationOfOrder[it.orderId]!!
+                            )
+                        }
+
+                    deliverService.request(*deliverTasks.toTypedArray())
+                    action.nextTurn().event(counter.id, "提交送餐请求", *deliverTasks.map { it.id }.toTypedArray())
+                } else {
+                    action.nextTurn()
+                }
             }
 
             else -> notMe()

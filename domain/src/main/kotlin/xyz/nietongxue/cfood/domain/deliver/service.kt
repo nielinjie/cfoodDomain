@@ -25,6 +25,7 @@ class DeliverService(val world: World) : TaskManager<DeliverTask> {
     val tasks = mutableListOf<DeliverTask>()
     val states = mutableMapOf<Id, TaskState>()
     fun request(vararg tasks: DeliverTask) {
+//        logger.info("request tasks - ${tasks.joinToString()}")
         tasks.forEach { task ->
             this.tasks.add(task)
             states[task.id] = TaskState.Waiting

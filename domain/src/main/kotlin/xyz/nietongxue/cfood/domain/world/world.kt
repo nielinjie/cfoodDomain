@@ -24,30 +24,28 @@ var world: World? = null
  * World - 世界主类，整合所有服务
  */
 
-class World constructor(
-    val productService: ProductService = ProductService(),
-    val bomService: BOMService = BOMService(productService),
-    val routingService: RoutingService = RoutingService(),
-    val orderService: OrderService = OrderService(productService, routingService, bomService),
+class World {
+    val productService: ProductService = ProductService()
+    val bomService: BOMService = BOMService(productService)
+    val routingService: RoutingService = RoutingService()
+    val orderService: OrderService = OrderService(productService, routingService, bomService)
     val orchestrateService: OrchestrateService = OrchestrateService(
         productService,
         routingService,
         bomService,
         orderService
-    ),
-    val objectService: ObjectService = ObjectService(productService),
-    val logisticService: LogisticService = LogisticService(),
-    val staffService: StaffService = StaffService(),
-    val houseService: HouseService = HouseService(),
-    var localMap: GameMap? = null,  // @JsExport 会自动保持属性名
+    )
+    val objectService: ObjectService = ObjectService(productService)
+    val logisticService: LogisticService = LogisticService()
+    val staffService: StaffService = StaffService()
+    val houseService: HouseService = HouseService()
+    var localMap: GameMap? = null  // @JsExport 会自动保持属性名
     val actionLogging: ActionLogging = ActionLogging  // 暴露 ActionLogging
-) {
     val stuffService = StuffService(this)
     val locationService = LocationService(this)
     val deliverService = DeliverService(this)
 
     init {
-        orderService.listener = orchestrateService
         world = this
     }
 

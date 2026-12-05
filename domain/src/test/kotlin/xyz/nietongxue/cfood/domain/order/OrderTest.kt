@@ -597,11 +597,11 @@ class OrderTest {
         val assigned = orderService.accept(listOf(createObject("A")))
 
         println("\n测试15 - 已完成订单不再接收对象:")
-        println("  等待中的订单数: ${orderService.getWaiting().size}")
+        println("  等待中的订单数: ${orderService.getUnPlaned().size}")
         println("  分配记录数: ${assigned.size}")
 
         assertTrue(assigned.isEmpty(), "已完成订单不应产生分配记录")
-        assertTrue(orderService.getWaiting().isEmpty(), "已完成订单不应出现在等待列表")
+        assertTrue(orderService.getUnPlaned().isEmpty(), "已完成订单不应出现在等待列表")
     }
 
     /**
