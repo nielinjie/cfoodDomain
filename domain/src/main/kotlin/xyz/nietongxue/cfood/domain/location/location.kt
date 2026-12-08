@@ -1,5 +1,6 @@
 package xyz.nietongxue.cfood.domain.location
 
+import kotlinx.serialization.Serializable
 import xyz.nietongxue.cfood.domain.base.JsInterop
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.world.StuffStr
@@ -19,6 +20,7 @@ data class Position(val x: Int, val y: Int) {
  * 尺寸数据类
  */
 @JsExport
+@Serializable
 data class Size(
     val width: Int,
     val height: Int

@@ -1,5 +1,6 @@
 plugins {
     kotlin("multiplatform")
+    kotlin("plugin.serialization")
 }
 
 group = "xyz.nietongxue"
@@ -44,6 +45,7 @@ kotlin {
             kotlin.srcDir("src/main/kotlin")
             dependencies {
                 implementation(kotlin("stdlib-js"))
+                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
             }
         }
         val jsTest by getting {
