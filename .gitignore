@@ -47,3 +47,4 @@ build/
 /web-ui/public/domain-js.js
 /web-ui/public/domain.js
 /web-ui/public/domain.js.map
+/.idea/
