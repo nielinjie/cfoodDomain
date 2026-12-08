@@ -4,10 +4,11 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.LocalDateTime
 import xyz.nietongxue.cfood.domain.base.v7
-import xyz.nietongxue.cfood.domain.facility.Table
+import xyz.nietongxue.cfood.domain.customer.Customer
+import xyz.nietongxue.cfood.domain.deliver.DeliveringForOrder
+import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.materials.BOMService
 import xyz.nietongxue.cfood.domain.obj.Object
-import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.product.ProductService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
 import xyz.nietongxue.cfood.domain.world.world
@@ -117,31 +118,15 @@ class OrderLine(
 @JsExport
 class Order(
     override val id: Id = v7(),
-    val code: String,
+    val code: String = id,
     val lines: List<OrderLine>,
     val requiredTime: LocalDateTime,
-    var state: OrderState? = null
 ) : HasId {
+    var state: OrderState? = null
+
     fun findLineByProduct(productId: String, productService: ProductService): OrderLine? {
         val product = productService.getById(productId) ?: return null
         return lines.find { it.productCode == product.code }
-    }
-}
-
-
-/**
- * 创建订单的工厂函数（供 JS 调用）
- */
-@JsExport
-fun createOrder(code: String, lines: List<OrderLine>, requiredTime: LocalDateTime, table: Table? = null): Order {
-    return Order(
-        code = code,
-        lines = lines,
-        requiredTime = requiredTime,
-    ).also {
-        // 预先为每个订单行初始化空的对象列表
-        it.state = OrderState.PrePlan(it)
-        if (table != null) world!!.deliverService.locationOfOrder[it.id] = table
     }
 }
 
@@ -200,6 +185,21 @@ class OrderService(
         return orders.flatMap { order ->
             order.state!!.objectsToLine().toList()
         }.toMap()
+    }
+
+    fun createOrder(
+        lines: List<OrderLine>,
+        requiredTime: LocalDateTime,
+        delivering: DeliveringForOrder? = null
+    ): Order {
+        return Order(
+            lines = lines,
+            requiredTime = requiredTime,
+        ).also {
+            // 预先为每个订单行初始化空的对象列表
+            it.state = OrderState.PrePlan(it)
+            if (delivering != null) world!!.deliverService.delivering[it.id] = delivering
+        }
     }
 }
 

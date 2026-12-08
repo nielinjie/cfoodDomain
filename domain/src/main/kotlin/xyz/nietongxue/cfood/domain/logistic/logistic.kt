@@ -30,7 +30,8 @@ class LogisticService : TaskManager<LogisticTask> {
     }
 
     fun logisticTransformRequest(productId: String, quantity: Int, dest: Station): String {
-        val task = LogisticTransformTask(productId = productId, quantity = quantity, destStation = dest)
+        val task =
+            LogisticTransformTask(productId = productId, quantity = quantity, dest = dest.location, accepter = dest.id)
         tasks.add(task)
         states[task.id] = TaskState.Waiting
         logger.info("logistic transform task created - $task")

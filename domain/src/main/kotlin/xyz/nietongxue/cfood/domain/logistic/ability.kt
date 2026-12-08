@@ -68,17 +68,17 @@ class LogisticAbility(
             ),
             LoadAction(objLocation, obj),
             MoveAction(
-                this.destStation.location,
+                this.dest,
                 PathPlan.create(
                     locationService.position(objLocation),
-                    locationService.position(this.destStation.location),
+                    locationService.position(this.dest),
                     localMap
                 )
             ),
             TransformToAction(
-                this.destStation.location,
+                this.dest,
                 obj,
-                this.destStation
+                this.accepter
             ),
             TaskStateUpdate(this.id)
         )

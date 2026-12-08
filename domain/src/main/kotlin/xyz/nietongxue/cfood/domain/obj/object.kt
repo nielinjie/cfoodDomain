@@ -14,7 +14,6 @@ interface Owner {
 /**
  * 对象/物品类
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 class Object(
     override val id: Id,
@@ -36,7 +35,7 @@ class Object(
 @JsExport
 sealed class ObjectState {
     object Free : ObjectState()
-    data class Locked(val owner: Id) : ObjectState()
+    data class Locked(val owner: Id, var percent: Int = 100) : ObjectState() //只有锁定的 object 才能被消耗。
     object Destroyed : ObjectState()
 }
 
@@ -83,7 +82,7 @@ class ObjectService(
         locations.remove(objId)
     }
 
-    fun get(id: Id, ): Object? = objects.find { it.id == id && states[it.id] != ObjectState.Destroyed }
+    fun get(id: Id): Object? = objects.find { it.id == id && states[it.id] != ObjectState.Destroyed }
 
     fun getByProductId(productId: Id): List<Object> {
         return objects.filter { it.productId == productId && states[it.id] != ObjectState.Destroyed }
@@ -91,6 +90,10 @@ class ObjectService(
 
     fun getByOwner(owner: Id): List<Object> {
         return objects.filter { states[it.id] is ObjectState.Locked && (states[it.id] as ObjectState.Locked).owner == owner }
+    }
+
+    fun state(id: Id): ObjectState? {
+        return states[id]
     }
 
     fun getOneFree(productId: Id): Object? {
@@ -130,6 +133,17 @@ class ObjectService(
     fun setLocation(objectId: Id, location: Location, owner: Id) {
         require(states[objectId] is ObjectState.Locked && (states[objectId] as ObjectState.Locked).owner == owner)
         locations[objectId] = location
+    }
+
+    fun partlyConsume(objectId: Id, owner: Id, newPercent: (Int) -> Int): ObjectState.Locked {
+        val state = states[objectId]
+        require(state is ObjectState.Locked && (state).owner == owner) {
+            "object is not locked by this owner"
+        }
+        val percent = newPercent(state.percent)
+        val state2 = ObjectState.Locked(owner, percent)
+        states[objectId] = state2
+        return state2
     }
 
     fun getIncludingDestroyed(id: Id): Object? = objects.find { it.id == id }

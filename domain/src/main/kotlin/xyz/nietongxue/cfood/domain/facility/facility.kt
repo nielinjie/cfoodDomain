@@ -7,10 +7,13 @@ import xyz.nietongxue.cfood.domain.base.HasName
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Position
+import xyz.nietongxue.cfood.domain.location.Relative
 import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.station.Counter
 import xyz.nietongxue.cfood.domain.station.Stove
+import xyz.nietongxue.cfood.domain.world.Names.FACILITY
+import xyz.nietongxue.cfood.domain.world.StuffStr
 
 /**
  * 设施接口
@@ -37,6 +40,9 @@ interface HasPorts {
     val ports: List<Port>
 }
 
+
+fun Facility.stuffStr(): StuffStr = "$FACILITY:id:${this.id}"
+
 /**
  * 端口 - 设施上的分区，比如座位、输入点等
  */
@@ -45,6 +51,11 @@ data class Port(
     val name: String,
     val facility: Facility
 ) {
+
+    val location: Location
+        get() {
+            return Relative(facility.stuffStr(), refPosition.x, refPosition.y)
+        }
 
 
     fun idString(): String {

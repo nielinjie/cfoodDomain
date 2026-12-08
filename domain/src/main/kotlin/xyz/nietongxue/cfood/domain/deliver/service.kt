@@ -2,7 +2,7 @@ package xyz.nietongxue.cfood.domain.deliver
 
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
-import xyz.nietongxue.cfood.domain.facility.Table
+import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.logistic.ProcessingLogistic
 import xyz.nietongxue.cfood.domain.task.Task
@@ -11,14 +11,14 @@ import xyz.nietongxue.cfood.domain.task.TaskState
 import xyz.nietongxue.cfood.domain.world.World
 
 
-class DeliverTask(val objId: Id, val orderId: Id, val table: Table, override val id: Id = v7()) : Task {}
-
+class DeliverTask(val objId: Id, val orderId: Id,val customerId: Id, val location: Location, override val id: Id = v7()) : Task {}
+class DeliveringForOrder(val location: Location,val customerId: Id)
 class DeliverService(val world: World) : TaskManager<DeliverTask> {
     val logger = getLogger<DeliverService>()
 
-    val locationOfOrder = mutableMapOf<Id, Table>()
-    fun setLocationOfOrder(orderId: Id, table: Table) {
-        locationOfOrder[orderId] = table
+    val delivering = mutableMapOf<Id, DeliveringForOrder>()
+    fun setDeliveringForOrder(orderId: Id, customerId: Id,location: Location) {
+        delivering[orderId] = DeliveringForOrder(location, customerId)
     }
 
     val tasks = mutableListOf<DeliverTask>()
@@ -44,5 +44,9 @@ class DeliverService(val world: World) : TaskManager<DeliverTask> {
     override fun finish(task: DeliverTask) {
         states[task.id] = TaskState.Finished
         logger.info("finish task - $task")
+    }
+
+    fun getTaskById(id: String): Task? {
+        return tasks.firstOrNull { it.id == id }
     }
 }

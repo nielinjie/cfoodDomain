@@ -61,19 +61,14 @@ class CarryAbility(val actor: Actor, val objectService: ObjectService, val locat
                             actor.location
                         )
                     ) error("Not at the same position")
-                    val accepterLocation = action.accepter.location
-                    if (!locationService.samePosition(
-                            action.location,
-                            accepterLocation
-                        )
-                    ) error("Accepter not at the same position")
+
                     if (actor.carrying == null) error("carrying ==null")
 
                     val obj = actor.carrying
                     actor.carrying = null
                     if (obj != null) {
-                        objectService.transfer(obj, action.accepter.id, actor.id)
-                        logEvent(actor.id, "转交对象", obj, action.accepter.id)
+                        objectService.transfer(obj, action.accepter, actor.id)
+                        logEvent(actor.id, "转交对象", obj, action.accepter)
                     }
                     finish()
                 }

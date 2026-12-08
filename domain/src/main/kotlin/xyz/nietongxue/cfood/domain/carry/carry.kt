@@ -18,7 +18,7 @@ data class UnloadAction(val location: Location) : Action
 /**
  * 转交动作
  */
-data class TransformToAction(val location: Location, val obj: Id, val accepter: Facility) : Action
+data class TransformToAction(val location: Location, val obj: Id, val accepter: Id) : Action
 
 data class TransformFromAction(val location: Location, val obj: Id, val from: Id) : Action
 

@@ -19,7 +19,7 @@ import xyz.nietongxue.cfood.domain.world.world
 
 
 fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
-    val toLocation = Relative("$FACILITY:id:${this.table.id}")
+    val toLocation = this.location
     val fromStation = (world.stuffService.getStuff("$FACILITY:type:$COUNTER") as? Counter)?:error("not a counter there")
     val fromLocation = Relative("$FACILITY:type:$COUNTER")
     return listOf(
@@ -33,7 +33,7 @@ fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
         TransformToAction(
             toLocation,
             objId,
-            this.table
+            this.customerId
         ),
         TaskStateUpdate(this.id)
     )

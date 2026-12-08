@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.world
 
 import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.customer.CustomerService
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.HouseService
@@ -44,6 +45,9 @@ class World {
     val stuffService = StuffService(this)
     val locationService = LocationService(this)
     val deliverService = DeliverService(this)
+    val customerService = CustomerService(this)
+
+    val time: Long = 0
 
     init {
         world = this
@@ -75,6 +79,9 @@ class World {
         }
         houseService.facilities.forEach {
             (it as? Actor)?.tick()
+        }
+        customerService.customers.forEach {
+            (it.value as? Actor)?.tick()
         }
     }
 

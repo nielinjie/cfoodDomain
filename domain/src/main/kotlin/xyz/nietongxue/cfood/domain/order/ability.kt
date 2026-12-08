@@ -29,11 +29,14 @@ class CheckOrderAbility(
                 if (assigned.isNotEmpty()) {
                     val deliverTasks =
                         assigned.map {
-                            DeliverTask(
-                                it.objectId,
-                                it.orderId,
-                                deliverService.locationOfOrder[it.orderId]!!
-                            )
+                            deliverService.delivering[it.orderId]!!.let { de ->
+                                DeliverTask(
+                                    it.objectId,
+                                    it.orderId,
+                                    de.customerId,
+                                    de.location
+                                )
+                            }
                         }
 
                     deliverService.request(*deliverTasks.toTypedArray())

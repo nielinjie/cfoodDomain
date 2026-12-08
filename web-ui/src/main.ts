@@ -49,7 +49,7 @@ function initDemoPage(): void {
     const statusDisplay = document.getElementById('status')
     const tickCountDisplay = document.getElementById('tickCount')
     const logCountDisplay = document.getElementById('logCount')
-    
+
     // Action Logging 工具按钮
     const scrollToBottomBtn = document.getElementById('scrollToBottomBtn')
     const scrollToTopBtn = document.getElementById('scrollToTopBtn')
@@ -63,7 +63,7 @@ function initDemoPage(): void {
             }
         })
     }
-    
+
     // 绑定滚动到顶部按钮
     if (scrollToTopBtn) {
         scrollToTopBtn.addEventListener('click', () => {
@@ -72,7 +72,7 @@ function initDemoPage(): void {
             }
         })
     }
-    
+
     // 绑定显示 Trace checkbox
     if (showTraceCheckbox) {
         showTraceCheckbox.addEventListener('change', (e: Event) => {
@@ -141,7 +141,7 @@ function initDemoPage(): void {
                     addOutputLine(outputDiv, `❌ Tick 错误: ${error.message}`)
                     stopSimulation()
                 }
-            }, 500)
+            }, 100)
 
             startButton.textContent = '⏸️ 暂停'
         })
@@ -149,12 +149,12 @@ function initDemoPage(): void {
 }
 
 // 切换输出面板的显示/隐藏
-;(window as any).toggleOutput = function(): void {
+;(window as any).toggleOutput = function (): void {
     const outputPanel = document.getElementById('output')
     const toggleIcon = document.getElementById('outputToggleIcon')
-    
+
     if (!outputPanel || !toggleIcon) return
-    
+
     if (outputPanel.classList.contains('collapsed')) {
         // 展开
         outputPanel.classList.remove('collapsed')
@@ -170,28 +170,28 @@ function initDemoPage(): void {
 function refreshActionLogPanel(): void {
     const actionLogPanel = document.getElementById('actionLogPanel')
     const logCountDisplay = document.getElementById('logCount')
-    
+
     if (!story) return
-    
+
     // 获取 ActionLogging 记录
     const actionLogging: LogRecord[] = story.actionLogging()
-    
+
     // 更新状态栏中的日志计数
     if (logCountDisplay) {
         logCountDisplay.textContent = String(actionLogging.length)
     }
-    
+
     // 在 actionLogPanel 中实时更新详细日志
     if (actionLogPanel && actionLogging.length > 0) {
         // 检查用户是否正在查看历史日志（不在底部）
         const isScrolledToBottom = actionLogPanel.scrollHeight - actionLogPanel.scrollTop <= actionLogPanel.clientHeight + 50
-        
+
         // 清空之前的日志
         actionLogPanel.innerHTML = ''
-        
+
         // 过滤日志（根据是否显示 Trace）
-        const filteredLogs = showTraceLogs 
-            ? actionLogging 
+        const filteredLogs = showTraceLogs
+            ? actionLogging
             : actionLogging.filter(record => {
                 const level = record.level
                 // LogLevel 在 JS 中可能是对象或字符串
@@ -204,21 +204,21 @@ function refreshActionLogPanel(): void {
             const level = record.level
             const rawMessage = record.message
             const timestamp = new Date(record.timestamp).toLocaleTimeString()
-            
+
             const logEntry = document.createElement('div')
             logEntry.className = `log-entry ${level}`
-            
+
             const timestampSpan = document.createElement('span')
             timestampSpan.className = 'log-timestamp'
             timestampSpan.textContent = timestamp
-            
+
             const levelSpan = document.createElement('span')
             levelSpan.className = `log-level ${level}`
             levelSpan.textContent = String(level)
-            
+
             const messageSpan = document.createElement('span')
             messageSpan.style.marginLeft = '8px'
-            
+
             // 尝试解析 JSON 格式的日志消息
             let displayMessage = rawMessage
             try {
@@ -226,10 +226,10 @@ function refreshActionLogPanel(): void {
                 if (parsed.actor && parsed.obj !== undefined) {
                     // 使用 getUIText 替换 actor
                     const actorText = getUIText(parsed.actor)
-                    
+
                     // 使用 getUIText 替换 obj 数组中的每个 ID
                     const objTexts = parsed.obj.map(id => getUIText(id))
-                    
+
                     // 构建显示文本：Actor - Message (Obj1, Obj2, ...)
                     displayMessage = `${actorText} - ${parsed.message}`
                     if (objTexts.length > 0) {
@@ -240,16 +240,16 @@ function refreshActionLogPanel(): void {
                 // 如果不是 JSON 格式，直接使用原始消息
                 console.debug('Log message is not JSON format:', e)
             }
-            
+
             messageSpan.textContent = displayMessage
-            
+
             logEntry.appendChild(timestampSpan)
             logEntry.appendChild(levelSpan)
             logEntry.appendChild(messageSpan)
-            
+
             actionLogPanel.appendChild(logEntry)
         })
-        
+
         // 只有当用户之前在底部时，才自动滚动到新底部
         if (isScrolledToBottom) {
             actionLogPanel.scrollTop = actionLogPanel.scrollHeight
@@ -259,7 +259,7 @@ function refreshActionLogPanel(): void {
 
 // 初始化 World 的辅助函数
 async function initializeWorld(
-    outputDiv: HTMLElement | null, 
+    outputDiv: HTMLElement | null,
     actionLogPanel: HTMLElement | null
 ): Promise<void> {
     // 加载配置文件

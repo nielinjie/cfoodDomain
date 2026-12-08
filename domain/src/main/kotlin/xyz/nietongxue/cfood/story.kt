@@ -1,12 +1,17 @@
 package xyz.nietongxue.cfood
 
+import kotlinx.browser.window
 import xyz.nietongxue.cfood.domain.base.LocalDateTime
+import xyz.nietongxue.cfood.domain.base.v7
+import xyz.nietongxue.cfood.domain.customer.CustomerHistory
+import xyz.nietongxue.cfood.domain.customer.CustomerState
+import xyz.nietongxue.cfood.domain.customer.Mouth
+import xyz.nietongxue.cfood.domain.customer.WishOrder
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
 import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.order.OrderLine
-import xyz.nietongxue.cfood.domain.order.createOrder
 import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.setupMap
 import xyz.nietongxue.cfood.domain.world.setupProducts
@@ -38,16 +43,30 @@ class Story {
         }
     }
 
-    fun inputOrder() {
+//    fun inputOrder() {
+//        with(world!!) {
+//            val table = world!!.stuffService.getStuffByUri("facility:type:table") as Table
+//            val order = orderService.createOrder(
+//                lines = listOf(
+//                    OrderLine(productCode = "TOMATO_EGG", quantity = 1)
+//                ), requiredTime = LocalDateTime.now().plusHours(12), table.location
+//            )
+//            orderService.add(order)
+//            orchestrateService.updatePlan()
+//        }
+//    }
+
+    fun inputCustomer() {
         with(world!!) {
-            val table = world!!.stuffService.getStuffByUri("facility:type:table") as Table
-            val order = createOrder(
-                code = "TOMATO_EGG_ORDER", lines = listOf(
-                    OrderLine(productCode = "TOMATO_EGG", quantity = 1)
-                ), requiredTime = LocalDateTime.now().plusHours(12), table
+            val customer = Mouth(
+                v7(), this,
+                wishOrder = WishOrder(
+                    listOf(
+                        OrderLine(productCode = "TOMATO_EGG", quantity = 1)
+                    )
+                ),
             )
-            orderService.add(order)
-            orchestrateService.updatePlan()
+            this.customerService.add(customer)
         }
     }
 

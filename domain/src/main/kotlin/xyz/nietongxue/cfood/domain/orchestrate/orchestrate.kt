@@ -42,135 +42,69 @@ class OrchestrateService(
     val tasks = mutableListOf<OperationTask>()
     val states = mutableMapOf<Id, TaskState>()
 
-    fun getTaskById(id: Id): OperationTask? {
-        return tasks.find { it.id == id }
-    }
+    fun getTaskById(id: Id): OperationTask? = tasks.find { it.id == id }
 
+    /**
+     * 为最早的一个未计划订单生成计划。
+     */
     fun plan(): Plan {
-        val waitingOrders = orderService.getUnPlaned()
-        logger.info("waiting orders count: ${waitingOrders.size}")
         //TODO if no waiting. not update
-        val order = waitingOrders.firstOrNull() ?: error("no order")
-        logger.info("processing order: ${order.id}, lines count: ${order.lines.size}")
+        val order = orderService.getUnPlaned().firstOrNull() ?: error("no unplanned order")
         orderService.planned(order)
-        return order.lines.flatMap { line ->
-            logger.info("processing order line - productCode: ${line.productCode}, quantity: ${line.quantity}")
-            val product = productService.getByCode(line.productCode)
-            if (product == null) {
-                logger.error("Product not found for code: ${line.productCode}")
-                throw Error("Product not found: ${line.productCode}")
-            }
-            logger.info("product found - id: ${product.id}, name: ${product.name}")
 
+        val operations = order.lines.flatMap { orderLine ->
+            val product = productService.getByCode(orderLine.productCode)
+                ?: error("Product not found: ${orderLine.productCode}")
             val routing = routingService.getByProductId(product.id)
-            if (routing == null) {
-                logger.error("Routing not found for product: ${product.id}")
-                throw Error("Routing not found for product: ${product.id}")
-            }
-            logger.info("routing found - lines count: ${routing.lines.size}")
-
-            val bom = bomService.getByProductId(product.id)
+                ?: error("Routing not found for product: ${product.id}")
             val consume = bomService.getComponents(product.id)
-            logger.info("bom components count: ${consume.size}")
+                .map { Consume(it.componentId, it.quantity) }
 
-            routing.lines.flatMap { routingLine ->
-                logger.info("processing routing line - operation: ${routingLine.operation.name}")
-                routingLine.operation.let { routingOperation ->
-                    listOf(
-                        Operation(
-                            code = routingOperation.code,
-                            name = routingOperation.name,
-                            time = routingOperation.time,
-                            product = productService.getById(product.id)!!,
-                            consume = consume.map { component ->
-                                Consume(component.componentId, component.quantity)
-                            },
-                            orderId = order.id
-                        )
-                    )
-                }
+            routing.lines.map { routingLine ->
+                val operation = routingLine.operation
+                Operation(
+                    code = operation.code,
+                    name = operation.name,
+                    time = operation.time,
+                    product = product,
+                    consume = consume,
+                    orderId = order.id
+                )
             }
-        }.let { operations ->
-            logger.info("total operations created: ${operations.size}")
-            Plan(operations)
         }
+
+        logger.info("order ${order.id} planned, operations: ${operations.size}")
+        return Plan(operations)
     }
 
     fun tasksFromExecution(): List<OperationTask> {
-        return execution!!.operations.map { operation ->
-            OperationTask(
-                id = v7(),
-                operation = operation
-            )
-        }
+        val current = execution ?: error("no execution, call updatePlan first")
+        return current.operations.map { OperationTask(id = v7(), operation = it) }
     }
 
     override fun dispatch(acceptId: String): OperationTask? {
-        logger.info("dispatch called - acceptId: $acceptId, tasks count: ${tasks.size}")
-
-        val waitingTasks = tasks.filter { task ->
-            states[task.id] == TaskState.Waiting
-        }
-
-        logger.info("waiting tasks count: ${waitingTasks.size}")
-        waitingTasks.forEach { task ->
-            logger.info("waiting task - id: ${task.id}, operation: ${(task as? OperationTask)?.operation?.name}")
-        }
-
-        val task = waitingTasks.firstOrNull()
-
-        if (task != null) {
-            // 标记为已分配（但不设置为 Finished）
-            // 注意：这里不改变状态，让 Stove 自己管理任务状态
-            logger.info("dispatching task to $acceptId - task id: ${task.id}")
-        } else {
-            logger.info("no waiting tasks available")
-        }
-
+        // 不改变状态，让 Stove 自己管理任务状态
+        val task = tasks.firstOrNull { states[it.id] == TaskState.Waiting }
+        logger.info("dispatch to $acceptId - task: ${task?.id ?: "none"}, total tasks: ${tasks.size}")
         return task
     }
 
     override fun finish(task: OperationTask) {
-        require(task is OperationTask)
         states[task.id] = TaskState.Finished
     }
 
-
+    /**
+     * 重新生成计划、执行与任务。
+     */
     fun updatePlan() {
+        val newPlan = plan()
+        plan = newPlan
+        execution = PlanExecution(newPlan)
 
-        // 生成计划
-        try {
-            plan = plan()
-            logger.info("plan created - operations count: ${plan?.operations?.size ?: 0}")
-        } catch (e: Exception) {
-            logger.error("Failed to create plan: ${e.message}")
-            throw e
-        }
+        val newTasks = tasksFromExecution()
+        tasks += newTasks
+        states += newTasks.associate { it.id to TaskState.Waiting }
 
-        // 创建执行
-        try {
-            execution = PlanExecution(plan!!)
-            logger.info("execution created")
-        } catch (e: Exception) {
-            logger.error("Failed to create execution: ${e.message}")
-            throw e
-        }
-
-        // 从执行中生成任务
-        try {
-            val newTasks = tasksFromExecution()
-            logger.info("tasks from execution - count: ${newTasks.size}")
-            newTasks.forEach { task ->
-                logger.info("task created - id: ${task.id}, operation: ${task.operation.name}")
-            }
-
-            tasks.addAll(newTasks)
-            states.putAll(newTasks.map { it.id to TaskState.Waiting })
-
-            logger.info("total tasks in service: ${tasks.size}")
-        } catch (e: Exception) {
-            logger.error("Failed to create tasks: ${e.message}")
-            throw e
-        }
+        logger.info("plan updated - new tasks: ${newTasks.size}, total tasks: ${tasks.size}")
     }
 }

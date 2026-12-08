@@ -60,10 +60,11 @@ class OrderTest {
     }
 
     /**
-     * 获取订单的初始状态（createOrder 已为每个订单行初始化空的对象列表）
+     * 获取订单的初始状态（createOrder 初始化的 PrePlan 状态，对象列表为空；
+     * 这里转换为等价的 Processing 以便直接调用 accept）
      */
     private fun initialState(order: Order): OrderState.Processing {
-        return order.state as OrderState.Processing
+        return OrderState.Processing(order.state!!.objectsByLines, order)
     }
 
     /**
@@ -72,11 +73,11 @@ class OrderTest {
     @Test
     fun testAcceptObjectBelongingToOrderLine() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         // 创建订单行：需要3个产品A
         val orderLine = OrderLine(productCode = "A", quantity = 3)
-        val order = createOrder(
-            code = "ORDER-001",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -111,11 +112,12 @@ class OrderTest {
     @Test
     fun testAcceptObjectNotInOrderLines() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
+
 
         // 创建订单行：只需要产品A
         val orderLine = OrderLine(productCode = "A", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-002",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -144,11 +146,11 @@ class OrderTest {
     @Test
     fun testAcceptObjectCompletesOrder() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         // 创建订单行：只需要1个产品A
         val orderLine = OrderLine(productCode = "A", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-003",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -182,10 +184,10 @@ class OrderTest {
     @Test
     fun testAcceptExtraObjectsBeyondQuantity() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         val orderLine = OrderLine(productCode = "A", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-004",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -213,11 +215,11 @@ class OrderTest {
     @Test
     fun testAcceptMultipleObjectsPartialMatch() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         // 创建订单行：需要2个产品A
         val orderLineA = OrderLine(productCode = "A", quantity = 2)
-        val order = createOrder(
-            code = "ORDER-005",
+        val order = orderService.createOrder(
             lines = listOf(orderLineA),
             requiredTime = LocalDateTime.now()
         )
@@ -252,11 +254,11 @@ class OrderTest {
     @Test
     fun testAcceptObjectWhenLineAlreadySatisfied() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         // 创建订单行：需要1个产品A
         val orderLine = OrderLine(productCode = "A", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-006",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -286,10 +288,10 @@ class OrderTest {
     @Test
     fun testAcceptEmptyList() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         val orderLine = OrderLine(productCode = "A", quantity = 2)
-        val order = createOrder(
-            code = "ORDER-007",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -317,12 +319,12 @@ class OrderTest {
     @Test
     fun testMultipleOrderLinesPartialCompletion() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         // 创建两个订单行
         val orderLineA = OrderLine(productCode = "A", quantity = 1)
         val orderLineB = OrderLine(productCode = "B", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-008",
+        val order = orderService.createOrder(
             lines = listOf(orderLineA, orderLineB),
             requiredTime = LocalDateTime.now()
         )
@@ -353,12 +355,12 @@ class OrderTest {
     @Test
     fun testMultipleOrderLinesAllCompleted() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         // 创建两个订单行
         val orderLineA = OrderLine(productCode = "A", quantity = 1)
         val orderLineB = OrderLine(productCode = "B", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-009",
+        val order = orderService.createOrder(
             lines = listOf(orderLineA, orderLineB),
             requiredTime = LocalDateTime.now()
         )
@@ -388,10 +390,10 @@ class OrderTest {
     @Test
     fun testAcceptObjectWithInvalidProductId() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         val orderLine = OrderLine(productCode = "A", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-010",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -416,11 +418,11 @@ class OrderTest {
     @Test
     fun testAcceptLargeBatchOfObjects() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         // 创建需要100个产品A的订单行
         val orderLine = OrderLine(productCode = "A", quantity = 100)
-        val order = createOrder(
-            code = "ORDER-011",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -457,11 +459,11 @@ class OrderTest {
     @Test
     fun testObjectsToLine() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
 
         val orderLineA = OrderLine(productCode = "A", quantity = 2)
         val orderLineB = OrderLine(productCode = "B", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-012",
+        val order = orderService.createOrder(
             lines = listOf(orderLineA, orderLineB),
             requiredTime = LocalDateTime.now()
         )
@@ -509,14 +511,12 @@ class OrderTest {
         val orderService = createOrderService(productService)
 
         val orderLineA = OrderLine(productCode = "A", quantity = 1)
-        val order1 = createOrder(
-            code = "ORDER-013-1",
+        val order1 = orderService.createOrder(
             lines = listOf(orderLineA),
             requiredTime = LocalDateTime.now()
         )
         val orderLineB = OrderLine(productCode = "B", quantity = 1)
-        val order2 = createOrder(
-            code = "ORDER-013-2",
+        val order2 = orderService.createOrder(
             lines = listOf(orderLineB),
             requiredTime = LocalDateTime.now()
         )
@@ -558,8 +558,7 @@ class OrderTest {
         val orderService = createOrderService(productService)
 
         val orderLine = OrderLine(productCode = "A", quantity = 2)
-        val order = createOrder(
-            code = "ORDER-014",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -585,8 +584,7 @@ class OrderTest {
         val orderService = createOrderService(productService)
 
         val orderLine = OrderLine(productCode = "A", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-015",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -610,6 +608,7 @@ class OrderTest {
     @Test
     fun testFindLineByProductByIdNotCode() {
         val productService = createProductService()
+        val orderService = createOrderService(productService)
         val product = Product(
             id = "P-TOMATO-EGG",
             name = "Tomato Egg",
@@ -620,8 +619,7 @@ class OrderTest {
         productService.save(product)
 
         val orderLine = OrderLine(productCode = "TOMATO_EGG", quantity = 1)
-        val order = createOrder(
-            code = "ORDER-016",
+        val order = orderService.createOrder(
             lines = listOf(orderLine),
             requiredTime = LocalDateTime.now()
         )
@@ -648,14 +646,12 @@ class OrderTest {
         val orderService = createOrderService(productService)
 
         val orderLine1 = OrderLine(productCode = "A", quantity = 1)
-        val order1 = createOrder(
-            code = "ORDER-017-1",
+        val order1 = orderService.createOrder(
             lines = listOf(orderLine1),
             requiredTime = LocalDateTime.now()
         )
         val orderLine2 = OrderLine(productCode = "A", quantity = 1)
-        val order2 = createOrder(
-            code = "ORDER-017-2",
+        val order2 = orderService.createOrder(
             lines = listOf(orderLine2),
             requiredTime = LocalDateTime.now()
         )
@@ -674,7 +670,8 @@ class OrderTest {
         val state1 = order1.state as OrderState.Finished
         assertEquals(1, state1.objectsByLines[orderLine1.id]?.size, "订单1应收到对象A")
 
-        val state2 = order2.state as OrderState.Processing
+        // 订单2 未被 accept 触达，保持 createOrder 时的 PrePlan 状态
+        val state2 = order2.state as OrderState.PrePlan
         assertTrue(state2.objectsByLines[orderLine2.id]?.isEmpty() ?: true, "订单2不应收到已被分配的对象")
     }
 }

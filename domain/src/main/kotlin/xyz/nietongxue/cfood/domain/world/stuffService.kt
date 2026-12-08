@@ -1,5 +1,6 @@
 package xyz.nietongxue.cfood.domain.world
 
+import xyz.nietongxue.cfood.domain.world.Names.CUSTOMER
 import xyz.nietongxue.cfood.domain.world.Names.ORDER
 import xyz.nietongxue.cfood.domain.world.Names.PRODUCT
 
@@ -15,6 +16,7 @@ object Names {
     const val STOVE = "stove"
     const val WAITER = "waiter"
     const val CARRIER = "carrier"
+    const val CUSTOMER = "customer"
 
 }
 /**
@@ -92,13 +94,19 @@ class StuffService(val world: World) {
                 else -> unsupported(uri, key)
             }
 
+            CUSTOMER -> when (key) {
+                "id" -> world.customerService.getCustomer(value)
+                else -> unsupported(uri, key)
+            }
+
+
             else -> unsupported(uri, key)
         }
     }
 
     private fun unsupported(uri: String, key: String): Nothing {
         throw IllegalArgumentException(
-            "Unsupported uri: $uri (key: $key), supported types are [staff, facility, product, object, order]"
+            "Unsupported uri: $uri (key: $key), supported types are [staff, facility, product, object, order, customer]"
         )
     }
 }

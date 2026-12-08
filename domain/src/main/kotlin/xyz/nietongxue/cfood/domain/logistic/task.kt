@@ -32,7 +32,8 @@ data class LogisticTransformTask(
     override val id: Id = v7(),
     val productId: Id,
     val quantity: Int,
-    val destStation: Station
+    val dest: Location,
+    val accepter: Id
 ) : LogisticTask
 
 /**

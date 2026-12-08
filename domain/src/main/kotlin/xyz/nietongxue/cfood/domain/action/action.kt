@@ -32,6 +32,9 @@ sealed class ActionOperation {
     }
 
     object Consume : ActionOperation()
+    data class Insert(val actions: List<Action>) : ActionOperation() {
+        constructor(vararg actions: Action) : this(actions.toList())
+    }
 
     data class Append(val actions: List<Action>) : ActionOperation() {
         constructor(vararg actions: Action) : this(actions.toList())
@@ -57,12 +60,11 @@ abstract class Ability {
 
 
     fun notMe() = Either.Left<NotMe, ActionResult>(NotMe)
+
     /**
      * 执行动作
      */
     abstract fun act(action: Action, map: GameMap): DoAction
-
-
 
 
     protected fun logEvent(actor: String, message: String, vararg objs: String) {
@@ -71,11 +73,18 @@ abstract class Ability {
     }
 
 
-
     protected fun logTrace(actor: String, message: String, vararg objs: String) {
         logging.trace(actor, message, objs.toList())
         logger.trace("[$actor] $message ${objs.joinToString()}")
     }
+
+    /*
+     * 动作操作 - 对 action queue 的操作，TODO 考虑命名为更显眼的名称。
+     * 有三类 -
+     * 1. 完成 - finish
+     * 2. 转换为（立即） - changeTo、insert、keep
+     * 3. 转换为（空闲时） - nextTure
+     */
 
     /**
      * 完成动作
@@ -103,6 +112,14 @@ abstract class Ability {
      */
     protected fun changeTo(vararg toActions: Action): DoAction {
         return ActionResult(ActionOperation.ReplaceHead(toActions.toList())).right()
+    }
+
+    /**
+     * 插入动作到队列头部，保留当前动作。
+     */
+
+    protected fun insert(vararg actions: Action): DoAction {
+        return ActionResult(ActionOperation.Insert(actions.toList())).right()
     }
 
     /**
@@ -148,6 +165,10 @@ abstract class Actor(
                     is ActionOperation.ListenLoop -> {
                         queue.removeFirstOrNull()
                         queue.addAll(effect.toActions + effect.listenAction)
+                    }
+
+                    is ActionOperation.Insert -> {
+                        queue.addAll(0, effect.actions)
                     }
                 }
             }
