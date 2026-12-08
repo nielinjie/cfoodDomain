@@ -48,7 +48,7 @@ class CustomerHistory(
 
 
 ) {
-constructor(items: List<HistoryItem>) : this(items.toMutableList())
+    constructor(items: List<HistoryItem>) : this(items.toMutableList())
 }
 
 data class CustomerState(
@@ -58,8 +58,10 @@ data class CustomerState(
     fun hasAteAll(customer: Customer, world: World): Boolean {
         val ate: List<String> =
             history.items.filterIsInstance<HistoryItem.Eating>().filter { it.percent == 0 }.map { it.obj }.map {
+                console.info("lookup productId", it)
                 world.objectService.get(it)?.productId ?: error("no such object ${it}")
             }
+        console.info("ate", ate)
         val wish: Map<String, Int> = customer.wish().lines.associate { it.productCode to it.quantity }.mapKeys {
             world.productService.getByCode(it.key)?.id ?: error("no such product ${it.key}")
         }
@@ -82,7 +84,7 @@ data class CustomerState(
         val newPercent = world.objectService.partlyConsume(obj, customer.id) {
             it - deltaPercent
         }.percent
-        history.items.add(HistoryItem.Eating(customer.id, 0, world.time))
+        history.items.add(HistoryItem.Eating(obj, newPercent, world.time))
         return newPercent
     }
 }
@@ -95,7 +97,7 @@ class FindSeatAction : Action
 class TryTakeSeatAction(val port: Port) : Action
 
 
-class OrderAction(val table: Table) : Action
+class OrderAction() : Action
 class WaitAndEatAction : Action //吃饭中，包括下单后的等待。
 
 class LeaveAction : Action

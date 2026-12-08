@@ -5,6 +5,7 @@ import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
+import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -40,10 +41,14 @@ class Mouth(
     }
 
     override var location: Location = XY(0, 0)
-    override var maxSpeed: Int = 1
+    override var maxSpeed: Int = 10
     override var speed: Speed = Speed.zero
     override val abilities: List<Ability> = listOf(
-        TakeSeatAbility(this, this, world.houseService, world)
+        MoveAbility(this, world.objectService, world.locationService),
+        TakeSeatAbility(this, this, world.houseService, world),
+        OrderAbility(this, this, world),
+        WaitAndEatAbility(this, this, world),
+        LeaveAbility(this, world)
     )
 }
 

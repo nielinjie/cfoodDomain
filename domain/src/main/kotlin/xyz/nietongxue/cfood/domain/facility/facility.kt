@@ -14,6 +14,7 @@ import xyz.nietongxue.cfood.domain.station.Counter
 import xyz.nietongxue.cfood.domain.station.Stove
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.StuffStr
+import xyz.nietongxue.cfood.domain.world.facilityAndId
 
 /**
  * 设施接口
@@ -49,18 +50,14 @@ fun Facility.stuffStr(): StuffStr = "$FACILITY:id:${this.id}"
 data class Port(
     val refPosition: Position,
     val name: String,
-    val facility: Facility
+    val facilityId: Id
 ) {
 
     val location: Location
         get() {
-            return Relative(facility.stuffStr(), refPosition.x, refPosition.y)
+            return Relative(facilityAndId(facilityId), refPosition.x, refPosition.y)
         }
 
-
-    fun idString(): String {
-        return "${facility.id}-${name}"
-    }
 }
 
 /**

@@ -1,5 +1,6 @@
 package xyz.nietongxue.cfood.domain.world
 
+import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.facility.Port as FacilityPort
 import xyz.nietongxue.cfood.domain.facility.Storage
 import xyz.nietongxue.cfood.domain.facility.Table
@@ -85,17 +86,19 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
     this.localMap = localMap
 
     worldDeclare.facilities.forEach { station ->
+        val id = v7()
+        val facilityPorts = station.ports.map { p ->
+            FacilityPort(
+                refPosition = Position(p.refX, p.refY),
+                name = p.name,
+                facilityId = id
+            )
+        }
         when (station.type) {
             "Stove" -> {
-                val facilityPorts = station.ports.map { p ->
-                    FacilityPort(
-                        refPosition = Position(p.refX, p.refY),
-                        name = p.name,
-                        facility = null!! // 需要后续设置
-                    )
-                }
                 houseService.facilities.add(
                     Stove(
+                        id = id,
                         name = station.name,
                         location = XY(station.location.x, station.location.y),
                         size = station.size,
@@ -109,15 +112,9 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
             }
 
             "Counter" -> {
-                val facilityPorts = station.ports.map { p ->
-                    FacilityPort(
-                        refPosition = Position(p.refX, p.refY),
-                        name = p.name,
-                        facility = null!! // 需要后续设置
-                    )
-                }
                 houseService.facilities.add(
                     Counter(
+                        id = id,
                         name = station.name,
                         location = XY(station.location.x, station.location.y),
                         size = station.size,
@@ -131,15 +128,10 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
             }
 
             "Storage" -> {
-                val facilityPorts = station.ports.map { p ->
-                    FacilityPort(
-                        refPosition = Position(p.refX, p.refY),
-                        name = p.name,
-                        facility = null!! // 需要后续设置
-                    )
-                }
+
                 houseService.facilities.add(
                     Storage(
+                        id = id,
                         name = station.name,
                         location = XY(station.location.x, station.location.y),
                         size = station.size,
@@ -149,15 +141,10 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
             }
 
             "Table" -> {
-                val facilityPorts = station.ports.map { p ->
-                    FacilityPort(
-                        refPosition = Position(p.refX, p.refY),
-                        name = p.name,
-                        facility = null!! // 需要后续设置
-                    )
-                }
+
                 houseService.facilities.add(
                     Table(
+                        id = id,
                         name = station.name,
                         location = XY(station.location.x, station.location.y),
                         size = station.size,

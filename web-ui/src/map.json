@@ -37,7 +37,13 @@
         "width": 2,
         "height": 2
       },
-      "ports": []
+      "ports": [
+        {
+          "name": "port1",
+          "refX": 0,
+          "refY": 0
+        }
+      ]
     }
   ],
   "staffs": [

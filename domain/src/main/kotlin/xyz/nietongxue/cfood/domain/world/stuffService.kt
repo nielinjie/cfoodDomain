@@ -29,6 +29,15 @@ object Names {
 
 typealias StuffStr = String
 
+fun facilityAndId(id: String): StuffStr {
+    return "facility:id:$id"
+}
+
+fun facilityAndName(name: String): StuffStr {
+    return "facility:name:$name"
+}
+
+
 class StuffService(val world: World) {
 
 
@@ -37,10 +46,10 @@ class StuffService(val world: World) {
     }
 
     fun getStuffById(id: String): Any? {
-        return (
-                world.productService.getById(id) ?: world.objectService.getIncludingDestroyed(id)
-                ?: world.houseService.getFacility(id)
-                ?: world.staffService.getStaff(id)) ?: world.orderService.getById(id)
+        return world.productService.getById(id) ?: world.objectService.getIncludingDestroyed(id)
+        ?: world.houseService.getFacility(id)
+        ?: world.staffService.getStaff(id) ?: world.orderService.getById(id)
+        ?: world.customerService.getCustomer(id)
     }
 
     fun getStuffByName(name: String): Any? {

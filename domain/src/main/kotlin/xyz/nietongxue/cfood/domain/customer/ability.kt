@@ -37,7 +37,7 @@ class TakeSeatAbility(val actor: Actor, val customer: Customer, val houseService
                 if (world.locationService.samePosition(action.port.location, customer.location)) {
                     if (houseService.seatAvailable(action.port)) {
                         houseService.takeSeat(action.port, customer.id)
-                        changeTo(OrderAction(action.port.facility as Table)).event(actor.id, "已落座，开始点餐")
+                        changeTo(OrderAction()).event(actor.id, "已落座，开始点餐")
                     } else {
                         action.keep().trace("座位已被占用") //TODO 应该是重新找座位。
                     }
@@ -62,14 +62,18 @@ class OrderAbility(val actor: Actor, val customer: Customer, val world: World) :
     ): DoAction {
         return when (action) {
             is OrderAction -> {
-                world.orderService.createOrder(
+                val order = world.orderService.createOrder(
                     customer.wish().lines,
                     LocalDateTime.now().plusHours(1),
                     DeliveringForOrder(
                         customer.location, customer.id,
                     )
                 )
-                changeTo(WaitAndEatAction()).event(actor.id, "已点餐，开始等待")
+
+                world.orderService.add(order)
+                logTrace(actor.id, "点餐 - $order")
+                world.orchestrateService.updatePlan()
+                changeTo(WaitAndEatAction()).event(actor.id, "已点餐，开始等待", order.id)
             }
 
             else -> notMe()

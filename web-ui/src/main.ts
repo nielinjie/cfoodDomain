@@ -141,7 +141,7 @@ function initDemoPage(): void {
                     addOutputLine(outputDiv, `❌ Tick 错误: ${error.message}`)
                     stopSimulation()
                 }
-            }, 100)
+            }, 300)
 
             startButton.textContent = '⏸️ 暂停'
         })
@@ -282,7 +282,7 @@ async function initializeWorld(
     story.start(mapJson, productsJson)
 
     story.inputMaterial()
-    story.inputOrder()
+    story.inputCustomer()
 }
 
 function stopSimulation(): void {
