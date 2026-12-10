@@ -66,6 +66,25 @@ object JsInterop {
 }
 
 /**
+ * Web Streams API 的 ReadableStream
+ * 浏览器与 Node 18+ 均作为全局对象提供，无需额外依赖
+ */
+external class ReadableStream<T>(source: dynamic) {
+    fun cancel(reason: dynamic = definedExternally): dynamic
+}
+
+/**
+ * Web Streams API 的流控制器，用于向流中写入数据
+ */
+external interface ReadableStreamDefaultController<T> {
+    fun enqueue(chunk: T)
+
+    fun close()
+
+    fun error(e: dynamic)
+}
+
+/**
  * 扩展函数：获取当前时间戳
  */
 fun currentTimeMillis(): Long = JsInterop.now().toLong()

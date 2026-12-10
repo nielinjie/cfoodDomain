@@ -14,8 +14,26 @@ import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.task.Task
 import xyz.nietongxue.cfood.domain.world.World
 
+
 @JsExport
-data class Visible(val id: String, val text: String)
+data class Geometry(val model: String, val pose: String, val size: Int)
+
+
+@JsExport
+data class Biology(val red: Int, val blue: Int)
+
+
+@JsExport
+data class Physics(val x: Int, val y: Int, val z: Int, val speed: Int)
+
+@JsExport
+data class Visible(
+    val id: String,
+    val text: String,
+    val geometry: Geometry? = null,
+    val physics: Physics? = null,
+    val biology: Biology? = null,
+)
 
 class VisibleService(val world: World) {
 
@@ -53,11 +71,50 @@ class VisibleService(val world: World) {
         }
     }
 
+    fun geometry(stuff: Any?): Geometry? {
+        return when (stuff) {
+            is Staff -> Geometry("circle", "_", 2)
+            is Customer -> Geometry("circle", "_", 3)
+            is Facility -> Geometry("rectangle", "_", 5)
+            is Object -> Geometry("circle", "_", 1)
+            else -> null
+        }
+
+    }
+
+    fun physics(stuff: Any?, world: World): Physics? {
+        return when (stuff) {
+            is Staff, is Customer, is Facility -> stuff.location.let {
+                val p = world.locationService.position(it)
+                Physics(p.x, p.y, 0, 0)
+            }
+
+            is Object -> world.objectService.locations.get(stuff.id)?.let {
+                val p = world.locationService.position(it)
+                Physics(p.x, p.y, 0, 0)
+            }
+
+            else -> null
+        }
+    }
+
+    fun biology(stuff: Any?): Biology? {
+        return when (stuff) {
+            is Staff -> Biology(100, 100)
+            is Customer -> Biology(100, 100)
+            is Facility -> Biology(100, 100)
+            else -> null
+        }
+    }
+
     fun visible(id: String): Visible? {
         return (world.stuffService.getStuffById(id) ?: this.getTaskById(id) ?: this.getOperationById(id))?.let {
             (it as? HasId)?.let {
                 Visible(
-                    it.id, text(it)
+                    it.id, text(it),
+                    geometry(it),
+                    physics(it, world),
+                    biology(it)
                 )
             }
         }

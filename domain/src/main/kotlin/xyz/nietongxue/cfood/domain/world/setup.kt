@@ -5,6 +5,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import xyz.nietongxue.cfood.domain.base.Version
 import xyz.nietongxue.cfood.domain.base.v7
+import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.Port as FacilityPort
 import xyz.nietongxue.cfood.domain.facility.Storage
 import xyz.nietongxue.cfood.domain.facility.Table
@@ -20,10 +21,8 @@ import xyz.nietongxue.cfood.domain.routing.Duration
 import xyz.nietongxue.cfood.domain.routing.Routing
 import xyz.nietongxue.cfood.domain.routing.RoutingLine
 import xyz.nietongxue.cfood.domain.routing.RoutingOperation
-import xyz.nietongxue.cfood.domain.staff.Carrier
-import xyz.nietongxue.cfood.domain.staff.Waiter
-import xyz.nietongxue.cfood.domain.station.Counter
-import xyz.nietongxue.cfood.domain.station.Stove
+import xyz.nietongxue.cfood.domain.staff.Staff
+import xyz.nietongxue.cfood.domain.station.Station
 
 /**
  * 游戏地图声明
@@ -177,35 +176,20 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
             )
         }
         when (station.type) {
-            "Stove" -> {
+            // Stove、Counter 都是 Station 上的 job，用 jobNames 声明
+            "Stove", "Counter" -> {
                 houseService.facilities.add(
-                    Stove(
+                    Station(
                         id = id,
                         name = station.name,
+                        jobNames = listOf(station.type.lowercase()),
                         location = XY(station.location.x, station.location.y),
                         size = station.size,
                         ports = facilityPorts,
-                        objectService = objectService,
-                        orchestrateService = orchestrateService,
-                        logisticService = logisticService,
                         world = this
-                    ).also { it.init() }
-                )
-            }
-
-            "Counter" -> {
-                houseService.facilities.add(
-                    Counter(
-                        id = id,
-                        name = station.name,
-                        location = XY(station.location.x, station.location.y),
-                        size = station.size,
-                        ports = facilityPorts,
-                        objectService = objectService,
-                        orderService = orderService,
-                        productService = objectService.productService,
-                        world = this
-                    ).also { it.init() }
+                    ).also {
+                        ActionLogging.world(it.id, "存在", listOf())
+                    }
                 )
             }
 
@@ -218,7 +202,9 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                         location = XY(station.location.x, station.location.y),
                         size = station.size,
                         ports = facilityPorts
-                    )
+                    ).also {
+                        ActionLogging.world(it.id, "存在", listOf())
+                    }
                 )
             }
 
@@ -231,7 +217,9 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                         location = XY(station.location.x, station.location.y),
                         size = station.size,
                         ports = facilityPorts
-                    )
+                    ).also {
+                        ActionLogging.world(it.id, "存在", listOf())
+                    }
                 )
             }
         }
@@ -239,31 +227,19 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
 
     worldDeclare.staffs.forEach { staff ->
         when (staff.type) {
-            "Carrier" -> {
-                val carrier = Carrier(
+            // Carrier、Waiter 都是 Staff 上的 job，用 jobNames 声明
+            "Carrier", "Waiter" -> {
+                val employee = Staff(
                     name = staff.name,
+                    jobNames = listOf(staff.type.lowercase()),
                     objectService = objectService,
                     logisticService = logisticService,
                     locationService = locationService,
                     world = this
                 )
-                carrier.location = XY(staff.location.x, staff.location.y)
-                carrier.init()
-                staffService.staff.add(carrier)
-            }
-
-            "Waiter" -> {
-                // Waiter 类暂未实现，暂时当作 Carrier 处理
-                val waiter = Waiter(
-                    name = staff.name,
-                    objectService = objectService,
-                    deliverService = deliverService,
-                    locationService = locationService,
-                    world = this
-                )
-                waiter.location = XY(staff.location.x, staff.location.y)
-                waiter.init()
-                staffService.staff.add(waiter)
+                employee.location = XY(staff.location.x, staff.location.y)
+                ActionLogging.world(employee.id, "存在", listOf())
+                staffService.staff.add(employee)
             }
 
             else -> {

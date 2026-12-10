@@ -14,43 +14,96 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 20px;
+      align-items: stretch;
+      padding: 8px;
+      gap: 8px;
     }
     
     .container {
-      max-width: 900px;
-      width: 100%;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
       background: white;
-      border-radius: 12px;
+      border-radius: 8px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      padding: 40px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
     }
     
-    h1 {
-      color: #333;
-      margin-bottom: 10px;
-      font-size: 2em;
+    .sidebar {
+      flex: 0 0 250px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 12px;
     }
     
-    .subtitle {
-      color: #666;
-      margin-bottom: 30px;
-      font-size: 1.1em;
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #dee2e6;
+      font-size: 0.9em;
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    .visible-count {
+      background: #6f42c1;
+      color: white;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 0.85em;
+      font-weight: normal;
+    }
+    
+    .visible-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .visible-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 8px;
+      background: #f8f9fa;
+      border-left: 3px solid #6f42c1;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+    
+    .visible-item .visible-text {
+      font-weight: 600;
+      color: #343a40;
+    }
+    
+    .visible-item .visible-meta {
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      color: #6c757d;
     }
     
     .card {
-      background: #f8f9fa;
-      padding: 15px;
-      margin-bottom: 20px;
-      border-radius: 8px;
-    }
-    
-    .button-group {
-      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      margin-bottom: 8px;
     }
     
     .status {
@@ -72,8 +125,7 @@
     }
     
     .status-bar {
-      margin-top: 20px;
-      padding: 15px;
+      padding: 12px;
       background: #f8f9fa;
       border-radius: 6px;
       display: flex;
@@ -137,6 +189,7 @@
     .button-group {
       display: flex;
       gap: 10px;
+      margin-bottom: 10px;
     }
     
     button {
@@ -172,13 +225,17 @@
       background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
     }
     
+    #inputCustomerBtn {
+      background: linear-gradient(135deg, #17a2b8 0%, #0d8fe0 100%);
+    }
+    
     #actionLogPanel {
       padding: 10px;
       background: #fff9e6;
       border: 1px solid #ffc107;
       border-radius: 4px;
-      min-height: 300px;
-      max-height: 600px;
+      flex: 1;
+      min-height: 120px;
       overflow-y: auto;
     }
     
@@ -233,32 +290,6 @@
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     
-    .trace-checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      background: white;
-      border: 1px solid #ffc107;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.85em;
-      transition: all 0.2s;
-      user-select: none;
-    }
-    
-    .trace-checkbox-label:hover {
-      background: #fff9e6;
-      border-color: #ff9800;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    
-    .trace-checkbox-label input[type="checkbox"] {
-      cursor: pointer;
-      width: 16px;
-      height: 16px;
-    }
-    
     .log-entry {
       padding: 8px 12px;
       margin: 5px 0;
@@ -269,17 +300,26 @@
       font-size: 0.9em;
     }
     
-    .log-entry.INFO {
-      border-left-color: #17a2b8;
+    .log-entry.MUTTER {
+      border-left-color: #adb5bd;
+      color: #6c757d;
     }
     
-    .log-entry.WARN {
+    .log-entry.TRACE {
       border-left-color: #ffc107;
     }
     
-    .log-entry.ERROR {
-      border-left-color: #dc3545;
-      background: #fff5f5;
+    .log-entry.EVENTS {
+      border-left-color: #17a2b8;
+    }
+    
+    .log-entry.WORLD {
+      border-left-color: #6f42c1;
+    }
+    
+    .log-entry.STORY {
+      border-left-color: #28a745;
+      background: #f4fff7;
     }
     
     .log-timestamp {
@@ -296,38 +336,50 @@
       margin-left: 8px;
     }
     
-    .log-level.INFO {
-      background: #d1ecf1;
-      color: #0c5460;
+    .log-level.MUTTER {
+      background: #e9ecef;
+      color: #495057;
     }
     
-    .log-level.WARN {
+    .log-level.TRACE {
       background: #fff3cd;
       color: #856404;
     }
     
-    .log-level.ERROR {
-      background: #f8d7da;
-      color: #721c24;
+    .log-level.EVENTS {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+    
+    .log-level.WORLD {
+      background: #e9defb;
+      color: #4b2a8a;
+    }
+    
+    .log-level.STORY {
+      background: #d4edda;
+      color: #155724;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>🌍 Domain-JS World Simulation</h1>
-    
     <div class="card">
       <div class="button-group">
         <button id="startBtn">▶️ 启动</button>
+        <button id="inputCustomerBtn" disabled>👤 输入顾客</button>
       </div>
       <div class="action-log-header">
         <div class="action-log-tools">
           <button id="scrollToBottomBtn" class="log-tool-btn" title="滚动到底部">⬇️</button>
           <button id="scrollToTopBtn" class="log-tool-btn" title="滚动到顶部">⬆️</button>
-          <label class="trace-checkbox-label" title="显示 Trace 日志">
-            <input type="checkbox" id="showTraceCheckbox" />
-            <span>Trace</span>
-          </label>
+          <select id="logLevelFilter" class="log-level-filter" title="最低显示级别">
+            <option value="MUTTER">MUTTER</option>
+            <option value="TRACE">TRACE</option>
+            <option value="EVENTS" selected>EVENTS</option>
+            <option value="WORLD">WORLD</option>
+            <option value="STORY">STORY</option>
+          </select>
         </div>
       </div>
       <div id="actionLogPanel"></div>
@@ -346,6 +398,14 @@
       <div id="output" class="output-panel collapsed"></div>
     </div>
   </div>
+  
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span>👁️ Visible</span>
+      <span id="visibleCount" class="visible-count">0</span>
+    </div>
+    <div id="visibleList" class="visible-list"></div>
+  </aside>
   
   <!-- 先加载 Kotlin/JS UMD 模块 -->
   <script src="/domain.js"></script>

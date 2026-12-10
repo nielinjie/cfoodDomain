@@ -4,6 +4,7 @@ import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
+import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.carry.LoadAction
 import xyz.nietongxue.cfood.domain.carry.TransformToAction
 import xyz.nietongxue.cfood.domain.carry.UnloadAction
@@ -22,6 +23,7 @@ import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
  */
 class LogisticAbility(
     val actor: Actor,
+    val job: Job,
     val logisticService: LogisticService,
     val objectService: ObjectService,
     val locationService: LocationService,
@@ -85,19 +87,19 @@ class LogisticAbility(
     }
 
     override fun act(action: Action, map: GameMap): DoAction {
-        return if (actor is TaskHandle<*>) {
+        return if (job is TaskHandle<*>) {
             when (action) {
                 is TaskStateUpdate -> {
-                    if (actor.task == null) error("No task")
-                    logisticService.finish(actor.task as LogisticTask)
-                    actor.task = null
+                    if (job.task == null) error("No task")
+                    logisticService.finish(job.task as LogisticTask)
+                    job.task = null
                     logEvent(actor.id, "任务执行完成", action.taskId)
                     finish()
                 }
 
                 is CheckTaskAction -> {
-                    if (actor.task != null) {
-                        logTrace(actor.id, "已有任务进行中")
+                    if (job.task != null) {
+                        logMutter(actor.id, "已有任务进行中")
                         action.nextTurn()
                     } else {
                         val task = logisticService.dispatch(actor.id) as? LogisticTask
@@ -105,7 +107,7 @@ class LogisticAbility(
 
                         if (task != null) {
                             @Suppress("UNCHECKED_CAST")
-                            (actor as TaskHandle<LogisticTask>).task = task
+                            (job as TaskHandle<LogisticTask>).task = task
 
                             val actions = when (task) {
                                 is LogisticUnloadTask -> task.toActions(actor)
@@ -119,7 +121,7 @@ class LogisticAbility(
                                 action.nextTurn(actions)
                             }
                         } else {
-                            logTrace(actor.id, "没有可以承担的任务")
+                            logMutter(actor.id, "没有可以承担的任务")
                             action.nextTurn()
                         }
                     }

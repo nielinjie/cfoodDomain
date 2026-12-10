@@ -6,11 +6,7 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.HasName
 import xyz.nietongxue.cfood.domain.move.Movable
 
-/**
- * 员工接口
- */
-@JsExport
-interface Staff : Movable, HasId, HasName
+
 
 /**
  * 员工服务
@@ -21,12 +17,20 @@ class StaffService {
 
     fun getStaff(id: String): Staff? = staff.find { it.id == id }
     fun getStaffByName(name: String): Staff? = staff.find { it.name == name }
-    fun getStaffByType(value: String): List<Staff> {
-        return when (value.lowercase()) {
-            "waiter" -> staff.filterIsInstance<Waiter>()
-            "carrier" -> staff.filterIsInstance<Carrier>()
-            else -> staff.filter { it::class.js.name == value }
+
+    fun getStaffByType(type: String): List<Staff> {
+        return when (type.lowercase()) {
+            "carrier" -> staffOfJob("carrier")
+            "waiter" -> staffOfJob("waiter")
+            else -> emptyList()
         }
+    }
+
+    /**
+     * 按 job 名找员工 - carrier、waiter 都是 Staff 的 job
+     */
+    private fun staffOfJob(jobName: String): List<Staff> {
+        return staff.filter { employee -> employee.jobNames.any { it.equals(jobName, ignoreCase = true) } }
     }
 
 

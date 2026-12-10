@@ -4,6 +4,7 @@ import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.map.GameMap
+import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.world.World
 
 /**
@@ -78,6 +79,11 @@ abstract class Ability {
         logger.trace("[$actor] $message ${objs.joinToString()}")
     }
 
+    protected fun logMutter(actor: String, message: String, vararg objs: String) {
+        logging.mutter(actor, message, objs.toList())
+        logger.debug("[$actor] $message ${objs.joinToString()}")
+    }
+
     /*
      * 动作操作 - 对 action queue 的操作，TODO 考虑命名为更显眼的名称。
      * 有三类 -
@@ -136,11 +142,22 @@ abstract class Ability {
 abstract class Actor(
     val id: String,
     val world: World
-) {
+) : HasJobs {
     val queue: MutableList<Action> = mutableListOf()
     val history: MutableList<Action> = mutableListOf()
 
-    abstract val abilities: List<Ability>
+
+    /**
+     * 挂载 job 的初始动作。
+     * 由子类在自己的 init 中调用，保证 job 依赖的状态（如 jobNames）已就绪。
+     */
+    fun initQueue() {
+        this.queue.addAll(jobs.flatMap { it.initActions })
+    }
+
+    fun abilities(): List<Ability> {
+        return this.jobs.flatMap { it.abilities }
+    }
 
     fun current(): Action? = queue.firstOrNull()
 
@@ -177,13 +194,15 @@ abstract class Actor(
     }
 
     fun doOneAction(action: Action, map: GameMap): ActionResult {
-        for (worker in abilities) {
+        for (worker in abilities()) {
             when (val result = worker.act(action, map)) {
                 is Either.Left<*, *> -> continue
                 is Either.Right<*, *> -> return result.value as ActionResult
             }
         }
-        error("no worker for $action")
+        console.log("debugging actions")
+        console.log(this.abilities())
+        error("no worker for ${action::class.simpleName}, actor = ${this::class.simpleName} and staff = ${(this as? Staff)?.name}")
     }
 }
 
@@ -209,3 +228,14 @@ fun DoAction.trace(actor: String, message: String, vararg objs: String): DoActio
     ActionLogging.trace(actor, message, objs.toList())
     return this
 }
+
+fun DoAction.mutter(message: String): DoAction {
+    ActionLogging.mutter(message)
+    return this
+}
+
+fun DoAction.mutter(actor: String, message: String, vararg objs: String): DoAction {
+    ActionLogging.mutter(actor, message, objs.toList())
+    return this
+}
+

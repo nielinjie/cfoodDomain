@@ -4,6 +4,7 @@ import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
+import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.carry.Carriable
 import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.location.Position
@@ -15,7 +16,7 @@ import xyz.nietongxue.cfood.domain.obj.ObjectService
 /**
  * 移动能力
  */
-class MoveAbility(val actor: Actor, val objectService: ObjectService, val locationService: LocationService) :
+class MoveAbility(val actor: Actor, val job: Job,val objectService: ObjectService, val locationService: LocationService) :
     Ability() {
     /**
      * 移动到目标位置

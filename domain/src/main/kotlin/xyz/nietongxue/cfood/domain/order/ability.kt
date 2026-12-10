@@ -2,7 +2,9 @@ package xyz.nietongxue.cfood.domain.order
 
 import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
+import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
+import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.action.event
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
@@ -15,13 +17,14 @@ data object CheckOrderAction : Action
 
 
 class CheckOrderAbility(
-    val counter: Counter,
+    val actor: Actor,
+    val job: Job,
     val objectService: ObjectService, val orderService: OrderService, val deliverService: DeliverService
 ) : Ability() {
     override fun act(action: Action, map: GameMap): DoAction {
         return when (action) {
             is CheckOrderAction -> {
-                val inputs = objectService.getByOwner(counter.id)
+                val inputs = objectService.getByOwner(actor.id)
                 val notUsed = inputs.filter {
                     it.id !in orderService.objectsUsed()
                 }
@@ -40,7 +43,7 @@ class CheckOrderAbility(
                         }
 
                     deliverService.request(*deliverTasks.toTypedArray())
-                    action.nextTurn().event(counter.id, "提交送餐请求", *deliverTasks.map { it.id }.toTypedArray())
+                    action.nextTurn().event(actor.id, "提交送餐请求", *deliverTasks.map { it.id }.toTypedArray())
                 } else {
                     action.nextTurn()
                 }

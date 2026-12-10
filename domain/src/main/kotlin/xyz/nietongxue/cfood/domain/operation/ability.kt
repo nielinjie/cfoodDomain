@@ -55,6 +55,7 @@ class OperationAction(
 
 class OperateTaskHandleAbility(
     val actor: Actor, // Actor - 需要动态类型
+    val job: Job,
     val operationTaskHandle: TaskHandle<OperationTask>,
     val hasLocation: HasLocation, // HasLocation - 有位置的
     val logisticService: LogisticService,
@@ -82,13 +83,13 @@ class OperateTaskHandleAbility(
             }
 
             is CheckTaskAction -> {
-                if (operationTaskHandle.task != null) action.nextTurn().trace(actor.id, "已有任务进行中")
+                if (operationTaskHandle.task != null) action.nextTurn().mutter(actor.id, "已有任务进行中")
                 else {
                     val task = orchestrateService.dispatch(actor.id)
                     if (task != null) {
                         operationTaskHandle.task = (task as OperationTask)
                         action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
-                    } else action.nextTurn().trace(actor.id, "无任务可接")
+                    } else action.nextTurn().mutter(actor.id, "无任务可接")
                 }
             }
 
@@ -106,6 +107,7 @@ class OperateTaskHandleAbility(
  */
 class OperateAbility(
     val actor: Actor, // Actor - 需要动态类型
+    val job: Job,
     val operationTaskHandle: TaskHandle<OperationTask>,
     val hasLocation: HasLocation, // HasLocation - 有位置的
     val logisticService: LogisticService,
@@ -145,7 +147,7 @@ class OperateAbility(
                 val existed = objectService.getByOwner(actor.id)
                 when (val checkInput = operationTaskHandle.task!!.operation.checkInput(existed)) {
                     is Either.Left -> action.nextTurn()
-                        .trace(actor.id, "输入未满足", checkInput.value)
+                        .mutter(actor.id, "输入未满足", checkInput.value)
 
                     is Either.Right -> {
                         checkInput.value.forEach {

@@ -10,8 +10,7 @@ import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.location.Relative
 import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.move.HasLocation
-import xyz.nietongxue.cfood.domain.station.Counter
-import xyz.nietongxue.cfood.domain.station.Stove
+import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.StuffStr
 import xyz.nietongxue.cfood.domain.world.facilityAndId
@@ -77,10 +76,18 @@ class HouseService {
         return when (type.lowercase()) {
             "storage" -> facilities.filterIsInstance<Storage>()
             "table" -> facilities.filterIsInstance<Table>()
-            "counter" -> facilities.filterIsInstance<Counter>()
-            "stove" -> facilities.filterIsInstance<Stove>()
+            "counter" -> stationsOfJob("counter")
+            "stove" -> stationsOfJob("stove")
             else -> emptyList()
         }
+    }
+
+    /**
+     * 按 job 名找工作站 - counter、stove 都是 Station 的 job
+     */
+    private fun stationsOfJob(jobName: String): List<Station> {
+        return facilities.filterIsInstance<Station>()
+            .filter { station -> station.jobNames.any { it.equals(jobName, ignoreCase = true) } }
     }
 
     fun findSeat(
@@ -97,13 +104,13 @@ class HouseService {
         return !seats.containsKey(port)
     }
 
-    fun takeSeat(port: Port, id: Id) {
-        require(!seats.containsKey(port) || seats[port] == id)
-        seats[port] = id
+    fun takeSeat(port: Port, customerId: Id) {
+        require(!seats.containsKey(port) || seats[port] == customerId)
+        seats[port] = customerId
     }
 
-    fun unTakeSeat(port: Port) {
-        seats.remove(port)
+    fun unTakeSeat(customerId: Id) {
+        seats.remove(seats.entries.find { it.value == customerId }?.key)
     }
 
     val facilities: MutableList<Facility> = mutableListOf()

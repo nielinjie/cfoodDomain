@@ -1,7 +1,9 @@
 package xyz.nietongxue.cfood.domain.staff
 
 import xyz.nietongxue.cfood.domain.action.Ability
+import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Name
 import xyz.nietongxue.cfood.domain.base.v7
@@ -24,27 +26,25 @@ import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.world.World
 
 class Waiter(
-    override val name: Name,
     val objectService: ObjectService,
     val deliverService: DeliverService,
     val locationService: LocationService,
-    id: Id = v7(),
-    world: World
-) : Actor(id, world), Carriable, TaskHandle<DeliverTask>, Staff {
+    world: World,
+    val actor: Actor,
+) : Job, TaskHandle<DeliverTask> {
 
-    fun init() {
-        queue.add(CheckTaskAction)
-    }
 
-    override var location: Location = XY(0, 0)
-    override var maxSpeed: Int = 20
-    override var carrying: String? = null
     override var task: DeliverTask? = null
-    override var speed: Speed = Speed.zero
 
-    override val abilities: List<Ability> = listOf(
-        MoveAbility(this, objectService, locationService),
-        CarryAbility(this, objectService, locationService),
-        DeliverTaskHandleAbility(this, this, deliverService)
-    )
+
+    override val initActions: List<Action> = listOf(CheckTaskAction)
+
+
+    override val abilities: List<Ability> =
+        listOf(
+            MoveAbility(actor, this, objectService, locationService),
+            CarryAbility(actor, this, objectService, locationService),
+            DeliverTaskHandleAbility(actor, this, this, deliverService)
+        )
+
 }

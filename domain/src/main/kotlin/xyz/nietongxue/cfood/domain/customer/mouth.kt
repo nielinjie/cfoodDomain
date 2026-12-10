@@ -1,12 +1,15 @@
 package xyz.nietongxue.cfood.domain.customer
 
 import xyz.nietongxue.cfood.domain.action.Ability
+import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
+import xyz.nietongxue.cfood.domain.staff.Jobs
 import xyz.nietongxue.cfood.domain.world.World
 
 
@@ -27,13 +30,12 @@ class Mouth(
     val wishOrder: WishOrder,
     override val state: CustomerState = CustomerState(CustomerHistory(emptyList()))
 ) : Customer, Actor(id, world) {
-    init {
+    override val jobs: List<Job> = listOf(
+        CustomerJob(world,this)
+    )
 
-        queue.addAll(
-            listOf(
-                FindSeatAction(),
-            )
-        )
+    init {
+        initQueue()
     }
 
     override fun wish(): WishOrder {
@@ -43,12 +45,25 @@ class Mouth(
     override var location: Location = XY(0, 0)
     override var maxSpeed: Int = 10
     override var speed: Speed = Speed.zero
-    override val abilities: List<Ability> = listOf(
-        MoveAbility(this, world.objectService, world.locationService),
-        TakeSeatAbility(this, this, world.houseService, world),
-        OrderAbility(this, this, world),
-        WaitAndEatAbility(this, this, world),
-        LeaveAbility(this, world)
-    )
+
+}
+
+class CustomerJob(
+    val world: World,
+    val actor: Actor
+) : Job {
+    override val initActions: List<Action> = listOf(FindSeatAction())
+
+
+    override val abilities: List<Ability> =
+        listOf(
+            MoveAbility(actor, this, world.objectService, world.locationService),
+            TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
+            OrderAbility(actor, this, actor as Customer, world),
+            WaitAndEatAbility(actor, this, actor as Customer, world),
+            LeaveAbility(actor, this, actor as Customer, world)
+        )
+
+
 }
 

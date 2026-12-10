@@ -1,15 +1,11 @@
 package xyz.nietongxue.cfood
 
-import kotlinx.browser.window
-import xyz.nietongxue.cfood.domain.base.LocalDateTime
+import xyz.nietongxue.cfood.domain.base.ReadableStream
 import xyz.nietongxue.cfood.domain.base.v7
-import xyz.nietongxue.cfood.domain.customer.CustomerHistory
-import xyz.nietongxue.cfood.domain.customer.CustomerState
 import xyz.nietongxue.cfood.domain.customer.Mouth
 import xyz.nietongxue.cfood.domain.customer.WishOrder
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
-import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.order.OrderLine
 import xyz.nietongxue.cfood.domain.world.World
@@ -72,6 +68,13 @@ class Story {
 
     fun actionLogging(): Array<LogRecord> {
         return ActionLogging.getRecords()
+    }
+
+    /**
+     * Action 日志流，订阅时先补发历史记录，之后实时推送新产生的记录
+     */
+    fun actionLoggingStream(): ReadableStream<LogRecord> {
+        return ActionLogging.getRecordsStream()
     }
 
     fun visible(id: String): Visible? {
