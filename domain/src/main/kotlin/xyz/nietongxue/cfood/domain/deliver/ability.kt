@@ -8,7 +8,8 @@ import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.moveAction
-import xyz.nietongxue.cfood.domain.station.Counter
+import xyz.nietongxue.cfood.domain.staff.CheckDeliverTaskAction
+import xyz.nietongxue.cfood.domain.staff.DeliverTaskStateUpdate
 import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
@@ -21,7 +22,8 @@ import xyz.nietongxue.cfood.domain.world.world
 
 fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
     val toLocation = this.location
-    val fromStation = (world.stuffService.getStuff("$FACILITY:type:$COUNTER") as? Station)?:error("not a counter there")
+    val fromStation =
+        (world.stuffService.getStuff("$FACILITY:type:$COUNTER") as? Station) ?: error("not a counter there")
     val fromLocation = Relative("$FACILITY:type:$COUNTER")
     return listOf(
         moveAction((actor as HasLocation).location, fromLocation, world),
@@ -36,7 +38,7 @@ fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
             objId,
             this.customerId
         ),
-        TaskStateUpdate(this.id)
+        DeliverTaskStateUpdate(this.id)
     )
 }
 
@@ -53,26 +55,26 @@ class DeliverTaskHandleAbility(
     ): DoAction {
 
         return when (action) {
-            is TaskStateUpdate -> {
+            is DeliverTaskStateUpdate -> {
                 if (taskHandle.task == null) error("no task")
                 deliverService.finish(taskHandle.task as DeliverTask)
                 taskHandle.task = null
                 finish().event(actor.id, "任务执行完成", action.taskId)
             }
 
-            is CheckTaskAction -> {
+            is CheckDeliverTaskAction -> {
                 if (actor !is Movable) error("not movable")
 
                 if (taskHandle.task != null) {
-                    action.nextTurn().mutter(actor.id, "已有任务进行中")
+                    action.nextTure().mutter(actor.id, "已有任务进行中")
                 } else {
                     val task = deliverService.dispatch(actor.id)
                     if (task != null) {
                         taskHandle.task = task
                         val actions = task.toActions(actor, world = world!!)
-                        action.nextTurn(actions).event(actor.id, "接取任务", task.id)
+                        action.changeAndNextTure(actions).event(actor.id, "接取任务", task.id)
                     } else {
-                        action.nextTurn().mutter(actor.id, "没有可接取任务")
+                        action.nextTure().mutter(actor.id, "没有可接取任务")
                     }
                 }
             }

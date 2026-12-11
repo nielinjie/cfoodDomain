@@ -192,6 +192,8 @@ async function initializeWorld(
 
     story = new storyF()
     story.start(mapJson, productsJson)
+    story.inputStaff()
+
 
     story.inputMaterial()
 

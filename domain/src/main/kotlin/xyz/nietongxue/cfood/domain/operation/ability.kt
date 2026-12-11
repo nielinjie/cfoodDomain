@@ -10,6 +10,8 @@ import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.obj.Object
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
+import xyz.nietongxue.cfood.domain.station.CheckOperationTaskAction
+import xyz.nietongxue.cfood.domain.station.OperationTaskStateUpdate
 import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.Task
@@ -69,12 +71,13 @@ class OperateTaskHandleAbility(
             CheckInputAction()
         )
     }
+
     override fun act(action: Action, map: GameMap): DoAction {
         return when (action) {
 
 
             // 处理关于任务执行的能力
-            is TaskStateUpdate -> {
+            is OperationTaskStateUpdate -> {
                 require(operationTaskHandle.task != null)
                 orchestrateService.finish(operationTaskHandle.task!!)
                 finish().event(actor.id, "任务执行完成", operationTaskHandle.task!!.id).also {
@@ -82,14 +85,14 @@ class OperateTaskHandleAbility(
                 }
             }
 
-            is CheckTaskAction -> {
-                if (operationTaskHandle.task != null) action.nextTurn().mutter(actor.id, "已有任务进行中")
+            is CheckOperationTaskAction -> {
+                if (operationTaskHandle.task != null) action.nextTure().mutter(actor.id, "已有任务进行中")
                 else {
                     val task = orchestrateService.dispatch(actor.id)
                     if (task != null) {
                         operationTaskHandle.task = (task as OperationTask)
-                        action.nextTurn(task.toActions()).event(actor.id, "接受任务", task.id)
-                    } else action.nextTurn().mutter(actor.id, "无任务可接")
+                        action.changeAndNextTure(task.toActions()).event(actor.id, "接受任务", task.id)
+                    } else action.nextTure().mutter(actor.id, "无任务可接")
                 }
             }
 
@@ -97,9 +100,9 @@ class OperateTaskHandleAbility(
                 notMe()
             }
 
+        }
     }
-}}
-
+}
 
 
 /**
@@ -126,7 +129,7 @@ class OperateAbility(
     fun Operation.toActions(taskId: String, inputs: List<Object>): List<Action> {
         return listOf(
             OperationAction(this, taskId, 0, currentTimeMillis()),
-            TaskStateUpdate(this.id)
+            OperationTaskStateUpdate(this.id)
         )
     }
 
@@ -146,14 +149,14 @@ class OperateAbility(
 
                 val existed = objectService.getByOwner(actor.id)
                 when (val checkInput = operationTaskHandle.task!!.operation.checkInput(existed)) {
-                    is Either.Left -> action.nextTurn()
+                    is Either.Left -> action.nextTure()
                         .mutter(actor.id, "输入未满足", checkInput.value)
 
                     is Either.Right -> {
                         checkInput.value.forEach {
                             objectService.consume(it.id, actor.id)
                         }
-                        action.nextTurn(
+                        action.changeAndNextTure(
                             operationTaskHandle.task!!.operation.toActions(
                                 operationTaskHandle.task!!.id,
                                 checkInput.value
@@ -186,7 +189,6 @@ class OperateAbility(
                     action.keep().trace(actor.id, "任务进行中 - ${action.operation}, progress = $progress")
                 }
             }
-
 
 
             else -> {

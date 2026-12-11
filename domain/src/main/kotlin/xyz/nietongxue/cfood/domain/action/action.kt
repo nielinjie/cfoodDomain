@@ -102,15 +102,15 @@ abstract class Ability {
     /**
      * 当前动作放到最后等待（循环监听）
      */
-    protected fun Action.nextTurn(): DoAction {
+    protected fun Action.nextTure(): DoAction {
         return ActionResult(ActionOperation.MoveToEnd(this)).right()
     }
 
     /**
-     * 当前动作放到最后，前面插入其他动作
+     * 插入其他动作,当前动作放到最后，
      */
-    protected fun Action.nextTurn(toActions: List<Action>): DoAction {
-        return ActionResult(ActionOperation.ListenLoop(toActions, this)).right()
+    protected fun Action.changeAndNextTure(toActions: List<Action>): DoAction {
+        return ActionResult(ActionOperation.MoveToEnd(this), ActionOperation.Insert(toActions)).right()
     }
 
     /**

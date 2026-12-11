@@ -38,13 +38,11 @@ interface TaskState {
 /**
  * 任务状态更新
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
-data class TaskStateUpdate(val taskId: String) : Action
+abstract class TaskStateUpdate(open val taskId: String) : Action
 
 /**
  * 检查任务动作
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
-object CheckTaskAction : Action
+abstract class CheckTaskAction : Action

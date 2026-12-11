@@ -12,6 +12,7 @@ import xyz.nietongxue.cfood.domain.operation.OperationTask
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
+import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
 
 /**
@@ -29,7 +30,7 @@ class Stove(
 
     override val initActions: List<Action> =
         // 添加检查任务动作到队列
-        listOf(CheckTaskAction)
+        listOf(CheckOperationTaskAction)
 
 
     override val abilities: List<Ability> =
@@ -58,3 +59,5 @@ class Stove(
         )
 
 }
+object CheckOperationTaskAction: CheckTaskAction()
+data class OperationTaskStateUpdate(override val taskId: String) : TaskStateUpdate(taskId)

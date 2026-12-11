@@ -8,6 +8,7 @@ import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.order.OrderLine
+import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.setupMap
 import xyz.nietongxue.cfood.domain.world.setupProducts
@@ -30,6 +31,22 @@ class Story {
 
     fun run() {
         world!!.tick()
+    }
+
+    fun inputStaff() {
+        with(world!!) {
+            val employee = Staff(
+                name = "Alice",
+                jobNames = listOf("carrier", "waiter"),
+                objectService = objectService,
+                logisticService = logisticService,
+                locationService = locationService,
+                world = this
+            )
+            employee.location = XY(1, 1)
+            staffService.staff.add(employee)
+            ActionLogging.world(employee.id, "存在", listOf())
+        }
     }
 
     fun inputMaterial() {

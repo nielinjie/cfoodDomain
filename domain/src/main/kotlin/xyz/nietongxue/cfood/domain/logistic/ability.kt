@@ -14,6 +14,8 @@ import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.MoveAction
 import xyz.nietongxue.cfood.domain.move.PathPlan
 import xyz.nietongxue.cfood.domain.obj.ObjectService
+import xyz.nietongxue.cfood.domain.staff.CheckLogisticTaskAction
+import xyz.nietongxue.cfood.domain.staff.LogisticTaskStateUpdate
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
@@ -49,7 +51,7 @@ class LogisticAbility(
                 PathPlan.create(locationService.position(objLocation), locationService.position(this.dest), localMap)
             ),
             UnloadAction(this.dest),
-            TaskStateUpdate(this.id)
+            LogisticTaskStateUpdate(this.id)
         )
     }
 
@@ -82,14 +84,14 @@ class LogisticAbility(
                 obj,
                 this.accepter
             ),
-            TaskStateUpdate(this.id)
+            LogisticTaskStateUpdate(this.id)
         )
     }
 
     override fun act(action: Action, map: GameMap): DoAction {
         return if (job is TaskHandle<*>) {
             when (action) {
-                is TaskStateUpdate -> {
+                is LogisticTaskStateUpdate -> {
                     if (job.task == null) error("No task")
                     logisticService.finish(job.task as LogisticTask)
                     job.task = null
@@ -97,12 +99,12 @@ class LogisticAbility(
                     finish()
                 }
 
-                is CheckTaskAction -> {
+                is CheckLogisticTaskAction -> {
                     if (job.task != null) {
                         logMutter(actor.id, "已有任务进行中")
-                        action.nextTurn()
+                        action.nextTure()
                     } else {
-                        val task = logisticService.dispatch(actor.id) as? LogisticTask
+                        val task = logisticService.dispatch(actor.id)
                         if (actor !is Movable) error("Not movable")
 
                         if (task != null) {
@@ -115,14 +117,14 @@ class LogisticAbility(
                                 else -> error("Unknown task type")
                             }
 
-                            if (actions.isEmpty()) action.nextTurn()
+                            if (actions.isEmpty()) action.nextTure()
                             else {
                                 logEvent(actor.id, "接受任务", task.id)
-                                action.nextTurn(actions)
+                                action.changeAndNextTure(actions)
                             }
                         } else {
                             logMutter(actor.id, "没有可以承担的任务")
-                            action.nextTurn()
+                            action.nextTure()
                         }
                     }
                 }

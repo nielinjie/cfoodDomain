@@ -10,7 +10,6 @@ import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.obj.ObjectService
-import xyz.nietongxue.cfood.domain.station.Counter
 
 
 data object CheckOrderAction : Action
@@ -43,9 +42,9 @@ class CheckOrderAbility(
                         }
 
                     deliverService.request(*deliverTasks.toTypedArray())
-                    action.nextTurn().event(actor.id, "提交送餐请求", *deliverTasks.map { it.id }.toTypedArray())
+                    action.nextTure().event(actor.id, "提交送餐请求", *deliverTasks.map { it.id }.toTypedArray())
                 } else {
-                    action.nextTurn()
+                    action.nextTure()
                 }
             }
 

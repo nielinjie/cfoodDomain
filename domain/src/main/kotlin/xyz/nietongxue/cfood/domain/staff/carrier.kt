@@ -20,6 +20,7 @@ import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
+import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
 
 /**
@@ -48,7 +49,7 @@ class Carrier(
     override var task: LogisticTask? = null
 
 
-    override val initActions: List<Action> = listOf(CheckTaskAction)
+    override val initActions: List<Action> = listOf(CheckLogisticTaskAction)
 
 
     override val abilities: List<Ability> = listOf(
@@ -58,3 +59,6 @@ class Carrier(
     )
 
 }
+
+object CheckLogisticTaskAction: CheckTaskAction()
+data class LogisticTaskStateUpdate(override val taskId: String) : TaskStateUpdate(taskId)

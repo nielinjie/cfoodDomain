@@ -23,6 +23,7 @@ import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
+import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
 
 class Waiter(
@@ -37,7 +38,7 @@ class Waiter(
     override var task: DeliverTask? = null
 
 
-    override val initActions: List<Action> = listOf(CheckTaskAction)
+    override val initActions: List<Action> = listOf(CheckDeliverTaskAction)
 
 
     override val abilities: List<Ability> =
@@ -48,3 +49,6 @@ class Waiter(
         )
 
 }
+
+object CheckDeliverTaskAction : CheckTaskAction()
+data class DeliverTaskStateUpdate(override val taskId: String) : TaskStateUpdate(taskId)

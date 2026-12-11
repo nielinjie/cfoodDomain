@@ -92,7 +92,7 @@ class WaitAndEatAbility(val actor: Actor, val job: Job,val customer: Customer, v
                     //吃。
                     val eatingObject: Object = eating.first()
                     val newPercent = customer.state.eat(world, customer, eatingObject.id)
-                    action.nextTurn().trace(actor.id, "吃 - $newPercent", eatingObject.id)
+                    action.nextTure().trace(actor.id, "吃 - $newPercent", eatingObject.id)
                 } else {
                     if (customer.state.hasAteAll(customer, world)) {
                         changeTo(LeaveAction()).event(actor.id, "已吃完，开始离开")

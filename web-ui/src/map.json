@@ -47,30 +47,7 @@
     }
   ],
   "staffs": [
-    {
-      "name": "Barry",
-      "type": "Carrier",
-      "location": {
-        "x": 1,
-        "y": 1
-      }
-    },
-    {
-      "name": "Alice",
-      "type": "Waiter",
-      "location": {
-        "x": 1,
-        "y": 1
-      }
-    },
-    {
-      "name": "Cathy",
-      "type": "Carrier",
-      "location": {
-        "x": 1,
-        "y": 1
-      }
-    }
+
   ],
   "map": {
     "width": 200,
