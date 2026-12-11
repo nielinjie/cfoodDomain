@@ -4,11 +4,9 @@ import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.facility.Port
-import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.order.OrderLine
 import xyz.nietongxue.cfood.domain.world.World
-import xyz.nietongxue.cfood.domain.world.world
 
 
 class WishOrder(val lines: List<OrderLine>)
@@ -97,7 +95,7 @@ class FindSeatAction : Action
 class TryTakeSeatAction(val port: Port) : Action
 
 
-class OrderAction() : Action
+class OrderRequestAction() : Action
 class WaitAndEatAction : Action //吃饭中，包括下单后的等待。
 
 class LeaveAction : Action

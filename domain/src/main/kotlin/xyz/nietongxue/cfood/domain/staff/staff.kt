@@ -41,22 +41,33 @@ class Staff(
 
 object Jobs {
     fun fromNames(names: List<String>, actor: Actor, world: World): List<Job> {
-        return names.map {
+        return names.flatMap {
             when (it.lowercase()) {
-                "carrier" -> Carrier(
-                    world.objectService,
-                    world.logisticService,
-                    world.locationService,
-                    world = world,
-                    actor = actor
+                "carrier" -> listOf(
+                    Carrier(
+                        world.objectService,
+                        world.logisticService,
+                        world.locationService,
+                        world = world,
+                        actor = actor
+                    )
                 )
 
-                "waiter" -> Waiter(
-                    world.objectService,
-                    world.deliverService,
-                    world.locationService,
-                    world = world,
-                    actor = actor
+                "waiter" -> listOf(
+                    Deliverer(
+                        world.objectService,
+                        world.deliverService,
+                        world.locationService,
+                        actor = actor
+                    ), Ordering(
+                        objectService = world.objectService,
+                        orderingService = world.orderingService,
+                        locationService = world.locationService,
+                        orderService = world.orderService,
+                        orchestrateService = world.orchestrateService,
+                        customerService = world.customerService,
+                        actor = actor
+                    )
                 )
 
                 else -> error("Unknown job type $it")

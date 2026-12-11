@@ -4,33 +4,29 @@ import xyz.nietongxue.cfood.domain.action.Ability
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.Job
-import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.base.Name
-import xyz.nietongxue.cfood.domain.base.v7
-import xyz.nietongxue.cfood.domain.carry.Carriable
 import xyz.nietongxue.cfood.domain.carry.CarryAbility
+import xyz.nietongxue.cfood.domain.customer.CustomerService
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.deliver.DeliverTaskHandleAbility
-import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.LocationService
-import xyz.nietongxue.cfood.domain.location.XY
-import xyz.nietongxue.cfood.domain.logistic.LogisticAbility
-import xyz.nietongxue.cfood.domain.logistic.LogisticService
-import xyz.nietongxue.cfood.domain.logistic.LogisticTask
 import xyz.nietongxue.cfood.domain.move.MoveAbility
-import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.obj.ObjectService
+import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
+import xyz.nietongxue.cfood.domain.order.CheckOrderAction
+import xyz.nietongxue.cfood.domain.order.OrderService
+import xyz.nietongxue.cfood.domain.order.OrderingAbility
+import xyz.nietongxue.cfood.domain.order.OrderingService
+import xyz.nietongxue.cfood.domain.order.OrderingTask
+import xyz.nietongxue.cfood.domain.order.OrderingTaskCheck
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
-import xyz.nietongxue.cfood.domain.world.World
 
-class Waiter(
+class Deliverer(
     val objectService: ObjectService,
     val deliverService: DeliverService,
     val locationService: LocationService,
-    world: World,
     val actor: Actor,
 ) : Job, TaskHandle<DeliverTask> {
 
@@ -48,6 +44,36 @@ class Waiter(
             DeliverTaskHandleAbility(actor, this, this, deliverService)
         )
 
+}
+
+class Ordering(
+    val objectService: ObjectService,
+    val orderingService: OrderingService,
+    val locationService: LocationService,
+    val orderService: OrderService,
+    val orchestrateService: OrchestrateService,
+    val customerService: CustomerService,
+    val actor: Actor,
+) : Job, TaskHandle<OrderingTask> {
+    override var task: OrderingTask? = null
+
+
+    override val initActions: List<Action> = listOf(OrderingTaskCheck)
+
+
+    override val abilities: List<Ability> =
+        listOf(
+            MoveAbility(actor, this, objectService, locationService),
+            OrderingAbility(
+                actor,
+                this,
+                this,
+                orderingService = orderingService,
+                customerService = customerService,
+                orderService = orderService,
+                orchestrateService = orchestrateService,
+            ),
+        )
 }
 
 object CheckDeliverTaskAction : CheckTaskAction()

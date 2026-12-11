@@ -9,7 +9,6 @@ import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
-import xyz.nietongxue.cfood.domain.staff.Jobs
 import xyz.nietongxue.cfood.domain.world.World
 
 
@@ -31,7 +30,7 @@ class Mouth(
     override val state: CustomerState = CustomerState(CustomerHistory(emptyList()))
 ) : Customer, Actor(id, world) {
     override val jobs: List<Job> = listOf(
-        CustomerJob(world,this)
+        CustomerJob(world, this)
     )
 
     init {
@@ -59,7 +58,7 @@ class CustomerJob(
         listOf(
             MoveAbility(actor, this, world.objectService, world.locationService),
             TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
-            OrderAbility(actor, this, actor as Customer, world),
+            OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world),
             WaitAndEatAbility(actor, this, actor as Customer, world),
             LeaveAbility(actor, this, actor as Customer, world)
         )
