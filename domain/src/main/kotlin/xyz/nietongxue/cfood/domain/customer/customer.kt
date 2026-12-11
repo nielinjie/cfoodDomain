@@ -5,12 +5,15 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.facility.Port
 import xyz.nietongxue.cfood.domain.move.Movable
-import xyz.nietongxue.cfood.domain.order.OrderLine
+import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.world.World
 
+interface Wish
 
-class WishOrder(val lines: List<OrderLine>)
-
+/**
+ * 指明。最简单的一种。
+ */
+class ProductWish(val productCode: String) : Wish
 
 /**
  * 食客
@@ -23,8 +26,9 @@ class WishOrder(val lines: List<OrderLine>)
  *  6. eat
  */
 interface Customer : HasId, Movable, Fighting, Satisfy {
-    fun wish(): WishOrder
+    fun wish(): Wish
     val state: CustomerState
+    var order: Order?
 }
 
 
@@ -54,13 +58,14 @@ data class CustomerState(
 
 ) {
     fun hasAteAll(customer: Customer, world: World): Boolean {
+        if (customer.order == null) return false
         val ate: List<String> =
             history.items.filterIsInstance<HistoryItem.Eating>().filter { it.percent == 0 }.map { it.obj }.map {
                 console.info("lookup productId", it)
                 world.objectService.get(it)?.productId ?: error("no such object ${it}")
             }
         console.info("ate", ate)
-        val wish: Map<String, Int> = customer.wish().lines.associate { it.productCode to it.quantity }.mapKeys {
+        val wish: Map<String, Int> = customer.order!!.lines.associate { it.productCode to it.quantity }.mapKeys {
             world.productService.getByCode(it.key)?.id ?: error("no such product ${it.key}")
         }
 

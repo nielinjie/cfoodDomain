@@ -9,6 +9,8 @@ import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
+import xyz.nietongxue.cfood.domain.order.Order
+import xyz.nietongxue.cfood.domain.order.WishOrder
 import xyz.nietongxue.cfood.domain.world.World
 
 
@@ -26,7 +28,8 @@ import xyz.nietongxue.cfood.domain.world.World
 class Mouth(
     id: Id,
     world: World,
-    val wishOrder: WishOrder,
+    val wish: Wish,
+    override var order: Order? = null,
     override val state: CustomerState = CustomerState(CustomerHistory(emptyList()))
 ) : Customer, Actor(id, world) {
     override val jobs: List<Job> = listOf(
@@ -37,8 +40,8 @@ class Mouth(
         initQueue()
     }
 
-    override fun wish(): WishOrder {
-        return wishOrder
+    override fun wish(): Wish {
+        return wish
     }
 
     override var location: Location = XY(0, 0)

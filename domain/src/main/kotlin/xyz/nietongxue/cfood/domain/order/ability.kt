@@ -24,6 +24,7 @@ import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.order.OrderingTaskStateUpdate
 import xyz.nietongxue.cfood.domain.staff.DeliverTaskStateUpdate
+import xyz.nietongxue.cfood.domain.staff.Ordering
 import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
@@ -76,10 +77,6 @@ class CheckOrderAbility(
 }
 
 fun OrderingTask.toActions(actor: Actor, world: World): List<Action> {
-    val toLocation = this.location
-    val fromStation =
-        (world.stuffService.getStuff("$FACILITY:type:$COUNTER") as? Station) ?: error("not a counter there")
-    val fromLocation = Relative("$FACILITY:type:$COUNTER")
     return listOf(
         moveAction((actor as HasLocation).location, this.location, world),
         OrderAction(customerId),
@@ -129,8 +126,10 @@ class OrderingAbility(
 
             is OrderAction -> {
                 val customer = customerService.getCustomer(action.customerId)!!
+                val waiter = job as Ordering
+                val orderingMatch = waiter.matchWish(customer.wish())
                 val order = orderService.createOrder(
-                    customer.wish().lines,
+                    orderingMatch.lines,
                     LocalDateTime.now().plusHours(1),
                     DeliveringForOrder(
                         customer.location, customer.id,
@@ -140,6 +139,7 @@ class OrderingAbility(
                 orderService.add(order)
                 logTrace(actor.id, "点餐 - $order")
                 orchestrateService.updatePlan()
+                customer.order = order
                 finish()
             }
 

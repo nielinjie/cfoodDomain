@@ -11,6 +11,11 @@ import xyz.nietongxue.cfood.domain.task.TaskManager
 import xyz.nietongxue.cfood.domain.task.TaskState
 import xyz.nietongxue.cfood.domain.world.World
 
+
+class WishOrder(val lines: List<OrderLine>)
+
+
+
 class OrderingTask(val customerId: Id, val location: Location, override val id: Id = v7()) : Task {}
 class OrderingService(val world: World) : TaskManager<OrderingTask> {
     val logger = getLogger<OrderingService>()

@@ -6,6 +6,8 @@ import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.carry.CarryAbility
 import xyz.nietongxue.cfood.domain.customer.CustomerService
+import xyz.nietongxue.cfood.domain.customer.ProductWish
+import xyz.nietongxue.cfood.domain.customer.Wish
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.deliver.DeliverTaskHandleAbility
@@ -14,11 +16,13 @@ import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.order.CheckOrderAction
+import xyz.nietongxue.cfood.domain.order.OrderLine
 import xyz.nietongxue.cfood.domain.order.OrderService
 import xyz.nietongxue.cfood.domain.order.OrderingAbility
 import xyz.nietongxue.cfood.domain.order.OrderingService
 import xyz.nietongxue.cfood.domain.order.OrderingTask
 import xyz.nietongxue.cfood.domain.order.OrderingTaskCheck
+import xyz.nietongxue.cfood.domain.order.WishOrder
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
@@ -55,6 +59,23 @@ class Ordering(
     val customerService: CustomerService,
     val actor: Actor,
 ) : Job, TaskHandle<OrderingTask> {
+
+
+    /**
+     * 帮助点单。waiter 根据顾客意愿，匹配菜品进行点单。
+     */
+    fun matchWish(wish: Wish): WishOrder {
+        return when (wish) {
+            is ProductWish -> WishOrder(
+                listOf(
+                    OrderLine(productCode = wish.productCode, quantity = 1)
+                )
+            )
+
+            else -> error("don't know how to create ordering")
+        }
+    }
+
     override var task: OrderingTask? = null
 
 

@@ -3,7 +3,7 @@ package xyz.nietongxue.cfood
 import xyz.nietongxue.cfood.domain.base.ReadableStream
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.customer.Mouth
-import xyz.nietongxue.cfood.domain.customer.WishOrder
+import xyz.nietongxue.cfood.domain.customer.ProductWish
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
 import xyz.nietongxue.cfood.domain.location.XY
@@ -56,28 +56,12 @@ class Story {
         }
     }
 
-//    fun inputOrder() {
-//        with(world!!) {
-//            val table = world!!.stuffService.getStuffByUri("facility:type:table") as Table
-//            val order = orderService.createOrder(
-//                lines = listOf(
-//                    OrderLine(productCode = "TOMATO_EGG", quantity = 1)
-//                ), requiredTime = LocalDateTime.now().plusHours(12), table.location
-//            )
-//            orderService.add(order)
-//            orchestrateService.updatePlan()
-//        }
-//    }
 
     fun inputCustomer() {
         with(world!!) {
             val customer = Mouth(
                 v7(), this,
-                wishOrder = WishOrder(
-                    listOf(
-                        OrderLine(productCode = "TOMATO_EGG", quantity = 1)
-                    )
-                ),
+                wish = ProductWish("TOMATO_EGG"),
             )
             this.customerService.add(customer)
         }
