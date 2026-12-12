@@ -36,14 +36,12 @@ class OrderTest {
             name = "Product A",
             code = "A",
             type = ProductType.FINISHED,
-            unit = "个"
         )
         val productB = Product(
             id = "B",
             name = "Product B",
             code = "B",
             type = ProductType.FINISHED,
-            unit = "个"
         )
 
         productService.save(productA)
@@ -614,7 +612,6 @@ class OrderTest {
             name = "Tomato Egg",
             code = "TOMATO_EGG",
             type = ProductType.FINISHED,
-            unit = "份"
         )
         productService.save(product)
 

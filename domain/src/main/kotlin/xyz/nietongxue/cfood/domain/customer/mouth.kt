@@ -5,6 +5,7 @@ import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.move.MoveAbility
@@ -26,7 +27,8 @@ import xyz.nietongxue.cfood.domain.world.World
  */
 
 class Mouth(
-    id: Id,
+    id: Id = v7(),
+    override val name: String,
     world: World,
     val wish: Wish,
     override var order: Order? = null,

@@ -15,6 +15,8 @@ interface Wish
  */
 class ProductWish(val productCode: String) : Wish
 
+class LikingWish(val liking: Liking) : Wish
+
 /**
  * 食客
  * action Seq:
@@ -26,6 +28,7 @@ class ProductWish(val productCode: String) : Wish
  *  6. eat
  */
 interface Customer : HasId, Movable, Fighting, Satisfy {
+    val name: String
     fun wish(): Wish
     val state: CustomerState
     var order: Order?

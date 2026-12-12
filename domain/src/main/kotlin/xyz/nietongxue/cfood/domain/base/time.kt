@@ -41,3 +41,10 @@ data class LocalDateTime(
         )
     }
 }
+data class Duration(val millis: Long) {
+    companion object {
+        fun ofMillis(millis: Long): Duration = Duration(millis)
+        fun ofSeconds(seconds: Long): Duration = Duration(seconds * 1000)
+        fun ofMinutes(minutes: Long): Duration = Duration(minutes * 60 * 1000)
+    }
+}

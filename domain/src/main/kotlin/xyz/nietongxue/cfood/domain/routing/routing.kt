@@ -7,8 +7,6 @@ import xyz.nietongxue.cfood.domain.base.*
 /**
  * 工艺路线
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
 data class Routing(
     override val id: Id = v7(),
     val productId: Id,
@@ -18,8 +16,6 @@ data class Routing(
 /**
  * 工艺路线行
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
 data class RoutingLine(
     override val id: Id = v7(),
     val operation: RoutingOperation,
@@ -29,8 +25,6 @@ data class RoutingLine(
 /**
  * 工艺步骤/操作定义
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
 data class RoutingOperation(
     override val id: Id = v7(),
     val code: String,
@@ -40,24 +34,12 @@ data class RoutingOperation(
     val actionDescription: String // 动作描述
 ) : HasId
 
-/**
- * 持续时间 - JS 环境中使用毫秒数
- */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-data class Duration(val millis: Long) {
-    companion object {
-        fun ofMillis(millis: Long): Duration = Duration(millis)
-        fun ofSeconds(seconds: Long): Duration = Duration(seconds * 1000)
-        fun ofMinutes(minutes: Long): Duration = Duration(minutes * 60 * 1000)
-    }
-}
+
+
 
 /**
  * 工艺路线服务
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
 class RoutingService {
     val routingList = mutableListOf<Routing>()
     

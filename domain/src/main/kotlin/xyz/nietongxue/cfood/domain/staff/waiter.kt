@@ -6,6 +6,7 @@ import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.carry.CarryAbility
 import xyz.nietongxue.cfood.domain.customer.CustomerService
+import xyz.nietongxue.cfood.domain.customer.LikingWish
 import xyz.nietongxue.cfood.domain.customer.ProductWish
 import xyz.nietongxue.cfood.domain.customer.Wish
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
@@ -71,6 +72,14 @@ class Ordering(
                     OrderLine(productCode = wish.productCode, quantity = 1)
                 )
             )
+
+            is LikingWish -> {
+                orderingService.menu(wish.liking).items.take(3).map {//TODO line 如何？
+                    OrderLine(productCode = it.product.code, quantity = 1)
+                }.let {
+                    WishOrder(it)
+                }
+            }
 
             else -> error("don't know how to create ordering")
         }

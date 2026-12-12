@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import xyz.nietongxue.cfood.domain.customer.LikingValue
 
 /**
  * setupMap / setupProducts 的 JSON 解析测试（kotlinx-serialization 版本）
@@ -30,7 +31,12 @@ class SetupTest {
         {
           "products": [
             {"id": "p1", "name": "鸡蛋", "code": "EGG", "type": "RAW", "unit": ""},
-            {"id": "p2", "name": "番茄鸡蛋", "code": "TOMATO_EGG", "type": "FINISHED", "unit": ""}
+            {"id": "p2", "name": "番茄鸡蛋", "code": "TOMATO_EGG", "type": "FINISHED", "unit": "",
+             "likingTags": [
+               {"dimension": "甜", "score": 0.3},
+               {"dimension": "荤素", "score": -0.2},
+               {"dimension": "丰俭", "score": 2.5}
+             ]}
           ],
           "routings": [
             {"id": "r1", "productId": "p2", "lines": [
@@ -65,6 +71,33 @@ class SetupTest {
         assertEquals(1000L, world.routingService.routingList.first().lines.first().operation.time.millis)
         assertEquals(1, world.bomService.boms.size)
         assertEquals("p1", world.bomService.boms.first().lines.first().componentId)
+    }
+
+    @Test
+    fun parseLikingTags() {
+        val world = World()
+        world.setupProducts(productsJson)
+
+        val finished = world.productService.getByCode("TOMATO_EGG")!!
+        assertEquals(
+            listOf(
+                LikingValue("甜", 0.3f),
+                LikingValue("荤素", -0.2f),
+                // 2.5 超出丰俭的取值范围 -1..1，解析时收束到上界
+                LikingValue("丰俭", 1f),
+            ),
+            finished.likingTags
+        )
+        // 未声明 likingTags 的产品得到空标签
+        assertEquals(emptyList(), world.productService.getByCode("EGG")!!.likingTags)
+    }
+
+    @Test
+    fun unknownLikingDimension() {
+        val world = World()
+        val bad = productsJson.replace("\"甜\"", "\"苦\"")
+        val e = assertFailsWith<IllegalArgumentException> { world.setupProducts(bad) }
+        assertTrue(e.message!!.contains("unknown liking dimension"))
     }
 
     @Test

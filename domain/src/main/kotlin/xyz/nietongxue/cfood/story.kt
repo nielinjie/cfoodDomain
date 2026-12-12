@@ -1,13 +1,11 @@
 package xyz.nietongxue.cfood
 
 import xyz.nietongxue.cfood.domain.base.ReadableStream
-import xyz.nietongxue.cfood.domain.base.v7
-import xyz.nietongxue.cfood.domain.customer.Mouth
-import xyz.nietongxue.cfood.domain.customer.ProductWish
+import xyz.nietongxue.cfood.domain.customer.*
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
 import xyz.nietongxue.cfood.domain.location.XY
-import xyz.nietongxue.cfood.domain.order.OrderLine
+import xyz.nietongxue.cfood.domain.recipe.recipeExample
 import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.setupMap
@@ -21,7 +19,7 @@ val story = Story()
 
 @JsExport
 class Story {
-    var visibleService: VisibleService? = null
+    private var visibleService: VisibleService? = null
     fun start(mapJson: String, productsJson: String) {
         World()
         world!!.setupMap(mapJson)
@@ -60,11 +58,28 @@ class Story {
     fun inputCustomer() {
         with(world!!) {
             val customer = Mouth(
-                v7(), this,
+
+                name = "TE", world = this,
                 wish = ProductWish("TOMATO_EGG"),
             )
             this.customerService.add(customer)
         }
+    }
+
+    fun inputLikingCustomer() {
+        with(world!!) {
+            val customer = Mouth(
+                name = "SWEET", world = this,
+                wish = LikingWish(Liking(LikingValue.of(LikingDimensions.SWEET, 0.9f))),
+            )
+            this.customerService.add(customer)
+        }
+    }
+
+
+    fun inputRecipe() {
+        world!!.recipeService.inputRecipe(recipeExample)
+
     }
 
     fun actionLogging(): Array<LogRecord> {

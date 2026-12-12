@@ -4,11 +4,11 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Name
 import xyz.nietongxue.cfood.domain.base.v7
+import xyz.nietongxue.cfood.domain.customer.LikingValue
 
 /**
  * 产品类型枚举
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 enum class ProductType {
     FINISHED,      // 成品
@@ -19,21 +19,18 @@ enum class ProductType {
 /**
  * 产品数据类
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
+
 data class Product(
     override val id: Id = v7(),
     val name: String,
     val code: String,
     val type: ProductType,
-    val unit: String = ""
+    val likingTags :List<LikingValue> = listOf(),
 ) : HasId
 
 /**
  * 产品服务 - 管理产品信息
  */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
 class ProductService {
     val products = mutableListOf<Product>()
     

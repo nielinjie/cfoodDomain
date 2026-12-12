@@ -15,6 +15,7 @@ import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.order.OrderService
 import xyz.nietongxue.cfood.domain.order.OrderingService
 import xyz.nietongxue.cfood.domain.product.ProductService
+import xyz.nietongxue.cfood.domain.recipe.RecipeService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
 import xyz.nietongxue.cfood.domain.staff.StaffService
 import xyz.nietongxue.cfood.domain.station.Station
@@ -48,6 +49,7 @@ class World {
     val deliverService = DeliverService(this)
     val customerService = CustomerService(this)
     val orderingService = OrderingService(this)
+    val recipeService = RecipeService(this)
 
     val time: Long = 0
 

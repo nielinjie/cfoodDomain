@@ -3,8 +3,11 @@ package xyz.nietongxue.cfood.domain.world
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import xyz.nietongxue.cfood.domain.base.Duration
 import xyz.nietongxue.cfood.domain.base.Version
 import xyz.nietongxue.cfood.domain.base.v7
+import xyz.nietongxue.cfood.domain.customer.LikingDimensions
+import xyz.nietongxue.cfood.domain.customer.LikingValue
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.Port as FacilityPort
 import xyz.nietongxue.cfood.domain.facility.Storage
@@ -17,7 +20,6 @@ import xyz.nietongxue.cfood.domain.materials.BOM
 import xyz.nietongxue.cfood.domain.materials.BOMLine
 import xyz.nietongxue.cfood.domain.product.Product
 import xyz.nietongxue.cfood.domain.product.ProductType
-import xyz.nietongxue.cfood.domain.routing.Duration
 import xyz.nietongxue.cfood.domain.routing.Routing
 import xyz.nietongxue.cfood.domain.routing.RoutingLine
 import xyz.nietongxue.cfood.domain.routing.RoutingOperation
@@ -104,7 +106,17 @@ private data class ProductDeclare(
     val name: String,
     val code: String,
     val type: String,
-    val unit: String = ""
+    val unit: String = "",
+    val likingTags: List<LikingTagDeclare> = listOf()
+)
+
+/**
+ * 口味标签声明：dimension 为 [LikingDimensions.dimension]，score 超出取值范围时会被收束
+ */
+@Serializable
+private data class LikingTagDeclare(
+    val dimension: String,
+    val score: Float
 )
 
 @Serializable
@@ -303,7 +315,7 @@ fun World.setupProducts(json: String) {
             name = item.name,
             code = item.code,
             type = productTypeOf(item.type, index, item.name),
-            unit = item.unit
+            likingTags = item.likingTags.map { likingValueOf(it, index, item.name) },
         )
     }
 
@@ -361,6 +373,18 @@ private fun productTypeOf(type: String, index: Int, name: String): ProductType =
     else -> throw IllegalArgumentException(
         "Product[$index] ($name): invalid type '$type', must be one of [FINISHED, INTERMEDIATE, RAW]"
     )
+}
+
+/**
+ * 把口味标签声明转成 [LikingValue]：维度名必须已定义，分值收束到该维度的取值范围。
+ */
+private fun likingValueOf(tag: LikingTagDeclare, index: Int, name: String): LikingValue {
+    val dimension = LikingDimensions.byDimension(tag.dimension)
+        ?: throw IllegalArgumentException(
+            "Product[$index] ($name): unknown liking dimension '${tag.dimension}', " +
+                    "must be one of ${LikingDimensions.entries.map { it.dimension }}"
+        )
+    return LikingValue.of(dimension, tag.score)
 }
 
 private fun requireUniqueNames(names: List<String>, kind: String) {

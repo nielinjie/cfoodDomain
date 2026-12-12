@@ -1,12 +1,12 @@
 package xyz.nietongxue.cfood.domain.operation
 
+import xyz.nietongxue.cfood.domain.base.Duration
 import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.obj.Object
 import xyz.nietongxue.cfood.domain.product.Product
-import xyz.nietongxue.cfood.domain.routing.Duration
 
 
 /**
