@@ -30,6 +30,8 @@ class Counter(
     val actor: Actor,
 ) : Job {
 
+    override val name: String = "counter"
+
     override val abilities = listOf(
         CheckOrderAbility(actor, this, objectService, orderService, world.deliverService)
     )

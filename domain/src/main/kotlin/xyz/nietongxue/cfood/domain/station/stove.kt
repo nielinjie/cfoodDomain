@@ -12,6 +12,7 @@ import xyz.nietongxue.cfood.domain.operation.OperationTask
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
+import xyz.nietongxue.cfood.domain.task.TaskManager
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -26,7 +27,11 @@ class Stove(
     val actor: Actor,
 ) : Job, TaskHandle<OperationTask> {
 
+    override val name: String = "stove"
+
     override var task: OperationTask? = null
+
+    override val manager: TaskManager<OperationTask> = orchestrateService
 
     override val initActions: List<Action> =
         // 添加检查任务动作到队列

@@ -27,12 +27,19 @@ interface DomainBiology {
     blue: number
 }
 
+// Kotlin/JS 的 Map 不是原生 JS Map，保留原始对象交由画布侧转换读取
+interface DomainProgress {
+    values?: any
+}
+
 export interface VisibleItem {
     id: string
     text: string
+    existed: boolean
     geometry?: DomainGeometry | null
     physics?: DomainPhysics | null
     biology?: DomainBiology | null
+    progress?: DomainProgress | null
 }
 
 // 已收集的 Visible：id -> 数据（Map 保留插入顺序，即首次出现的顺序）
@@ -40,6 +47,32 @@ const visibleItems = new Map<string, VisibleItem>()
 
 // id -> 对应的 DOM 行，避免每条日志都全量重绘
 const visibleRows = new Map<string, HTMLElement>()
+
+// Visible 变化监听：图形画布等面板按与 Visible 列表相同的时机刷新
+export type VisibleChangeListener = (items: VisibleItem[]) => void
+const changeListeners: VisibleChangeListener[] = []
+
+export function onVisibleChange(listener: VisibleChangeListener): void {
+    if (!changeListeners.includes(listener)) {
+        changeListeners.push(listener)
+    }
+}
+
+// 读取当前全部 Visible 的快照（按首次出现顺序）
+export function getVisibleItems(): VisibleItem[] {
+    return Array.from(visibleItems.values())
+}
+
+function notifyVisibleChange(): void {
+    const snapshot = getVisibleItems()
+    changeListeners.forEach(listener => {
+        try {
+            listener(snapshot)
+        } catch (e) {
+            console.debug('Visible 变化监听回调失败:', e)
+        }
+    })
+}
 
 // 把 Kotlin 枚举形式的 LogLevel（对象或字符串）规整为级别名
 function levelNameOf(record: LogRecord): string {
@@ -70,9 +103,12 @@ function toVisibleItem(actorId: string, visible: any): VisibleItem {
     return {
         id: visible.id || actorId,
         text: visible.text || '(unknow stuff)',
+        // 缺省视为存在，只有明确为 false 时才视为已消失
+        existed: visible.existed !== false,
         geometry: visible.geometry ?? null,
         physics: visible.physics ?? null,
         biology: visible.biology ?? null,
+        progress: visible.progress ?? null,
     }
 }
 
@@ -119,8 +155,27 @@ function updateCount(): void {
     }
 }
 
+// 从列表中移除一条 Visible（如物体已不存在）
+function removeVisibleItem(id: string): void {
+    if (!visibleItems.has(id)) return
+    visibleItems.delete(id)
+    const row = visibleRows.get(id)
+    if (row) {
+        row.remove()
+        visibleRows.delete(id)
+    }
+    updateCount()
+    notifyVisibleChange()
+}
+
 // 新增或更新一条 Visible 记录
 function upsertVisibleItem(item: VisibleItem): void {
+    // existed 为 false 表示物体已不存在，不显示在列表与画布中
+    if (!item.existed) {
+        removeVisibleItem(item.id)
+        return
+    }
+
     const isNew = !visibleItems.has(item.id)
     visibleItems.set(item.id, item)
 
@@ -139,6 +194,8 @@ function upsertVisibleItem(item: VisibleItem): void {
     if (isNew) {
         updateCount()
     }
+
+    notifyVisibleChange()
 }
 
 // 清空列表（世界重建时旧 id 全部失效）
@@ -151,6 +208,7 @@ export function resetVisibleList(): void {
         list.innerHTML = ''
     }
     updateCount()
+    notifyVisibleChange()
 }
 
 // 消费一条日志：TRACE 及以上 → 解析 actorId → 查询 Visible → 更新列表

@@ -7,7 +7,6 @@ import xyz.nietongxue.cfood.domain.action.DoAction
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.action.event
 import xyz.nietongxue.cfood.domain.action.mutter
-import xyz.nietongxue.cfood.domain.base.LocalDateTime
 import xyz.nietongxue.cfood.domain.carry.TransformFromAction
 import xyz.nietongxue.cfood.domain.carry.TransformToAction
 import xyz.nietongxue.cfood.domain.customer.CustomerService
@@ -94,6 +93,7 @@ class OrderingAbility(
     val customerService: CustomerService,
     val orderService: OrderService,
     val orchestrateService: OrchestrateService,
+    val world: World
 ) : Ability() {
     override fun act(
         action: Action,
@@ -130,7 +130,7 @@ class OrderingAbility(
                 val orderingMatch = waiter.matchWish(customer.wish())
                 val order = orderService.createOrder(
                     orderingMatch.lines,
-                    LocalDateTime.now().plusHours(1),
+                    world.time.plusHours(1),
                     DeliveringForOrder(
                         customer.location, customer.id,
                     )

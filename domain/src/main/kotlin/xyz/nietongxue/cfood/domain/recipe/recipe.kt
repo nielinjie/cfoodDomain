@@ -77,7 +77,7 @@ val recipeExample = Recipe(
 /**
  * Recipe 未声明工序耗时，转换时先统一取默认值。
  */
-private const val DEFAULT_STEP_SECONDS = 10L
+private const val DEFAULT_STEP_TICK = 10L
 
 class RecipeService(val world: World) {
     /**
@@ -157,7 +157,7 @@ class RecipeService(val world: World) {
                     operation = RoutingOperation(
                         code = produced.code,
                         name = step.description.ifBlank { produced.name },
-                        time = Duration.ofSeconds(DEFAULT_STEP_SECONDS),
+                        time = Duration(DEFAULT_STEP_TICK),
                         productId = produced.id,
                         actionDescription = step.description
                     ),

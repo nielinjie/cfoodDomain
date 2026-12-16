@@ -2,7 +2,7 @@ package xyz.nietongxue.cfood.domain.order
 
 import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.base.LocalDateTime
+import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.customer.Customer
 import xyz.nietongxue.cfood.domain.deliver.DeliveringForOrder
@@ -120,7 +120,7 @@ class Order(
     override val id: Id = v7(),
     val code: String = id,
     val lines: List<OrderLine>,
-    val requiredTime: LocalDateTime,
+    val requiredTime: Time,
 ) : HasId {
     var state: OrderState? = null
 
@@ -189,7 +189,7 @@ class OrderService(
 
     fun createOrder(
         lines: List<OrderLine>,
-        requiredTime: LocalDateTime,
+        requiredTime: Time,
         delivering: DeliveringForOrder? = null
     ): Order {
         return Order(

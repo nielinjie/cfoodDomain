@@ -118,6 +118,7 @@ class LeaveAbility(val actor: Actor, val job: Job, val customer: Customer, val w
             is LeaveAction -> {
                 world.houseService.unTakeSeat(customer.id)
                 logTrace(customer.id, "释放座位")
+                customer.state.inShop = false
                 finish().event(customer.id, "离开")
             }
 

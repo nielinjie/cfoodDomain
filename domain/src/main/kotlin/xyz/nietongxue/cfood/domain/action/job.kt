@@ -9,6 +9,7 @@ import xyz.nietongxue.cfood.domain.world.World
  */
 
 interface Job {
+    val name: String
     val initActions: List<Action>
     val abilities: List<Ability>
 }

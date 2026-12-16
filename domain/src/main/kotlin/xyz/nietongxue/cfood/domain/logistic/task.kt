@@ -36,9 +36,4 @@ data class LogisticTransformTask(
     val accepter: Id
 ) : LogisticTask
 
-/**
- * 处理中的物流状态
- */
-@JsExport
-data class ProcessingLogistic(val carryId: Id, val objectIds: List<Id>) :
-    TaskState
+

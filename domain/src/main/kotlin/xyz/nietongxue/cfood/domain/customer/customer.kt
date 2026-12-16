@@ -51,14 +51,13 @@ interface HistoryItem {
 class CustomerHistory(
     val items: MutableList<HistoryItem>
 
-
 ) {
     constructor(items: List<HistoryItem>) : this(items.toMutableList())
 }
 
 data class CustomerState(
     val history: CustomerHistory,
-
+    var inShop: Boolean = false
 ) {
     fun hasAteAll(customer: Customer, world: World): Boolean {
         if (customer.order == null) return false
@@ -83,14 +82,14 @@ data class CustomerState(
     }
 
     fun setWaiting(world: World, customer: Customer) {
-        history.items.add(HistoryItem.Waiting(world.time))
+        history.items.add(HistoryItem.Waiting(world.time.tick))
     }
 
     fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = 10): Int {
         val newPercent = world.objectService.partlyConsume(obj, customer.id) {
             it - deltaPercent
         }.percent
-        history.items.add(HistoryItem.Eating(obj, newPercent, world.time))
+        history.items.add(HistoryItem.Eating(obj, newPercent, world.time.tick))
         return newPercent
     }
 }

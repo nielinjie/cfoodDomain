@@ -3,6 +3,7 @@
 
 import { onActionLog, setMinLogLevel, subscribeActionLogging, type LogLevelName } from './actionLogging'
 import { handleLogRecord, resetVisibleList } from './visibles'
+import { initWorldCanvas } from './worldCanvas'
 
 interface DomainJsExport {
     xyz?: {
@@ -31,6 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
 })
 
 function initDemoPage(): void {
+    // 初始化图形画布（刷新时机跟随 Visible 列表）
+    initWorldCanvas()
+
     // 获取页面元素
     const outputDiv = document.getElementById('output')
     const actionLogPanel = document.getElementById('actionLogPanel')

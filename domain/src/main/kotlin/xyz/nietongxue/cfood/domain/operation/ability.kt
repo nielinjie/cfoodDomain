@@ -3,7 +3,7 @@ package xyz.nietongxue.cfood.domain.operation
 import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.base.currentTimeMillis
+import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
@@ -49,7 +49,7 @@ class OperationAction(
     val operation: Operation,
     val taskId: String,
     var progress: Int,
-    val startedTime: Long
+    val startedTime: Time,
 ) : Action
 
 
@@ -126,7 +126,7 @@ class OperateAbility(
 
     fun Operation.toActions(taskId: String, inputs: List<Object>): List<Action> {
         return listOf(
-            OperationAction(this, taskId, 0, currentTimeMillis()),
+            OperationAction(this, taskId, 0, world.time),
             OperationTaskStateUpdate(this.id)
         )
     }
@@ -165,12 +165,13 @@ class OperateAbility(
             }
 
             is OperationAction -> {
-                val startedTime = action.startedTime
+                val startedTime = action.startedTime.tick
                 val operation = action.operation
-                val currentTime = js("Date.now()") as Double
+                val currentTime = world.time.tick
                 val time = currentTime - startedTime
-                val progress = (time / operation.time.millis) * 100
-
+                val progress = ((time * 100 / operation.time.tick)).toInt()
+                console.info("progress = $progress")
+                operationTaskHandle.manager.progress(operationTaskHandle.task!!, progress)
                 if (progress >= 100) {
                     val product = operation.product
                     // 创建产品对象，添加 orderId 标签
@@ -183,7 +184,7 @@ class OperateAbility(
                     logisticService.logisticTransformRequest(product.id, 1, world.getStation("counter")!!)
                     finish().event(actor.id, "工序执行完成", action.operation.id)
                 } else {
-                    action.progress = progress.toInt()
+                    action.progress = progress
                     action.keep().trace(actor.id, "任务进行中 - ${action.operation}, progress = $progress")
                 }
             }

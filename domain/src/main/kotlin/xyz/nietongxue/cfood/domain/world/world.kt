@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.world
 
 import xyz.nietongxue.cfood.domain.action.Actor
+import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.customer.CustomerService
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.events.ActionLogging
@@ -27,6 +28,8 @@ var world: World? = null
  * World - 世界主类，整合所有服务
  */
 
+
+
 class World {
     val productService: ProductService = ProductService()
     val bomService: BOMService = BOMService(productService)
@@ -51,7 +54,7 @@ class World {
     val orderingService = OrderingService(this)
     val recipeService = RecipeService(this)
 
-    val time: Long = 0
+    var time: Time = Time(0)
 
     init {
         world = this
@@ -87,6 +90,7 @@ class World {
         customerService.customers.forEach {
             (it.value as? Actor)?.tick()
         }
+        time = time.next()
     }
 
     fun getStuff(value: StuffStr): Any? {

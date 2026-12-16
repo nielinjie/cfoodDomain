@@ -330,7 +330,7 @@ fun World.setupProducts(json: String) {
                         id = line.operation.id,
                         code = line.operation.code,
                         name = line.operation.name,
-                        time = Duration.ofSeconds(line.operation.time.toLong()),
+                        time = Duration(line.operation.time.toLong()),
                         productId = line.operation.productId,
                         actionDescription = line.operation.actionDescription
                     ),

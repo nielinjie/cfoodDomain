@@ -24,36 +24,71 @@
     }
     
     .container {
-      flex: 1;
+      flex: 0.6 1 0;
       min-width: 0;
       height: 100%;
       background: white;
       border-radius: 8px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      padding: 12px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
     }
     
-    .sidebar {
-      flex: 0 0 250px;
+    .world-panel {
+      flex: 2 1 0;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       min-height: 0;
       background: white;
       border-radius: 8px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      padding: 12px;
+      padding: 8px;
+    }
+    
+    .world-canvas {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    /* Konva 内部容器脱离文档流，避免 canvas 尺寸回流撑大面板导致 ResizeObserver 死循环 */
+    .world-canvas .konvajs-content {
+      position: absolute !important;
+      top: 0;
+      left: 0;
+    }
+    
+    .world-canvas canvas {
+      display: block;
+    }
+    
+    .sidebar {
+      flex: 0.4 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 8px;
     }
     
     .sidebar-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
       border-bottom: 1px solid #dee2e6;
-      font-size: 0.9em;
+      font-size: 0.72em;
       font-weight: 600;
       color: #495057;
     }
@@ -61,7 +96,7 @@
     .visible-count {
       background: #6f42c1;
       color: white;
-      padding: 2px 10px;
+      padding: 1px 6px;
       border-radius: 10px;
       font-size: 0.85em;
       font-weight: normal;
@@ -73,18 +108,18 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
     
     .visible-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 6px 8px;
+      gap: 1px;
+      padding: 3px 5px;
       background: #f8f9fa;
-      border-left: 3px solid #6f42c1;
-      border-radius: 4px;
-      font-size: 0.85em;
+      border-left: 2px solid #6f42c1;
+      border-radius: 3px;
+      font-size: 0.68em;
     }
     
     .visible-item .visible-text {
@@ -110,7 +145,7 @@
       font-family: 'Courier New', monospace;
       background: #28a745;
       color: white;
-      padding: 4px 12px;
+      padding: 2px 6px;
       border-radius: 4px;
       font-size: 0.9em;
     }
@@ -119,26 +154,27 @@
       font-family: 'Courier New', monospace;
       background: #17a2b8;
       color: white;
-      padding: 4px 12px;
+      padding: 2px 6px;
       border-radius: 4px;
       font-size: 0.9em;
     }
     
     .status-bar {
-      padding: 12px;
+      padding: 6px;
       background: #f8f9fa;
       border-radius: 6px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
     
     .status-info {
       display: flex;
       justify-content: space-around;
       align-items: center;
-      gap: 20px;
-      font-size: 0.9em;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.68em;
       color: #666;
     }
     
@@ -149,13 +185,13 @@
     }
     
     .output-panel {
-      padding: 10px;
+      padding: 6px;
       background: white;
       border-radius: 4px;
       min-height: 0;
-      max-height: 150px;
+      max-height: 120px;
       overflow-y: auto;
-      font-size: 0.85em;
+      font-size: 0.68em;
       border: 1px solid #dee2e6;
       transition: max-height 0.3s ease, padding 0.3s ease;
     }
@@ -171,12 +207,12 @@
     .output-toggle {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
+      gap: 6px;
+      padding: 4px 8px;
       background: #e9ecef;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 0.85em;
+      font-size: 0.68em;
       color: #495057;
       user-select: none;
       transition: background 0.2s;
@@ -188,16 +224,16 @@
     
     .button-group {
       display: flex;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
     
     button {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
       border: none;
-      padding: 12px 30px;
-      font-size: 1em;
+      padding: 6px 12px;
+      font-size: 0.72em;
       border-radius: 6px;
       cursor: pointer;
       transition: transform 0.2s, box-shadow 0.2s;
@@ -230,12 +266,12 @@
     }
     
     #actionLogPanel {
-      padding: 10px;
+      padding: 6px;
       background: #fff9e6;
       border: 1px solid #ffc107;
       border-radius: 4px;
       flex: 1;
-      min-height: 120px;
+      min-height: 80px;
       overflow-y: auto;
     }
     
@@ -243,22 +279,22 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
     
     .action-log-tools {
       display: flex;
-      gap: 8px;
+      gap: 4px;
       align-items: center;
     }
     
     .log-tool-btn {
-      padding: 6px 12px;
+      padding: 3px 6px;
       background: white;
       border: 1px solid #ffc107;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 0.85em;
+      font-size: 0.66em;
       transition: all 0.2s;
     }
     
@@ -274,12 +310,12 @@
     }
     
     .log-level-filter {
-      padding: 6px 12px;
+      padding: 3px 6px;
       background: white;
       border: 1px solid #ffc107;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 0.85em;
+      font-size: 0.66em;
       outline: none;
       transition: all 0.2s;
     }
@@ -291,13 +327,14 @@
     }
     
     .log-entry {
-      padding: 8px 12px;
-      margin: 5px 0;
+      padding: 4px 6px;
+      margin: 3px 0;
       background: white;
-      border-left: 3px solid #ffc107;
-      border-radius: 4px;
+      border-left: 2px solid #ffc107;
+      border-radius: 3px;
       font-family: 'Courier New', monospace;
-      font-size: 0.9em;
+      font-size: 0.66em;
+      word-break: break-word;
     }
     
     .log-entry.MUTTER {
@@ -329,11 +366,11 @@
     
     .log-level {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 1px 4px;
       border-radius: 3px;
       font-size: 0.8em;
       font-weight: bold;
-      margin-left: 8px;
+      margin-left: 4px;
     }
     
     .log-level.MUTTER {
@@ -398,6 +435,13 @@
       <div id="output" class="output-panel collapsed"></div>
     </div>
   </div>
+  
+  <aside class="world-panel">
+    <div class="sidebar-header">
+      <span>🗺️ World</span>
+    </div>
+    <div id="worldCanvas" class="world-canvas"></div>
+  </aside>
   
   <aside class="sidebar">
     <div class="sidebar-header">

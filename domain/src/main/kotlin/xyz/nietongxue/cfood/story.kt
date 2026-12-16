@@ -62,6 +62,7 @@ class Story {
                 name = "TE", world = this,
                 wish = ProductWish("TOMATO_EGG"),
             )
+            customer.state.inShop = true
             this.customerService.add(customer)
         }
     }
@@ -72,6 +73,7 @@ class Story {
                 name = "SWEET", world = this,
                 wish = LikingWish(Liking(LikingValue.of(LikingDimensions.SWEET, 0.9f))),
             )
+            customer.state.inShop = true
             this.customerService.add(customer)
         }
     }

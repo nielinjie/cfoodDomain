@@ -26,7 +26,10 @@ import xyz.nietongxue.cfood.domain.order.OrderingTaskCheck
 import xyz.nietongxue.cfood.domain.order.WishOrder
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
+import xyz.nietongxue.cfood.domain.task.TaskManager
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
+import xyz.nietongxue.cfood.domain.world.World
+import xyz.nietongxue.cfood.domain.world.world
 
 class Deliverer(
     val objectService: ObjectService,
@@ -35,8 +38,11 @@ class Deliverer(
     val actor: Actor,
 ) : Job, TaskHandle<DeliverTask> {
 
+    override val name: String = "deliverer"
 
     override var task: DeliverTask? = null
+
+    override val manager: TaskManager<DeliverTask> = deliverService
 
 
     override val initActions: List<Action> = listOf(CheckDeliverTaskAction)
@@ -59,7 +65,10 @@ class Ordering(
     val orchestrateService: OrchestrateService,
     val customerService: CustomerService,
     val actor: Actor,
+    val world: World,
 ) : Job, TaskHandle<OrderingTask> {
+
+    override val name: String = "ordering"
 
 
     /**
@@ -87,6 +96,8 @@ class Ordering(
 
     override var task: OrderingTask? = null
 
+    override val manager: TaskManager<OrderingTask> = orderingService
+
 
     override val initActions: List<Action> = listOf(OrderingTaskCheck)
 
@@ -102,6 +113,7 @@ class Ordering(
                 customerService = customerService,
                 orderService = orderService,
                 orchestrateService = orchestrateService,
+                world = world
             ),
         )
 }

@@ -13,8 +13,7 @@ import xyz.nietongxue.cfood.domain.plan.Plan
 import xyz.nietongxue.cfood.domain.plan.PlanExecution
 import xyz.nietongxue.cfood.domain.product.ProductService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
-import xyz.nietongxue.cfood.domain.task.TaskManager
-import xyz.nietongxue.cfood.domain.task.TaskState
+import xyz.nietongxue.cfood.domain.task.BaseTaskManager
 
 
 /**
@@ -32,17 +31,13 @@ class OrchestrateService(
     val routingService: RoutingService,
     val bomService: BOMService,
     val orderService: OrderService
-) : TaskManager<OperationTask> {
+) : BaseTaskManager<OperationTask>() {
 
-    private val logger = getLogger<OrchestrateService>()
+    override val logger = getLogger<OrchestrateService>()
 
 
     var plan: Plan? = null
     var execution: PlanExecution? = null
-    val tasks = mutableListOf<OperationTask>()
-    val states = mutableMapOf<Id, TaskState>()
-
-    fun getTaskById(id: Id): OperationTask? = tasks.find { it.id == id }
 
     /**
      * 为最早的一个未计划订单生成计划。
@@ -82,17 +77,6 @@ class OrchestrateService(
         return current.operations.map { OperationTask(id = v7(), operation = it) }
     }
 
-    override fun dispatch(acceptId: String): OperationTask? {
-        // 不改变状态，让 Stove 自己管理任务状态
-        val task = tasks.firstOrNull { states[it.id] == TaskState.Waiting }
-        logger.info("dispatch to $acceptId - task: ${task?.id ?: "none"}, total tasks: ${tasks.size}")
-        return task
-    }
-
-    override fun finish(task: OperationTask) {
-        states[task.id] = TaskState.Finished
-    }
-
     /**
      * 重新生成计划、执行与任务。
      */
@@ -102,8 +86,7 @@ class OrchestrateService(
         execution = PlanExecution(newPlan)
 
         val newTasks = tasksFromExecution()
-        tasks += newTasks
-        states += newTasks.associate { it.id to TaskState.Waiting }
+        request(*newTasks.toTypedArray())
 
         logger.info("plan updated - new tasks: ${newTasks.size}, total tasks: ${tasks.size}")
     }

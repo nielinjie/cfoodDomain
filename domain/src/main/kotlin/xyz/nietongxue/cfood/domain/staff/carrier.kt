@@ -20,6 +20,7 @@ import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
+import xyz.nietongxue.cfood.domain.task.TaskManager
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -45,8 +46,11 @@ class Carrier(
     val actor: Actor,
 ) : Job, TaskHandle<LogisticTask> {
 
+    override val name: String = "carrier"
 
     override var task: LogisticTask? = null
+
+    override val manager: TaskManager<LogisticTask> = logisticService
 
 
     override val initActions: List<Action> = listOf(CheckLogisticTaskAction)

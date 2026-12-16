@@ -66,7 +66,8 @@ object Jobs {
                         orderService = world.orderService,
                         orchestrateService = world.orchestrateService,
                         customerService = world.customerService,
-                        actor = actor
+                        actor = actor,
+                        world = world
                     )
                 )
 

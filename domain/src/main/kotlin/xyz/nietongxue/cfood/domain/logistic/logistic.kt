@@ -4,53 +4,27 @@ import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.station.Station
-import xyz.nietongxue.cfood.domain.task.Task
-import xyz.nietongxue.cfood.domain.task.TaskManager
-import xyz.nietongxue.cfood.domain.task.TaskState
+import xyz.nietongxue.cfood.domain.task.BaseTaskManager
 
 /**
  * 物流服务 - 管理物流任务
  */
 
-class LogisticService : TaskManager<LogisticTask> {
-    private val logger = getLogger<LogisticService>()
-
-    val tasks = mutableListOf<LogisticTask>()
-    val states = mutableMapOf<Id, TaskState>()
-
-    fun getTaskById(id: Id): Task? {
-        return tasks.firstOrNull { it.id == id }
-    }
+class LogisticService : BaseTaskManager<LogisticTask>() {
+    override val logger = getLogger<LogisticService>()
 
     fun logisticRequest(productId: String, quantity: Int, dest: Location) {
         val task = LogisticUnloadTask(productId = productId, quantity = quantity, dest = dest)
-        tasks.add(task)
-        states[task.id] = TaskState.Waiting
+        request(task)
         logger.info("logistic task created - $task")
     }
 
     fun logisticTransformRequest(productId: String, quantity: Int, dest: Station): String {
         val task =
             LogisticTransformTask(productId = productId, quantity = quantity, dest = dest.location, accepter = dest.id)
-        tasks.add(task)
-        states[task.id] = TaskState.Waiting
+        request(task)
         logger.info("logistic transform task created - $task")
         return task.id
-    }
-
-    override fun dispatch(acceptId: String): LogisticTask? {
-        return tasks.firstOrNull { task ->
-            states[task.id] == TaskState.Waiting
-        }?.also { task ->
-            states[task.id] = ProcessingLogistic(acceptId, listOf())
-        }?.also {
-            logger.info("dispatch task - $it")
-        }
-    }
-
-    override fun finish(task: LogisticTask) {
-        states[task.id] = TaskState.Finished
-        logger.info("finish task - $task")
     }
 }
 

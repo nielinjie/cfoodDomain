@@ -1,5 +1,6 @@
 package xyz.nietongxue.cfood.visible
 
+import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.customer.Customer
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
@@ -11,7 +12,9 @@ import xyz.nietongxue.cfood.domain.operation.OperationTask
 import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.product.Product
 import xyz.nietongxue.cfood.domain.staff.Staff
+import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.task.Task
+import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.world.World
 
 
@@ -22,6 +25,9 @@ data class Geometry(val model: String, val pose: String, val size: Int)
 @JsExport
 data class Biology(val red: Int, val blue: Int)
 
+@JsExport
+data class Progress(val values: Map<String,Int>)
+
 
 @JsExport
 data class Physics(val x: Int, val y: Int, val z: Int, val speed: Int)
@@ -30,9 +36,11 @@ data class Physics(val x: Int, val y: Int, val z: Int, val speed: Int)
 data class Visible(
     val id: String,
     val text: String,
+    val existed: Boolean = true,
     val geometry: Geometry? = null,
     val physics: Physics? = null,
     val biology: Biology? = null,
+    val progress: Progress? = null
 )
 
 class VisibleService(val world: World) {
@@ -107,14 +115,40 @@ class VisibleService(val world: World) {
         }
     }
 
+    fun existed(stuff: Any?): Boolean {
+        return when (stuff) {
+            is Customer -> stuff.state.inShop
+            is Staff, is Facility, is Object -> true
+            else -> false
+        }
+    }
+
+    fun progress(stuff: Any?): Progress? {
+        return when (stuff) {
+            is Station -> {
+                val values = stuff.jobs.filterIsInstance<TaskHandle<*>>()
+                    .mapNotNull { handle ->
+                        handle.progress()?.let { progress ->
+                            ((handle as? Job)?.name ?: "job") to progress
+                        }
+                    }
+                    .toMap()
+                Progress(values)
+            }
+            else -> null
+        }
+    }
+
     fun visible(id: String): Visible? {
         return (world.stuffService.getStuffById(id) ?: this.getTaskById(id) ?: this.getOperationById(id))?.let {
             (it as? HasId)?.let {
                 Visible(
                     it.id, text(it),
+                    existed(it),
                     geometry(it),
                     physics(it, world),
-                    biology(it)
+                    biology(it),
+                    progress(it)
                 )
             }
         }
