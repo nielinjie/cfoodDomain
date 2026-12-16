@@ -11,6 +11,7 @@ import xyz.nietongxue.cfood.domain.move.moveAction
 import xyz.nietongxue.cfood.domain.staff.CheckDeliverTaskAction
 import xyz.nietongxue.cfood.domain.staff.DeliverTaskStateUpdate
 import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.station.rangerToCounterAction
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
@@ -38,7 +39,8 @@ fun DeliverTask.toActions(actor: Actor, world: World): List<Action> {
             objId,
             this.customerId
         ),
-        DeliverTaskStateUpdate(this.id)
+        DeliverTaskStateUpdate(this.id),
+        rangerToCounterAction(this.location, world)
     )
 }
 

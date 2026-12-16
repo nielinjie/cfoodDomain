@@ -58,7 +58,7 @@ object Jobs {
                         world.objectService,
                         world.deliverService,
                         world.locationService,
-                        actor = actor
+                        actor = actor, world
                     ), Ordering(
                         objectService = world.objectService,
                         orderingService = world.orderingService,

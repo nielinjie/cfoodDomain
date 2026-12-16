@@ -7,6 +7,9 @@ import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.path.PathFinder
 import xyz.nietongxue.cfood.domain.action.Action
+import xyz.nietongxue.cfood.domain.location.Relative
+import xyz.nietongxue.cfood.domain.world.Names.COUNTER
+import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.World
 import kotlin.math.sqrt
 
@@ -99,19 +102,25 @@ class PathPlan(val positions: List<Position>) {
             val path = PathFinder(map).findPath(start, dest)
             return PathPlan(path)
         }
+
+        fun create(start: Location, dest: Location, world: World): PathPlan {
+            return create(world.locationService.position(start), world.locationService.position(dest), world.localMap!!)
+        }
     }
 }
 
 /**
  * 移动动作
+ * @arg priority 是否优先执行，如果为 false，就是晃荡。
  */
-data class MoveAction(val dest: Location, var plan: PathPlan) : Action
+data class MoveAction(val dest: Location, var plan: PathPlan, val priority: Boolean = true) : Action
 
-fun moveAction(from: Location, to: Location, world: World): MoveAction {
+fun moveAction(from: Location, to: Location, world: World, priority: Boolean = true): MoveAction {
     val path =
         PathFinder(world.localMap!!).findPath(world.locationService.position(from), world.locationService.position(to))
-    return MoveAction(to, PathPlan(path))
+    return MoveAction(to, PathPlan(path), priority)
 }
+
 
 /**
  * 具有位置的接口

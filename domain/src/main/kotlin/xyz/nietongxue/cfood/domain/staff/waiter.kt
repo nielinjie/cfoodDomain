@@ -29,13 +29,13 @@ import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskManager
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
-import xyz.nietongxue.cfood.domain.world.world
 
 class Deliverer(
     val objectService: ObjectService,
     val deliverService: DeliverService,
     val locationService: LocationService,
     val actor: Actor,
+    val world: World,
 ) : Job, TaskHandle<DeliverTask> {
 
     override val name: String = "deliverer"
@@ -50,7 +50,7 @@ class Deliverer(
 
     override val abilities: List<Ability> =
         listOf(
-            MoveAbility(actor, this, objectService, locationService),
+            MoveAbility(actor, this, objectService, locationService, world),
             CarryAbility(actor, this, objectService, locationService),
             DeliverTaskHandleAbility(actor, this, this, deliverService)
         )
@@ -104,7 +104,7 @@ class Ordering(
 
     override val abilities: List<Ability> =
         listOf(
-            MoveAbility(actor, this, objectService, locationService),
+            MoveAbility(actor, this, objectService, locationService, world),
             OrderingAbility(
                 actor,
                 this,

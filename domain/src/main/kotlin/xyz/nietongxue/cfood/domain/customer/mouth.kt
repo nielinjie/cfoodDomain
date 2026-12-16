@@ -63,7 +63,7 @@ class CustomerJob(
 
     override val abilities: List<Ability> =
         listOf(
-            MoveAbility(actor, this, world.objectService, world.locationService),
+            MoveAbility(actor, this, world.objectService, world.locationService,world),
             TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
             OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world),
             WaitAndEatAbility(actor, this, actor as Customer, world),

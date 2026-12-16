@@ -1,37 +1,22 @@
 package xyz.nietongxue.cfood.domain.order
 
-import xyz.nietongxue.cfood.domain.action.Ability
-import xyz.nietongxue.cfood.domain.action.Action
-import xyz.nietongxue.cfood.domain.action.Actor
-import xyz.nietongxue.cfood.domain.action.DoAction
-import xyz.nietongxue.cfood.domain.action.Job
-import xyz.nietongxue.cfood.domain.action.event
-import xyz.nietongxue.cfood.domain.action.mutter
-import xyz.nietongxue.cfood.domain.carry.TransformFromAction
-import xyz.nietongxue.cfood.domain.carry.TransformToAction
+import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.customer.CustomerService
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.deliver.DeliveringForOrder
-import xyz.nietongxue.cfood.domain.deliver.toActions
-import xyz.nietongxue.cfood.domain.location.Relative
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.moveAction
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
-import xyz.nietongxue.cfood.domain.order.OrderingTaskStateUpdate
-import xyz.nietongxue.cfood.domain.staff.DeliverTaskStateUpdate
 import xyz.nietongxue.cfood.domain.staff.Ordering
-import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.station.rangerToCounterAction
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
-import xyz.nietongxue.cfood.domain.world.Names.COUNTER
-import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.World
-import xyz.nietongxue.cfood.domain.world.world
 
 
 data object CheckOrderAction : Action
@@ -76,10 +61,12 @@ class CheckOrderAbility(
 }
 
 fun OrderingTask.toActions(actor: Actor, world: World): List<Action> {
+
     return listOf(
         moveAction((actor as HasLocation).location, this.location, world),
         OrderAction(customerId),
-        OrderingTaskStateUpdate(this.id)
+        OrderingTaskStateUpdate(this.id),
+        rangerToCounterAction(this.location, world)
     )
 }
 

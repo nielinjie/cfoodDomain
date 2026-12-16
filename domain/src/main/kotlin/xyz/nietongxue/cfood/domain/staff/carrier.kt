@@ -57,7 +57,7 @@ class Carrier(
 
 
     override val abilities: List<Ability> = listOf(
-        MoveAbility(actor, this, objectService, locationService),
+        MoveAbility(actor, this, objectService, locationService,world),
         CarryAbility(actor, this, objectService, locationService),
         LogisticAbility(actor, this, logisticService, objectService, locationService, world.localMap!!)
     )

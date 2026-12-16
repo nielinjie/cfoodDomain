@@ -5,28 +5,30 @@ import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
 import xyz.nietongxue.cfood.domain.action.Job
+import xyz.nietongxue.cfood.domain.action.mutter
+import xyz.nietongxue.cfood.domain.action.trace
 import xyz.nietongxue.cfood.domain.carry.Carriable
 import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.obj.ObjectService
+import xyz.nietongxue.cfood.domain.world.World
 
 
 /**
  * 移动能力
  */
-class MoveAbility(val actor: Actor, val job: Job,val objectService: ObjectService, val locationService: LocationService) :
+class MoveAbility(
+    val actor: Actor,
+    val job: Job,
+    val objectService: ObjectService,
+    val locationService: LocationService,
+    val world: World
+
+) :
     Ability() {
-    /**
-     * 移动到目标位置
-     */
-    fun Movable.moveTo(dest: Position, map: GameMap): MoveAction {
-        return MoveAction(
-            XY(dest),
-            PathPlan.create(locationService.position(this.location), dest, map)
-        )
-    }
+
 
     override fun act(action: Action, map: GameMap): DoAction {
         return if (actor is Movable) {
@@ -38,27 +40,35 @@ class MoveAbility(val actor: Actor, val job: Job,val objectService: ObjectServic
                         finish()
                     } else {
                         val index = action.plan.positions.indexOf(locationService.position(actor.location))
-                        if (index < 0) error("路径规划错误")
+                        if (index < 0 || index >= action.plan.positions.size - 1) {
+                            action.plan = PathPlan.create(actor.location, action.dest, world)
+                            action.keep().mutter(actor.id, "不在静态路径规划中，需要重新规划")
+                        } else {
+                            val nextIndex = minOf(index + actor.maxSpeed, action.plan.positions.size - 1)
+                            val next = action.plan.positions[nextIndex]
+                            val next2Index = minOf(index + (actor.maxSpeed * 2), action.plan.positions.size - 1)
+                            val next2 = action.plan.positions[next2Index]
 
-                        val nextIndex = minOf(index + actor.maxSpeed, action.plan.positions.size - 1)
-                        val next = action.plan.positions[nextIndex]
-                        val next2Index = minOf(index + (actor.maxSpeed * 2), action.plan.positions.size - 1)
-                        val next2 = action.plan.positions[next2Index]
+                            val speed = Speed.fromTwoPositions(next, next2)
+                            actor.speed = speed
+                            actor.location = XY(next.x, next.y)
 
-                        val speed = Speed.fromTwoPositions(next, next2)
-                        actor.speed = speed
-                        actor.location = XY(next.x, next.y)
-
-                        if (actor is Carriable && actor.carrying != null) {
-                            objectService.setLocation(
-                                actor.carrying!!,
-                                actor.location,
-                                actor.id
-                            )
+                            if (actor is Carriable && actor.carrying != null) {
+                                objectService.setLocation(
+                                    actor.carrying!!,
+                                    actor.location,
+                                    actor.id
+                                )
+                            }
+                            if (action.priority) {
+                                action.keep().trace(
+                                    actor.id,
+                                    "移动中，已到 - ${actor.location} ，速度 - ${actor.speed}，下个位置 - $next2"
+                                )
+                            } else {
+                                action.nextTure().trace(actor.id, "游荡中，已到 - ${actor.location} ，下个位置 - $next2")
+                            }
                         }
-
-                        logTrace(actor.id, "移动中，已到 - ${actor.location} ，速度 - ${actor.speed}，下个位置 - $next2")
-                        action.keep()
                     }
                 }
 
