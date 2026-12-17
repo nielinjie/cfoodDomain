@@ -30,7 +30,7 @@ class TakeSeatAbility(
                 else {
                     val move = moveAction(customer.location, seat.location, world)
                     val seatDown = TryTakeSeatAction(seat)
-                    changeTo(move, seatDown).mutter(actor.id, "找到，将移动到座位")
+                    changeTo(move, seatDown).trace(actor.id, "找到，将移动到座位")
                 }
             }
 
@@ -41,12 +41,12 @@ class TakeSeatAbility(
                         houseService.takeSeat(action.port, customer.id)
                         changeTo(OrderRequestAction()).event(actor.id, "已落座，请求点餐")
                     } else {
-                        action.keep().mutter(actor.id, "座位已被占用") //TODO 应该是重新找座位。
+                        changeTo(FindSeatAction()).trace(actor.id, "座位已被占用，重新找。")
                     }
                 } else {
                     insert(
                         moveAction(customer.location, action.port.location, world)
-                    ).mutter(actor.id, "将移动到座位")
+                    ).trace(actor.id, "将移动到座位")
                 }
             }
 
