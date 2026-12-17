@@ -9,6 +9,7 @@ import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.customer.LikingDimensions
 import xyz.nietongxue.cfood.domain.customer.LikingValue
 import xyz.nietongxue.cfood.domain.events.ActionLogging
+import xyz.nietongxue.cfood.domain.facility.Gate
 import xyz.nietongxue.cfood.domain.facility.Port as FacilityPort
 import xyz.nietongxue.cfood.domain.facility.Storage
 import xyz.nietongxue.cfood.domain.facility.Table
@@ -171,7 +172,7 @@ private val declareJson = Json {
     ignoreUnknownKeys = true
 }
 
-private val facilityTypes = listOf("Stove", "Counter", "Storage", "Table")
+private val facilityTypes = listOf("Stove", "Counter", "Storage", "Table", "Gate")
 private val staffTypes = listOf("Carrier", "Waiter")
 
 fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
@@ -224,6 +225,21 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
 
                 houseService.facilities.add(
                     Table(
+                        id = id,
+                        name = station.name,
+                        location = XY(station.location.x, station.location.y),
+                        size = station.size,
+                        ports = facilityPorts
+                    ).also {
+                        ActionLogging.world(it.id, "存在", listOf())
+                    }
+                )
+            }
+
+            "Gate" -> {
+
+                houseService.facilities.add(
+                    Gate(
                         id = id,
                         name = station.name,
                         location = XY(station.location.x, station.location.y),

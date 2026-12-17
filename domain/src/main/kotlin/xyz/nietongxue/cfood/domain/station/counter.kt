@@ -47,12 +47,15 @@ class Counter(
 
 }
 
+const val counterStuffStr = "$FACILITY:type:$COUNTER"
+val counterLocation = Relative(counterStuffStr)
+
 
 fun rangerToCounterAction(from: Location, world: World): MoveAction {
     val path = PathFinder(world.localMap!!).findPath(
         world.locationService.position(from), world.locationService.position(
-            Relative("$FACILITY:type:$COUNTER")
+            counterLocation
         )
     )
-    return MoveAction(Relative("$FACILITY:type:$COUNTER"), PathPlan(path), false)
+    return MoveAction(counterLocation, PathPlan(path), false)
 }

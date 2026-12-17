@@ -57,12 +57,12 @@ class Carrier(
 
 
     override val abilities: List<Ability> = listOf(
-        MoveAbility(actor, this, objectService, locationService,world),
+        MoveAbility(actor, this, objectService, locationService, world),
         CarryAbility(actor, this, objectService, locationService),
-        LogisticAbility(actor, this, logisticService, objectService, locationService, world.localMap!!)
+        LogisticAbility(actor, this, logisticService, objectService, locationService, world.localMap!!, world)
     )
 
 }
 
-object CheckLogisticTaskAction: CheckTaskAction()
+object CheckLogisticTaskAction : CheckTaskAction()
 data class LogisticTaskStateUpdate(override val taskId: String) : TaskStateUpdate(taskId)

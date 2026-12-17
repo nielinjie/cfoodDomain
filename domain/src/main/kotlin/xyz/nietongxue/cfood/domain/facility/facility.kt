@@ -78,6 +78,7 @@ class HouseService {
             "table" -> facilities.filterIsInstance<Table>()
             "counter" -> stationsOfJob("counter")
             "stove" -> stationsOfJob("stove")
+            "gate" -> facilities.filterIsInstance<Gate>()
             else -> emptyList()
         }
     }

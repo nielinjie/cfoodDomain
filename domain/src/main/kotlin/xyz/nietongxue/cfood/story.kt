@@ -4,9 +4,12 @@ import xyz.nietongxue.cfood.domain.base.ReadableStream
 import xyz.nietongxue.cfood.domain.customer.*
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
+import xyz.nietongxue.cfood.domain.facility.gateLocation
+import xyz.nietongxue.cfood.domain.facility.storageLocation
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.recipe.recipeExample
 import xyz.nietongxue.cfood.domain.staff.Staff
+import xyz.nietongxue.cfood.domain.station.counterLocation
 import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.setupMap
 import xyz.nietongxue.cfood.domain.world.setupProducts
@@ -41,7 +44,7 @@ class Story {
                 locationService = locationService,
                 world = this
             )
-            employee.location = XY(1, 1)
+            employee.location = counterLocation
             staffService.staff.add(employee)
             ActionLogging.world(employee.id, "存在", listOf())
         }
@@ -49,8 +52,8 @@ class Story {
 
     fun inputMaterial() {
         with(world!!) {
-            objectService.inputByCode("TOMATO", 10, XY(100, 10))
-            objectService.inputByCode("EGG", 10, XY(100, 10))
+            objectService.inputByCode("TOMATO", 10, storageLocation)
+            objectService.inputByCode("EGG", 10, storageLocation)
         }
     }
 
@@ -62,6 +65,7 @@ class Story {
                 name = "TE", world = this,
                 wish = ProductWish("TOMATO_EGG"),
             )
+            customer.location = gateLocation
             customer.state.inShop = true
             this.customerService.add(customer)
         }

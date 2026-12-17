@@ -97,7 +97,9 @@ data class Speed(val degree: Degree, val direction: Direction = degree.getDirect
  * 路径规划
  */
 class PathPlan(val positions: List<Position>) {
+
     companion object {
+        val empty = PathPlan(emptyList())
         fun create(start: Position, dest: Position, map: GameMap): PathPlan {
             val path = PathFinder(map).findPath(start, dest)
             return PathPlan(path)
@@ -121,6 +123,9 @@ fun moveAction(from: Location, to: Location, world: World, priority: Boolean = t
     return MoveAction(to, PathPlan(path), priority)
 }
 
+fun lazyFindingMoveAction(to: Location, priority: Boolean = true): MoveAction {
+    return MoveAction(to, PathPlan.empty, priority)
+}
 
 /**
  * 具有位置的接口

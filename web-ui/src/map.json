@@ -1,7 +1,7 @@
 {
   "facilities": [
     {
-      "name": "main",
+      "name": "mainStove",
       "type": "Stove",
       "location": {
         "x": 150,
@@ -44,10 +44,61 @@
           "refY": 0
         }
       ]
+    },
+    {
+      "name": "table2",
+      "type": "Table",
+      "location": {
+        "x": 10,
+        "y": 100
+      },
+      "size": {
+        "width": 2,
+        "height": 2
+      },
+      "ports": [
+        {
+          "name": "port1",
+          "refX": 0,
+          "refY": 0
+        }
+      ]
+    },
+    {
+      "name": "storage",
+      "type": "Storage",
+      "location": {
+        "x": 100,
+        "y": 10
+      },
+      "size": {
+        "width": 2,
+        "height": 2
+      },
+      "ports": [
+        {
+          "name": "port1",
+          "refX": 0,
+          "refY": 0
+        }
+      ]
+    },
+    {
+      "name": "gate",
+      "type": "Gate",
+      "location": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 2,
+        "height": 2
+      },
+      "ports": [
+      ]
     }
   ],
   "staffs": [
-
   ],
   "map": {
     "width": 200,

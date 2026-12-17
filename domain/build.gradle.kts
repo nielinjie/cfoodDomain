@@ -72,43 +72,66 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile>().configureEa
     }
 }
 
-// 自动将编译后的文件复制到 web-ui/public
+// 将 webpack 输出复制到 web-ui/public
+fun copyWebUiArtifacts(outputDir: File) {
+    val targetDir = file("../web-ui/public")
+
+    // 复制 domain.js
+    val jsFile = outputDir.resolve("domain.js")
+    if (jsFile.exists()) {
+        copy {
+            from(jsFile)
+            into(targetDir)
+        }
+        println("✅ domain.js 已自动更新到 web-ui/public/")
+    } else {
+        throw GradleException("❌ 编译输出文件不存在: ${jsFile.path}")
+    }
+
+    // 复制 domain.js.map (source map)
+    val mapFile = outputDir.resolve("domain.js.map")
+    if (mapFile.exists()) {
+        copy {
+            from(mapFile)
+            into(targetDir)
+        }
+        println("✅ domain.js.map 已自动更新到 web-ui/public/")
+    } else {
+        println("⚠️ domain.js.map 不存在，跳过")
+    }
+}
+
+// 自动将编译后的文件复制到 web-ui/public（production 打包）
 tasks.register("copyToWebUi") {
     dependsOn("jsBrowserProductionWebpack")
-    
+
     doLast {
-        val outputDir = file("build/kotlin-webpack/js/productionExecutable")
-        val targetDir = file("../web-ui/public")
-        
-        // 复制 domain.js
-        val jsFile = outputDir.resolve("domain.js")
-        if (jsFile.exists()) {
-            copy {
-                from(jsFile)
-                into(targetDir)
-            }
-            println("✅ domain.js 已自动更新到 web-ui/public/")
-        } else {
-            throw GradleException("❌ 编译输出文件不存在: ${jsFile.path}")
-        }
-        
-        // 复制 domain.js.map (source map)
-        val mapFile = outputDir.resolve("domain.js.map")
-        if (mapFile.exists()) {
-            copy {
-                from(mapFile)
-                into(targetDir)
-            }
-            println("✅ domain.js.map 已自动更新到 web-ui/public/")
-        } else {
-            println("⚠️ domain.js.map 不存在，跳过")
-        }
+        copyWebUiArtifacts(file("build/kotlin-webpack/js/productionExecutable"))
+    }
+}
+
+// dev 打包使用独立的 source-map 文件，便于复制到 web-ui/public 供调试
+tasks.named<org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack>("jsBrowserDevelopmentWebpack") {
+    devtool = "source-map"
+}
+
+// 仅进行 dev 打包并复制到 web-ui/public，不触发 production 打包
+tasks.register("copyToWebUiDev") {
+    dependsOn("jsBrowserDevelopmentWebpack")
+
+    doLast {
+        copyWebUiArtifacts(file("build/kotlin-webpack/js/developmentExecutable"))
     }
 }
 
 // 在 jsBrowserProductionWebpack 任务完成后自动执行复制
 tasks.named("jsBrowserProductionWebpack").configure {
     finalizedBy("copyToWebUi")
+}
+
+// 在 jsBrowserDevelopmentWebpack 任务完成后自动执行复制
+tasks.named("jsBrowserDevelopmentWebpack").configure {
+    finalizedBy("copyToWebUiDev")
 }
 
 

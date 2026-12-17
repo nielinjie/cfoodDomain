@@ -12,6 +12,8 @@ object Names {
     const val OBJECT = "object"
     const val ORDER = "order"
     const val COUNTER = "counter"
+    const val GATE = "gate"
+    const val STORAGE = "storage"
     const val TABLE = "table"
     const val STOVE = "stove"
     const val WAITER = "waiter"

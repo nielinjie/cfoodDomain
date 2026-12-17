@@ -8,6 +8,7 @@ import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.carry.LoadAction
 import xyz.nietongxue.cfood.domain.carry.TransformToAction
 import xyz.nietongxue.cfood.domain.carry.UnloadAction
+import xyz.nietongxue.cfood.domain.facility.rangerToStorageAction
 import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.Movable
@@ -19,6 +20,7 @@ import xyz.nietongxue.cfood.domain.staff.LogisticTaskStateUpdate
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
+import xyz.nietongxue.cfood.domain.world.World
 
 /**
  * 物流能力
@@ -29,7 +31,8 @@ class LogisticAbility(
     val logisticService: LogisticService,
     val objectService: ObjectService,
     val locationService: LocationService,
-    val localMap: GameMap
+    val localMap: GameMap,
+    val world: World
 ) : Ability() {
 
     private fun LogisticUnloadTask.toActions(actor: Movable): List<Action> {
@@ -51,7 +54,8 @@ class LogisticAbility(
                 PathPlan.create(locationService.position(objLocation), locationService.position(this.dest), localMap)
             ),
             UnloadAction(this.dest),
-            LogisticTaskStateUpdate(this.id)
+            LogisticTaskStateUpdate(this.id),
+            rangerToStorageAction(this.dest, world = world)
         )
     }
 
@@ -85,6 +89,8 @@ class LogisticAbility(
                 this.accepter
             ),
             LogisticTaskStateUpdate(this.id)
+            ,
+            rangerToStorageAction(this.dest, world = world)
         )
     }
 

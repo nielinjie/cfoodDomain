@@ -2,6 +2,7 @@ package xyz.nietongxue.cfood.domain.customer
 
 import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.facility.HouseService
+import xyz.nietongxue.cfood.domain.facility.moveToGateAction
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.moveAction
@@ -98,7 +99,10 @@ class WaitAndEatAbility(val actor: Actor, val job: Job, val customer: Customer, 
                     action.nextTure().trace(actor.id, "吃 - $newPercent", eatingObject.id)
                 } else {
                     if (customer.state.hasAteAll(customer, world)) {
-                        changeTo(LeaveAction()).event(actor.id, "已吃完，开始离开")
+                        changeTo(moveToGateAction(), LeaveAction()).event(
+                            actor.id,
+                            "已吃完，开始离开"
+                        )
                     } else {
                         customer.state.setWaiting(world, customer)
                         action.keep().trace(actor.id, "等餐")
