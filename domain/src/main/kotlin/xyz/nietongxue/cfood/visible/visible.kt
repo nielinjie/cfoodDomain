@@ -61,7 +61,7 @@ class VisibleService(val world: World) {
             when (it) {
                 is Object -> world.productService.getById(it.productId)?.name ?: "(unknow object)"
                 is Staff -> it.name
-                is Customer -> "Customer: ${it.id}"
+                is Customer -> it.name
                 is Facility -> it.name
                 is Product -> it.name
                 is Order -> it.code

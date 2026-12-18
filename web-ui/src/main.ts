@@ -1,15 +1,19 @@
 // DomainJSModule 已经通过 index.html 中的 <script> 标签加载到全局对象
 // UMD 模块导出到 window["domain-js"].xyz
 
-import { onActionLog, setMinLogLevel, subscribeActionLogging, type LogLevelName } from './actionLogging'
-import { handleLogRecord, resetVisibleList } from './visibles'
-import { initWorldCanvas } from './worldCanvas'
+import {onActionLog, setMinLogLevel, subscribeActionLogging, type LogLevelName} from './actionLogging'
+import {handleLogRecord, resetVisibleList} from './visibles'
+import {initWorldCanvas} from './worldCanvas'
 
 interface DomainJsExport {
     xyz?: {
         nietongxue?: {
             cfood?: {
-                Story: any
+                domain?: {
+                    story?: {
+                        Story: any
+                    }
+                }
             }
         }
     }
@@ -17,7 +21,7 @@ interface DomainJsExport {
 
 // 全局变量
 const domainJsExport = (globalThis as any)['domain'] as DomainJsExport
-let storyF: any = domainJsExport.xyz?.nietongxue?.cfood?.Story
+let storyF: any = domainJsExport.xyz?.nietongxue?.cfood?.domain?.story?.Story
 let story: any = null
 let tickCount: number = 0
 let simulationInterval: ReturnType<typeof setInterval> | null = null

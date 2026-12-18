@@ -2,9 +2,9 @@
 // 使用方式：世界初始化完成后调用 subscribeActionLogging(story)
 
 // 日志级别，与 domain 侧 events.LogLevel 保持一致（按详细程度从低到高排列）
-export type LogLevelName = 'MUTTER' | 'TRACE' | 'EVENTS' | 'WORLD' | 'STORY'
+export type LogLevelName = 'MUTTER' | 'TRACE' | 'EVENTS' | 'SHOP' | 'STORY'
 
-const LOG_LEVEL_ORDER: LogLevelName[] = ['MUTTER', 'TRACE', 'EVENTS', 'WORLD', 'STORY']
+const LOG_LEVEL_ORDER: LogLevelName[] = ['MUTTER', 'TRACE', 'EVENTS', 'SHOP', 'STORY']
 
 export interface LogRecord {
     message: string

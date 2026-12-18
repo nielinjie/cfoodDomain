@@ -13,6 +13,8 @@ import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
 import xyz.nietongxue.cfood.domain.station.CheckOperationTaskAction
 import xyz.nietongxue.cfood.domain.station.OperationTaskStateUpdate
 import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.station.counterLocation
+import xyz.nietongxue.cfood.domain.station.counterStuffStr
 import xyz.nietongxue.cfood.domain.task.Task
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.world.World
@@ -181,7 +183,10 @@ class OperateAbility(
                         hasLocation.location,
                         mutableMapOf("orderId" to operation.orderId)
                     )
-                    logisticService.logisticTransformRequest(product.id, 1, world.getStation("counter")!!)
+                    logisticService.logisticTransformRequest(
+                        product.id, 1,
+                        world.stuffService.getStuff(counterStuffStr) as Station
+                    )
                     finish().event(actor.id, "工序执行完成", action.operation.id)
                 } else {
                     action.progress = progress

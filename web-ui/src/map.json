@@ -1,7 +1,7 @@
 {
   "facilities": [
     {
-      "name": "mainStove",
+      "name": "大灶",
       "type": "Stove",
       "location": {
         "x": 150,
@@ -14,7 +14,7 @@
       "ports": []
     },
     {
-      "name": "counter",
+      "name": "巨柜",
       "type": "Counter",
       "location": {
         "x": 100,
@@ -27,7 +27,7 @@
       "ports": []
     },
     {
-      "name": "table",
+      "name": "台子甲",
       "type": "Table",
       "location": {
         "x": 10,
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "name": "table2",
+      "name": "台子乙",
       "type": "Table",
       "location": {
         "x": 10,
@@ -65,7 +65,7 @@
       ]
     },
     {
-      "name": "storage",
+      "name": "子仓",
       "type": "Storage",
       "location": {
         "x": 100,
@@ -84,7 +84,7 @@
       ]
     },
     {
-      "name": "gate",
+      "name": "大门",
       "type": "Gate",
       "location": {
         "x": 0,

@@ -20,6 +20,7 @@ import xyz.nietongxue.cfood.domain.recipe.RecipeService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
 import xyz.nietongxue.cfood.domain.staff.StaffService
 import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.story.TimeLine
 
 
 var world: World? = null
@@ -27,7 +28,6 @@ var world: World? = null
 /**
  * World - 世界主类，整合所有服务
  */
-
 
 
 class World {
@@ -55,14 +55,12 @@ class World {
     val recipeService = RecipeService(this)
 
     var time: Time = Time(0)
+    val timeLine: TimeLine = TimeLine(this)
 
     init {
         world = this
     }
 
-    fun getStation(name: String): Station? {
-        return houseService.facilities.filterIsInstance<Station>().firstOrNull { it.name == name }
-    }
 
     /**
      * 获取设施列表（返回 JavaScript 数组）
@@ -90,6 +88,7 @@ class World {
         customerService.customers.forEach {
             (it.value as? Actor)?.tick()
         }
+        timeLine.atTime()
         time = time.next()
     }
 

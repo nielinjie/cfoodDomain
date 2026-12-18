@@ -22,7 +22,5 @@ class DeliverService(val world: World) : BaseTaskManager<DeliverTask>() {
     override val logger = getLogger<DeliverService>()
 
     val delivering = mutableMapOf<Id, DeliveringForOrder>()
-    fun setDeliveringForOrder(orderId: Id, customerId: Id, location: Location) {
-        delivering[orderId] = DeliveringForOrder(location, customerId)
-    }
+
 }

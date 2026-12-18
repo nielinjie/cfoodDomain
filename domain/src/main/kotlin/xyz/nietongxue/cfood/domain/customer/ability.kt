@@ -99,7 +99,7 @@ class WaitAndEatAbility(val actor: Actor, val job: Job, val customer: Customer, 
                     action.nextTure().trace(actor.id, "吃 - $newPercent", eatingObject.id)
                 } else {
                     if (customer.state.hasAteAll(customer, world)) {
-                        changeTo(moveToGateAction(), LeaveAction()).event(
+                        changeTo(ReleaseSeat(), moveToGateAction(), LeaveAction()).event(
                             actor.id,
                             "已吃完，开始离开"
                         )
@@ -119,11 +119,14 @@ class WaitAndEatAbility(val actor: Actor, val job: Job, val customer: Customer, 
 class LeaveAbility(val actor: Actor, val job: Job, val customer: Customer, val world: World) : Ability() {
     override fun act(action: Action, map: GameMap): DoAction {
         return when (action) {
-            is LeaveAction -> {
+            is ReleaseSeat -> {
                 world.houseService.unTakeSeat(customer.id)
-                logTrace(customer.id, "释放座位")
+                finish().event(customer.id, "释放座位")
+            }
+
+            is LeaveAction -> {
                 customer.state.inShop = false
-                finish().event(customer.id, "离开")
+                finish().shop(customer.id, "离开")
             }
 
             else -> notMe()

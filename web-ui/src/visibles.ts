@@ -4,7 +4,7 @@
 import type {LogRecord} from './actionLogging'
 
 // 级别顺序，与 actionLogging.ts / domain 侧 events.LogLevel 保持一致（按详细程度从低到高）
-const LOG_LEVEL_ORDER: string[] = ['MUTTER', 'TRACE', 'EVENTS', 'WORLD', 'STORY']
+const LOG_LEVEL_ORDER: string[] = ['MUTTER', 'TRACE', 'EVENTS', 'SHOP', 'STORY']
 
 // 只关心 TRACE 及以上的日志
 const MIN_LEVEL = 'TRACE'

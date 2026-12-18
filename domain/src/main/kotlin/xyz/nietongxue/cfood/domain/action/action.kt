@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.action
 
 import xyz.nietongxue.cfood.domain.base.Either
+import xyz.nietongxue.cfood.domain.base.NotMe
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.map.GameMap
@@ -46,7 +47,6 @@ sealed class ActionOperation {
     data class ListenLoop(val toActions: List<Action>, val listenAction: Action) : ActionOperation()
 }
 
-data object NotMe
 
 typealias DoAction = Either<NotMe, ActionResult>
 
@@ -216,6 +216,11 @@ fun DoAction.event(message: String): DoAction {
 
 fun DoAction.event(actor: String, message: String, vararg objs: String): DoAction {
     ActionLogging.event(actor, message, objs.toList())
+    return this
+}
+
+fun DoAction.shop(actor: String, message: String, vararg objs: String): DoAction {
+    ActionLogging.shop(actor, message, objs.toList())
     return this
 }
 

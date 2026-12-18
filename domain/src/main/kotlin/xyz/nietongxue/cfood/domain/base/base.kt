@@ -52,6 +52,7 @@ fun stuff(): Stuff = emptyMap()
  * 版本类
  */
 data class Version(val version: Int)
+data object NotMe
 
 
 /**

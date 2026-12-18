@@ -201,7 +201,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                         ports = facilityPorts,
                         world = this
                     ).also {
-                        ActionLogging.world(it.id, "存在", listOf())
+                        ActionLogging.shop(it.id, "存在", listOf())
                     }
                 )
             }
@@ -216,7 +216,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                         size = station.size,
                         ports = facilityPorts
                     ).also {
-                        ActionLogging.world(it.id, "存在", listOf())
+                        ActionLogging.shop(it.id, "存在", listOf())
                     }
                 )
             }
@@ -231,7 +231,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                         size = station.size,
                         ports = facilityPorts
                     ).also {
-                        ActionLogging.world(it.id, "存在", listOf())
+                        ActionLogging.shop(it.id, "存在", listOf())
                     }
                 )
             }
@@ -246,7 +246,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                         size = station.size,
                         ports = facilityPorts
                     ).also {
-                        ActionLogging.world(it.id, "存在", listOf())
+                        ActionLogging.shop(it.id, "存在", listOf())
                     }
                 )
             }
@@ -266,7 +266,7 @@ fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
                     world = this
                 )
                 employee.location = XY(staff.location.x, staff.location.y)
-                ActionLogging.world(employee.id, "存在", listOf())
+                ActionLogging.shop(employee.id, "存在", listOf())
                 staffService.staff.add(employee)
             }
 

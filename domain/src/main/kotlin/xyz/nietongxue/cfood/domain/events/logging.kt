@@ -12,7 +12,7 @@ enum class LogLevel {
     MUTTER,
     TRACE,
     EVENTS,
-    WORLD,
+    SHOP,
     STORY,
 }
 
@@ -125,9 +125,9 @@ object ActionLogging {
         console.info("[STORY] $json")
     }
 
-    fun world(actor: String, message: String, obj: List<String>) {
+    fun shop(actor: String, message: String, obj: List<String>) {
         val json = LogMessage(actor, message, obj).let { Json.encodeToString(it) }
-        val record = LogRecord(message = json, level = LogLevel.WORLD)
+        val record = LogRecord(message = json, level = LogLevel.SHOP)
         records.add(record)
         notify(record)
         console.info("[WORLD] $json")

@@ -106,5 +106,6 @@ class OrderRequestAction() : Action
 class WaitAndEatAction : Action //吃饭中，包括下单后的等待。
 
 class LeaveAction : Action
+class ReleaseSeat : Action
 
 
