@@ -48,6 +48,22 @@ const visibleItems = new Map<string, VisibleItem>()
 // id -> 对应的 DOM 行，避免每条日志都全量重绘
 const visibleRows = new Map<string, HTMLElement>()
 
+// 当前选中的 Visible id（地图点击选中后高亮对应行）
+let selectedVisibleId: string | null = null
+
+// 设置当前选中的 Visible（null 表示取消选中），并同步列表高亮
+export function setSelectedVisible(id: string | null): void {
+    if (selectedVisibleId === id) return
+    selectedVisibleId = id
+    visibleRows.forEach((row, rowId) => {
+        row.classList.toggle('selected', rowId === selectedVisibleId)
+    })
+    const selectedRow = selectedVisibleId ? visibleRows.get(selectedVisibleId) : null
+    if (selectedRow) {
+        selectedRow.scrollIntoView({block: 'nearest'})
+    }
+}
+
 // Visible 变化监听：图形画布等面板按与 Visible 列表相同的时机刷新
 export type VisibleChangeListener = (items: VisibleItem[]) => void
 const changeListeners: VisibleChangeListener[] = []
@@ -134,6 +150,7 @@ function fillRow(row: HTMLElement, item: VisibleItem): void {
 function createRow(item: VisibleItem): HTMLElement {
     const row = document.createElement('div')
     row.className = 'visible-item'
+    row.classList.toggle('selected', item.id === selectedVisibleId)
     row.title = item.id
 
     const textSpan = document.createElement('span')
@@ -163,6 +180,9 @@ function removeVisibleItem(id: string): void {
     if (row) {
         row.remove()
         visibleRows.delete(id)
+    }
+    if (selectedVisibleId === id) {
+        selectedVisibleId = null
     }
     updateCount()
     notifyVisibleChange()
@@ -202,6 +222,7 @@ function upsertVisibleItem(item: VisibleItem): void {
 export function resetVisibleList(): void {
     visibleItems.clear()
     visibleRows.clear()
+    selectedVisibleId = null
 
     const list = document.getElementById('visibleList')
     if (list) {

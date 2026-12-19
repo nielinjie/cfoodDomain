@@ -2,7 +2,7 @@
 // 刷新时机与 Visible 列表一致：世界重建 reset 时清空，Visible 新增/更新时重绘
 
 import Konva from 'konva'
-import { getVisibleItems, onVisibleChange, type VisibleItem } from './visibles'
+import { getVisibleItems, onVisibleChange, setSelectedVisible, type VisibleItem } from './visibles'
 
 // 世界坐标范围，与 web-ui/src/map.json 中 map.width / map.height 保持一致
 const WORLD_WIDTH = 200
@@ -21,6 +21,11 @@ const PROGRESS_BAR_GAP = 4
 const PROGRESS_BAR_TRACK = '#dee2e6'
 const PROGRESS_BAR_FILL = '#28a745'
 
+// 点击命中检测：容许多点几像素，方便点中较小物体
+const HIT_PADDING = 2
+// 连续点击同一位置时判定为“同一点”的像素阈值
+const CLICK_CYCLE_TOLERANCE = 6
+
 let stage: Konva.Stage | null = null
 let layer: Konva.Layer | null = null
 let container: HTMLElement | null = null
@@ -29,6 +34,12 @@ let resizeObserver: ResizeObserver | null = null
 // 最近一次的 Visible 快照
 let latestItems: VisibleItem[] = []
 let renderScheduled = false
+
+// 上次渲染使用的坐标变换，用于点击命中检测
+let lastTransform: { scale: number; offsetX: number; offsetY: number } | null = null
+
+// 同一点连续点击的轮流选中状态
+let lastClick: { x: number; y: number; ids: string[]; index: number } | null = null
 
 // 从 Visible.progress.values 中取进度百分比（0~100）
 // Kotlin/JS 的 Map 不是原生 JS Map，优先用 asJsReadonlyMapView() 转成可遍历视图
@@ -178,6 +189,7 @@ function render(): void {
 
     const { width, height } = stage.size()
     const { scale, offsetX, offsetY } = computeTransform(width, height)
+    lastTransform = {scale, offsetX, offsetY}
 
     // 世界边界框，便于判断物体所在范围
     layer.add(new Konva.Rect({
@@ -214,6 +226,55 @@ function scheduleRender(): void {
     })
 }
 
+// 命中检测：返回点击位置包含的所有物体（按绘制层级从上到下：小物体优先）
+function hitTestCandidates(x: number, y: number): VisibleItem[] {
+    if (!lastTransform) return []
+    const {scale, offsetX, offsetY} = lastTransform
+    const hits: VisibleItem[] = []
+
+    latestItems.forEach(item => {
+        if (item.existed === false || !item.geometry || !item.physics) return
+        const cx = offsetX + item.physics.x * scale
+        const cy = offsetY + item.physics.y * scale
+        const diameter = Math.max(MIN_SHAPE_PX, item.geometry.size * scale * SIZE_BOOST)
+        const radius = diameter / 2 + HIT_PADDING
+        const dx = x - cx
+        const dy = y - cy
+        const inShape = item.geometry.model === 'rectangle'
+            ? Math.abs(dx) <= radius && Math.abs(dy) <= radius
+            : dx * dx + dy * dy <= radius * radius
+        if (inShape) hits.push(item)
+    })
+
+    // 绘制时按尺寸从大到小排列（小物体在上层），命中列表同样按从小到大优先（最上层优先）
+    return hits.sort((a, b) => (a.geometry?.size ?? 0) - (b.geometry?.size ?? 0))
+}
+
+// 画布点击：选中命中的对象；同一点有多个对象时连续点击轮流选中；点空白处取消选中
+function handleStageClick(): void {
+    if (!stage) return
+    const pos = stage.getPointerPosition()
+    if (!pos) return
+
+    const candidates = hitTestCandidates(pos.x, pos.y)
+    if (candidates.length === 0) {
+        lastClick = null
+        setSelectedVisible(null)
+        return
+    }
+
+    const ids = candidates.map(item => item.id)
+    const sameSpot = lastClick !== null
+        && Math.hypot(pos.x - lastClick.x, pos.y - lastClick.y) <= CLICK_CYCLE_TOLERANCE
+        && lastClick.ids.join('|') === ids.join('|')
+
+    const index = sameSpot && lastClick
+        ? (lastClick.index + 1) % candidates.length
+        : 0
+    lastClick = {x: pos.x, y: pos.y, ids, index}
+    setSelectedVisible(ids[index])
+}
+
 function handleResize(): void {
     if (!stage) return
     const { width, height } = measure()
@@ -240,6 +301,9 @@ export function initWorldCanvas(): void {
 
     resizeObserver = new ResizeObserver(() => handleResize())
     resizeObserver.observe(el)
+
+    // 点击画布选中对象（同一位置多个对象时连续点击轮流选中）
+    stage.on('click tap', handleStageClick)
 
     // 刷新时机参照 Visible 列表：内容变化即重绘（reset 后快照为空，画布自然清空）
     latestItems = getVisibleItems()
