@@ -2,6 +2,8 @@
 // UMD 模块导出到 window["domain-js"].xyz
 
 import {onActionLog, setMinLogLevel, subscribeActionLogging, type LogLevelName} from './actionLogging'
+import {initRunControl} from './runControl'
+import {initCardsTimeline, refreshCardsTimeline} from './timeline'
 import {handleLogRecord, resetVisibleList} from './visibles'
 import {initWorldCanvas} from './worldCanvas'
 
@@ -24,8 +26,6 @@ const domainJsExport = (globalThis as any)['domain'] as DomainJsExport
 let storyF: any = domainJsExport.xyz?.nietongxue?.cfood?.domain?.story?.Story
 let story: any = null
 let tickCount: number = 0
-let simulationInterval: ReturnType<typeof setInterval> | null = null
-let isRunning: boolean = false
 
 // 把每条 Action 日志交给 Visible 列表面板：TRACE 及以上级别解析 actorId 后查询 visible
 onActionLog((record) => handleLogRecord(record, story))
@@ -38,14 +38,13 @@ document.addEventListener('DOMContentLoaded', () => {
 function initDemoPage(): void {
     // 初始化图形画布（刷新时机跟随 Visible 列表）
     initWorldCanvas()
+    // 初始化 Cards 时间轴面板
+    initCardsTimeline()
 
     // 获取页面元素
     const outputDiv = document.getElementById('output')
     const actionLogPanel = document.getElementById('actionLogPanel')
-    const startButton = document.getElementById('startBtn') as HTMLButtonElement
     const inputCustomerBtn = document.getElementById('inputCustomerBtn') as HTMLButtonElement
-    const statusDisplay = document.getElementById('status')
-    const tickCountDisplay = document.getElementById('tickCount')
 
     // Action Logging 工具按钮
     const scrollToBottomBtn = document.getElementById('scrollToBottomBtn')
@@ -78,67 +77,37 @@ function initDemoPage(): void {
         })
     }
 
-    // 绑定启动按钮
-    if (startButton) {
-        startButton.addEventListener('click', async (e: Event) => {
-            e.preventDefault()
-
-            if (simulationInterval) {
-                // 暂停仿真
-                clearInterval(simulationInterval)
-                simulationInterval = null
-                isRunning = false
-                addOutputLine(outputDiv, '⏸️  仿真已暂停')
-                updateStatus('已暂停')
-                startButton.textContent = '▶️ 启动'
-                return
-            }
+    // 初始化运行档位控制（运行/停止 + 正常/更快/最快档位 + 全局快捷键）
+    initRunControl({
+        prepare: async () => {
+            if (story) return true
 
             // 如果 world 未初始化，先初始化
-            if (!story) {
-                addOutputLine(outputDiv, '🔄 World 未初始化，正在自动初始化...')
-                try {
-                    await initializeWorld(outputDiv, actionLogPanel)
-                    addOutputLine(outputDiv, '✅ World 初始化完成')
-                } catch (error: any) {
-                    addOutputLine(outputDiv, `❌ 初始化失败: ${error.message}`)
-                    console.error('初始化错误:', error)
-                    return
-                }
+            addOutputLine(outputDiv, '🔄 World 未初始化，正在自动初始化...')
+            try {
+                await initializeWorld(outputDiv, actionLogPanel)
+                addOutputLine(outputDiv, '✅ World 初始化完成')
+                return true
+            } catch (error: any) {
+                addOutputLine(outputDiv, `❌ 初始化失败: ${error.message}`)
+                console.error('初始化错误:', error)
+                return false
             }
+        },
+        onTick: () => {
+            story.run()
+            tickCount++
+            refreshCardsTimeline(story)
 
-            // 启动仿真
-            isRunning = true
-
-            // 仿真启动后允许手动输入顾客
-            if (inputCustomerBtn) {
-                inputCustomerBtn.disabled = false
+            // 更新显示
+            const tickCountDisplay = document.getElementById('tickCount')
+            if (tickCountDisplay) {
+                tickCountDisplay.textContent = String(tickCount)
             }
-
-            addOutputLine(outputDiv, '🚀 启动仿真...')
-            updateStatus('运行中')
-
-            // 每 500ms 执行一次 tick（参考 simulation.ts）
-            simulationInterval = setInterval(() => {
-                try {
-                    story.run()
-                    tickCount++
-
-                    // 更新显示
-                    if (tickCountDisplay) {
-                        tickCountDisplay.textContent = String(tickCount)
-                    }
-                    // Action Logging 面板由 story.actionLoggingStream() 实时驱动，无需逐 tick 刷新
-                } catch (error: any) {
-                    console.error('Tick 错误:', error)
-                    addOutputLine(outputDiv, `❌ Tick 错误: ${error.message}`)
-                    stopSimulation()
-                }
-            }, 300)
-
-            startButton.textContent = '⏸️ 暂停'
-        })
-    }
+            // Action Logging 面板由 story.actionLoggingStream() 实时驱动，无需逐 tick 刷新
+        },
+        onLog: (message) => addOutputLine(outputDiv, message),
+    })
 
     // 绑定输入顾客按钮
     if (inputCustomerBtn) {
@@ -147,6 +116,7 @@ function initDemoPage(): void {
 
             try {
                 story.inputCustomer()
+                refreshCardsTimeline(story)
                 addOutputLine(outputDiv, '👤 已输入一位顾客')
             } catch (error: any) {
                 addOutputLine(outputDiv, `❌ 输入顾客失败: ${error.message}`)
@@ -197,6 +167,7 @@ async function initializeWorld(
 
     // 重建世界，旧的 Visible id 全部失效
     resetVisibleList()
+    refreshCardsTimeline(null)
 
     story = new storyF()
     story.start(mapJson, productsJson)
@@ -208,35 +179,7 @@ async function initializeWorld(
 
     // 订阅日志流：订阅时先补发历史记录，之后实时推送新记录
     void subscribeActionLogging(story)
-}
-
-function stopSimulation(): void {
-    if (simulationInterval) {
-        clearInterval(simulationInterval)
-        simulationInterval = null
-    }
-    isRunning = false
-
-    const startButton = document.getElementById('startBtn') as HTMLButtonElement
-    const inputCustomerBtn = document.getElementById('inputCustomerBtn') as HTMLButtonElement
-
-    if (startButton) {
-        startButton.disabled = false
-        startButton.textContent = '▶️ 启动'
-    }
-
-    if (inputCustomerBtn) {
-        inputCustomerBtn.disabled = true
-    }
-
-    updateStatus('已停止')
-}
-
-function updateStatus(status: string): void {
-    const statusDisplay = document.getElementById('status')
-    if (statusDisplay) {
-        statusDisplay.textContent = status
-    }
+    refreshCardsTimeline(story)
 }
 
 function addOutputLine(element: HTMLElement | null, text: string): void {

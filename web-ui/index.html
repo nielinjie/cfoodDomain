@@ -69,6 +69,104 @@
       display: block;
     }
     
+    .timeline-panel {
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 auto;
+    }
+    
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #dee2e6;
+      font-size: 0.72em;
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    .timeline-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .timeline-btn {
+      padding: 2px 8px;
+      font-size: 0.95em;
+      border-radius: 4px;
+    }
+    
+    .cards-timeline {
+      position: relative;
+      height: 118px;
+      overflow: hidden;
+    }
+    
+    .timeline-axis {
+      position: absolute;
+      top: 78px;
+      height: 2px;
+      background: linear-gradient(90deg, #6f42c1 0%, #adb5bd 100%);
+      border-radius: 1px;
+    }
+    
+    .timeline-tick {
+      position: absolute;
+      top: 72px;
+      width: 2px;
+      height: 14px;
+      background: #adb5bd;
+      transform: translateX(-50%);
+    }
+    
+    .timeline-tick-label {
+      position: absolute;
+      top: 88px;
+      transform: translateX(-50%);
+      font-size: 0.6em;
+      font-family: 'Courier New', monospace;
+      color: #6c757d;
+      white-space: nowrap;
+    }
+    
+    .timeline-card {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 140px;
+      padding: 3px 6px;
+      background: linear-gradient(135deg, #6f42c1 0%, #8e44ad 100%);
+      color: white;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(111, 66, 193, 0.35);
+      font-size: 0.64em;
+      line-height: 1.2;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    
+    .timeline-card-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .timeline-card-time {
+      flex: 0 0 auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      opacity: 0.85;
+    }
+    
     .sidebar {
       flex: 0.4 1 0;
       min-width: 0;
@@ -161,6 +259,7 @@
     
     .status-bar {
       padding: 6px;
+      margin-top: 6px;
       background: #f8f9fa;
       border-radius: 6px;
       display: flex;
@@ -222,10 +321,18 @@
       background: #dee2e6;
     }
     
-    .button-group {
+    .control-row {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
       margin-bottom: 6px;
+    }
+    
+    .control-separator {
+      color: #adb5bd;
+      font-size: 0.8em;
+      user-select: none;
     }
     
     button {
@@ -253,16 +360,49 @@
       cursor: not-allowed;
     }
     
-    #startBtn {
+    #runToggleBtn {
       background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
     }
     
-    #stopBtn {
+    #runToggleBtn.running {
       background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
     }
     
     #inputCustomerBtn {
       background: linear-gradient(135deg, #17a2b8 0%, #0d8fe0 100%);
+    }
+    
+    .gear-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .gear-label {
+      font-size: 0.68em;
+      color: #6c757d;
+    }
+    
+    .gear-btn {
+      padding: 4px 10px;
+      font-size: 0.68em;
+      border-radius: 6px;
+      background: #e9ecef;
+      color: #495057;
+    }
+    
+    .gear-btn.active {
+      background: linear-gradient(135deg, #6610f2 0%, #d63384 100%);
+      color: white;
+    }
+    
+    .gear-group.inactive .gear-btn {
+      opacity: 0.6;
+    }
+    
+    .gear-group.inactive .gear-btn.active {
+      opacity: 0.8;
     }
     
     #actionLogPanel {
@@ -279,6 +419,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      margin-top: 6px;
       margin-bottom: 4px;
     }
     
@@ -403,26 +544,56 @@
 <body>
   <div class="container">
     <div class="card">
-      <div class="button-group">
-        <button id="startBtn">▶️ 启动</button>
-        <button id="inputCustomerBtn" disabled>👤 输入顾客</button>
-      </div>
-      <div class="action-log-header">
-        <div class="action-log-tools">
-          <button id="scrollToBottomBtn" class="log-tool-btn" title="滚动到底部">⬇️</button>
-          <button id="scrollToTopBtn" class="log-tool-btn" title="滚动到顶部">⬆️</button>
-          <select id="logLevelFilter" class="log-level-filter" title="最低显示级别">
-            <option value="MUTTER">MUTTER</option>
-            <option value="TRACE">TRACE</option>
-            <option value="EVENTS" selected>EVENTS</option>
-            <option value="SHOP">SHOP</option>
-            <option value="STORY">STORY</option>
-          </select>
+      <div class="control-row">
+        <button id="runToggleBtn" title="运行/停止仿真（空格）">▶️ 运行</button>
+        <span class="control-separator" aria-hidden="true">|</span>
+        <div class="gear-group inactive" id="gearGroup">
+          <span class="gear-label">速度</span>
+          <button class="gear-btn active" data-gear="normal" title="正常速度运行（1）">正常</button>
+          <button class="gear-btn" data-gear="faster" title="更快速度运行（2）">更快</button>
+          <button class="gear-btn" data-gear="fastest" title="最快速度运行（3）">最快</button>
         </div>
       </div>
-      <div id="actionLogPanel"></div>
     </div>
-    
+  </div>
+  
+  <aside class="world-panel">
+    <div class="sidebar-header">
+      <span>🗺️ World</span>
+    </div>
+    <div id="worldCanvas" class="world-canvas"></div>
+    <div class="timeline-panel">
+      <div class="timeline-header">
+        <span>⏳ Cards Line</span>
+        <div class="timeline-header-actions">
+          <span id="cardCount" class="visible-count">0</span>
+          <button id="inputCustomerBtn" class="timeline-btn" disabled title="输入一位顾客">👤 输入顾客</button>
+        </div>
+      </div>
+      <div id="cardsTimeline" class="cards-timeline"></div>
+    </div>
+  </aside>
+  
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span>👁️ Visible</span>
+      <span id="visibleCount" class="visible-count">0</span>
+    </div>
+    <div id="visibleList" class="visible-list"></div>
+    <div class="action-log-header">
+      <div class="action-log-tools">
+        <button id="scrollToBottomBtn" class="log-tool-btn" title="滚动到底部">⬇️</button>
+        <button id="scrollToTopBtn" class="log-tool-btn" title="滚动到顶部">⬆️</button>
+        <select id="logLevelFilter" class="log-level-filter" title="最低显示级别">
+          <option value="MUTTER">MUTTER</option>
+          <option value="TRACE">TRACE</option>
+          <option value="EVENTS" selected>EVENTS</option>
+          <option value="SHOP">SHOP</option>
+          <option value="STORY">STORY</option>
+        </select>
+      </div>
+    </div>
+    <div id="actionLogPanel"></div>
     <div class="status-bar">
       <div class="status-info">
         <span>状态: <span id="status" class="status">未初始化</span></span>
@@ -435,21 +606,6 @@
       </div>
       <div id="output" class="output-panel collapsed"></div>
     </div>
-  </div>
-  
-  <aside class="world-panel">
-    <div class="sidebar-header">
-      <span>🗺️ World</span>
-    </div>
-    <div id="worldCanvas" class="world-canvas"></div>
-  </aside>
-  
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <span>👁️ Visible</span>
-      <span id="visibleCount" class="visible-count">0</span>
-    </div>
-    <div id="visibleList" class="visible-list"></div>
   </aside>
   
   <!-- 先加载 Kotlin/JS UMD 模块 -->

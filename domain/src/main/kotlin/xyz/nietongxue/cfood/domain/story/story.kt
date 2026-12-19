@@ -19,6 +19,7 @@ import xyz.nietongxue.cfood.domain.world.setupMap
 import xyz.nietongxue.cfood.domain.world.setupProducts
 import xyz.nietongxue.cfood.domain.world.world
 import xyz.nietongxue.cfood.visible.Visible
+import xyz.nietongxue.cfood.visible.VisibleInLine
 import xyz.nietongxue.cfood.visible.VisibleService
 
 @JsExport
@@ -59,24 +60,26 @@ class Story {
             val storageId = (stuffService.getStuff("$FACILITY:type:$STORAGE") as Storage).id
             objectService.inputByCode("TOMATO", 10, storageLocation)
             objectService.inputByCode("EGG", 10, storageLocation)
-            actionLogging.story(storageId, "原材料进入。", listOf())
+            actionLogging.shop(storageId, "原材料进入。", listOf())
         }
     }
 
 
     fun inputCustomer() {
-        with(world!!) {
-            val gateId = (stuffService.getStuff("$FACILITY:type:$GATE") as Gate).id
-            val customer = Mouth(
-
-                name = getNames().single(), world = this,
-                wish = ProductWish("TOMATO_EGG"),
-            )
-            customer.location = gateLocation
-            customer.state.inShop = true
-            this.customerService.add(customer)
-            ActionLogging.story(gateId, "顾客进入。", listOf(customer.id))
-        }
+//        with(world!!) {
+//            val gateId = (stuffService.getStuff("$FACILITY:type:$GATE") as Gate).id
+//            val customer = Mouth(
+//
+//                name = getNames().single(), world = this,
+//                wish = ProductWish("TOMATO_EGG"),
+//            )
+//            customer.location = gateLocation
+//            customer.state.inShop = true
+//            this.customerService.add(customer)
+//            ActionLogging.story(gateId, "顾客进入。", listOf(customer.id))
+//        }
+        val card = CustomerCard( getNames().single(), ProductWish("TOMATO_EGG"))
+        world!!.cardsService.push(card,20)
     }
 
     fun inputLikingCustomer() {
@@ -89,7 +92,7 @@ class Story {
             )
             customer.state.inShop = true
             this.customerService.add(customer)
-            ActionLogging.story(gateId, "顾客进入。", listOf(customer.id))
+            ActionLogging.shop(gateId, "顾客进入。", listOf(customer.id))
 
         }
     }
@@ -99,7 +102,7 @@ class Story {
         with(world!!) {
             val gateId = (stuffService.getStuff("$FACILITY:type:$GATE") as Gate).id
             recipeService.inputRecipe(recipeExample)
-            ActionLogging.story(gateId, "菜谱进入。", listOf())
+            ActionLogging.shop(gateId, "菜谱进入。", listOf())
         }
     }
 
@@ -116,5 +119,8 @@ class Story {
 
     fun visible(id: String): Visible? {
         return visibleService!!.visible(id)
+    }
+    fun cardsLine(): List<VisibleInLine> {
+        return visibleService!!.cardsLine()
     }
 }

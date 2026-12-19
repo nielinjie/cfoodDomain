@@ -2,6 +2,7 @@ package xyz.nietongxue.cfood.visible
 
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.HasId
+import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.customer.Customer
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.facility.Facility
@@ -13,6 +14,7 @@ import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.product.Product
 import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.story.Card
 import xyz.nietongxue.cfood.domain.task.Task
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.world.World
@@ -26,7 +28,7 @@ data class Geometry(val model: String, val pose: String, val size: Int)
 data class Biology(val red: Int, val blue: Int)
 
 @JsExport
-data class Progress(val values: Map<String,Int>)
+data class Progress(val values: Map<String, Int>)
 
 
 @JsExport
@@ -135,6 +137,7 @@ class VisibleService(val world: World) {
                     .toMap()
                 Progress(values)
             }
+
             else -> null
         }
     }
@@ -153,4 +156,19 @@ class VisibleService(val world: World) {
             }
         }
     }
+
+    fun cardVisible(card: Card): Visible {
+        return Visible(
+            card.id, card.description
+        )
+    }
+
+    fun cardsLine(): List<VisibleInLine> {
+        return world.cardsService.coming.cards.map {
+            VisibleInLine(cardVisible(it.card), (it.time - world.time.tick).toInt())
+        }
+    }
 }
+
+@JsExport
+data class VisibleInLine(val visible: Visible, val timePoint: Int)

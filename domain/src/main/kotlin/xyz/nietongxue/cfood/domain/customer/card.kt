@@ -18,6 +18,11 @@ import xyz.nietongxue.cfood.domain.world.World
 import kotlin.js.Json
 
 data class CustomerCard(val name: String, val wish: Wish, override val id: Id = v7()) : Card {
+    override val brief: String
+        get() = "顾客卡"
+    override val description: String
+        get() = "一个顾客来了 - $name"
+
     override fun apply(world: World): Any? {
         with(world) {
             val gateId = (stuffService.getStuff("$FACILITY:type:$GATE") as Gate).id
@@ -27,12 +32,13 @@ data class CustomerCard(val name: String, val wish: Wish, override val id: Id = 
                 /*
                 ProductWish("TOMATO_EGG"),
                  */
-                wish = wish
+                wish = ProductWish("TOMATO_EGG"),
+
             )
             customer.location = gateLocation
             customer.state.inShop = true
             this.customerService.add(customer)
-            ActionLogging.story(gateId, "顾客进入。", listOf(customer.id))
+            ActionLogging.shop(gateId, "顾客进入。", listOf(customer.id))
         }
         return null
     }

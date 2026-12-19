@@ -7,7 +7,6 @@ import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.HouseService
 import xyz.nietongxue.cfood.domain.location.LocationService
-import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.materials.BOMService
@@ -19,8 +18,8 @@ import xyz.nietongxue.cfood.domain.product.ProductService
 import xyz.nietongxue.cfood.domain.recipe.RecipeService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
 import xyz.nietongxue.cfood.domain.staff.StaffService
-import xyz.nietongxue.cfood.domain.station.Station
-import xyz.nietongxue.cfood.domain.story.TimeLine
+import xyz.nietongxue.cfood.domain.story.CardsService
+import xyz.nietongxue.cfood.domain.story.Coming
 
 
 var world: World? = null
@@ -53,9 +52,8 @@ class World {
     val customerService = CustomerService(this)
     val orderingService = OrderingService(this)
     val recipeService = RecipeService(this)
-
+    val cardsService = CardsService(this)
     var time: Time = Time(0)
-    val timeLine: TimeLine = TimeLine(this)
 
     init {
         world = this
@@ -88,7 +86,8 @@ class World {
         customerService.customers.forEach {
             (it.value as? Actor)?.tick()
         }
-        timeLine.atTime()
+        cardsService.tick()
+        cardsService.useInSlot()
         time = time.next()
     }
 

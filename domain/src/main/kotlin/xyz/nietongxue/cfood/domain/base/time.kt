@@ -1,6 +1,5 @@
 package xyz.nietongxue.cfood.domain.base
 
-
 data class Time(val tick: Long) {
     fun plusHours(hours: Int): Time {
         return this.plus(hours(hours))
@@ -18,7 +17,6 @@ data class Time(val tick: Long) {
         return Time(tick + duration.tick)
     }
 }
-
 data class Duration(val tick: Long) {
     operator fun plus(duration: Duration): Duration {
         return Duration(tick + duration.tick)

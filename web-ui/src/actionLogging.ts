@@ -131,14 +131,16 @@ function appendLogRecord(record: LogRecord): void {
     const actionLogPanel = document.getElementById('actionLogPanel')
     if (!actionLogPanel) return
 
-    // 检查用户是否正在查看历史日志（不在底部）
-    const isScrolledToBottom = actionLogPanel.scrollHeight - actionLogPanel.scrollTop <= actionLogPanel.clientHeight + 50
+    // 面板按从新到旧展示：最新的日志插到最上面
+    const wasAtTop = actionLogPanel.scrollTop <= 50
+    const prevScrollHeight = actionLogPanel.scrollHeight
+    actionLogPanel.insertBefore(createLogEntry(record), actionLogPanel.firstChild)
 
-    actionLogPanel.appendChild(createLogEntry(record))
-
-    // 只有当用户之前在底部时，才自动滚动到新底部
-    if (isScrolledToBottom) {
-        actionLogPanel.scrollTop = actionLogPanel.scrollHeight
+    // 用户停留在顶部时保持展示最新日志；正在翻阅旧日志时补偿插入高度，避免内容跳动
+    if (wasAtTop) {
+        actionLogPanel.scrollTop = 0
+    } else {
+        actionLogPanel.scrollTop += actionLogPanel.scrollHeight - prevScrollHeight
     }
 }
 
@@ -154,20 +156,17 @@ export function refreshActionLogPanel(): void {
 
     if (!actionLogPanel) return
 
-    // 检查用户是否正在查看历史日志（不在底部）
-    const isScrolledToBottom = actionLogPanel.scrollHeight - actionLogPanel.scrollTop <= actionLogPanel.clientHeight + 50
-
     actionLogPanel.innerHTML = ''
+    // 从新到旧渲染：最新的日志在最上面
     records
         .filter(isLevelVisible)
+        .reverse()
         .forEach(record => {
             actionLogPanel.appendChild(createLogEntry(record))
         })
 
-    // 只有当用户之前在底部时，才自动滚动到新底部
-    if (isScrolledToBottom) {
-        actionLogPanel.scrollTop = actionLogPanel.scrollHeight
-    }
+    // 重绘后展示最新的日志
+    actionLogPanel.scrollTop = 0
 }
 
 // 设置最低显示级别，并立即按新条件重绘面板

@@ -7,6 +7,8 @@ import xyz.nietongxue.cfood.domain.base.NotMe
 import xyz.nietongxue.cfood.domain.world.World
 
 interface Card {
+    val brief: String
+    val description : String
     fun apply(world: World): Any?
     val id: Id
 }
