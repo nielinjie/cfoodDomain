@@ -7,6 +7,7 @@ import xyz.nietongxue.cfood.domain.facility.Port
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.world.World
+import kotlin.math.min
 
 interface Wish
 
@@ -27,11 +28,13 @@ class LikingWish(val liking: Liking) : Wish
  *  5. wait for food
  *  6. eat
  */
-interface Customer : HasId, Movable, Fighting, Satisfy {
+interface Customer : HasId, Movable, Fighting {
     val name: String
     fun wish(): Wish
     val state: CustomerState
     var order: Order?
+    var satisfy: Satisfy
+    val maxWaiting: Int
 }
 
 
@@ -53,6 +56,14 @@ class CustomerHistory(
 
 ) {
     constructor(items: List<HistoryItem>) : this(items.toMutableList())
+
+    fun waitingTime(): Int {
+        return this.items.count { it is HistoryItem.Waiting }
+    }
+
+    fun ateTime(): Int {
+        return this.items.count { it is HistoryItem.Eating }
+    }
 }
 
 data class CustomerState(
@@ -83,6 +94,7 @@ data class CustomerState(
 
     fun setWaiting(world: World, customer: Customer) {
         history.items.add(HistoryItem.Waiting(world.time.tick))
+        setSatisfy(customer)
     }
 
     fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = 10): Int {
@@ -90,13 +102,22 @@ data class CustomerState(
             it - deltaPercent
         }.percent
         history.items.add(HistoryItem.Eating(obj, newPercent, world.time.tick))
-        return newPercent
+        setSatisfy(customer)
+        return newPercent //TODO 这里的 percent 是一个 obj 的百分比，而不是整个订单的百分比。
+    }
+
+    private fun setSatisfy(customer: Customer) {
+        val waitingScore = 100 - min((history.waitingTime() * 100 / customer.maxWaiting),100)  //等待得分，越等得久越小
+        val ateScore = history.ateTime() //吃饭得分，吃了，并且符合 wish，得分。越吃好越多。 TODO 吃饭得分主要由 wish 适配的程度来决定。
+        customer.satisfy = Satisfy(waitingScore + ateScore)
     }
 }
 
 interface Fighting
 
-interface Satisfy
+data class Satisfy(
+    var score: Int
+)
 
 class FindSeatAction : Action
 class TryTakeSeatAction(val port: Port) : Action

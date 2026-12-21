@@ -25,11 +25,13 @@ class TakeSeatAbility(
         return when (action) {
             is FindSeatAction -> {
                 val seat = houseService.findSeat(customer)
-                if (seat == null)
-                    action.keep().mutter(actor.id, "没有找到座位")
-                else {
+                if (seat == null) {
+                    customer.state.setWaiting(world, customer)
+                    action.keep().mutter(actor.id, "没有找到座位，等待")
+                } else {
                     val move = moveAction(customer.location, seat.location, world)
                     val seatDown = TryTakeSeatAction(seat)
+                    customer.state.setWaiting(world, customer)
                     changeTo(move, seatDown).trace(actor.id, "找到，将移动到座位")
                 }
             }
@@ -39,11 +41,14 @@ class TakeSeatAbility(
                 if (world.locationService.samePosition(action.port.location, customer.location)) {
                     if (houseService.seatAvailable(action.port)) {
                         houseService.takeSeat(action.port, customer.id)
+                        customer.state.setWaiting(world, customer)
                         changeTo(OrderRequestAction()).event(actor.id, "已落座，请求点餐")
                     } else {
+                        customer.state.setWaiting(world, customer)
                         changeTo(FindSeatAction()).trace(actor.id, "座位已被占用，重新找。")
                     }
                 } else {
+                    customer.state.setWaiting(world, customer)
                     insert(
                         moveAction(customer.location, action.port.location, world)
                     ).trace(actor.id, "将移动到座位")

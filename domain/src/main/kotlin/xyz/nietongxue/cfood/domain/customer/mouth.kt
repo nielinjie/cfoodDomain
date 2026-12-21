@@ -32,7 +32,9 @@ class Mouth(
     world: World,
     val wish: Wish,
     override var order: Order? = null,
-    override var state: CustomerState = CustomerState(CustomerHistory(emptyList()))
+    override var state: CustomerState = CustomerState(CustomerHistory(emptyList())),
+    override var satisfy: Satisfy = Satisfy(100),
+    override val maxWaiting: Int = 200
 ) : Customer, Actor(id, world) {
     override val jobs: List<Job> = listOf(
         CustomerJob(world, this)
@@ -63,7 +65,7 @@ class CustomerJob(
 
     override val abilities: List<Ability> =
         listOf(
-            MoveAbility(actor, this, world.objectService, world.locationService,world),
+            MoveAbility(actor, this, world.objectService, world.locationService, world),
             TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
             OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world),
             WaitAndEatAbility(actor, this, actor as Customer, world),

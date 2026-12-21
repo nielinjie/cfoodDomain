@@ -21,6 +21,11 @@ const PROGRESS_BAR_GAP = 4
 const PROGRESS_BAR_TRACK = '#dee2e6'
 const PROGRESS_BAR_FILL = '#28a745'
 
+// 生命/魔法条：样式参照进度条，叠放在进度条上方
+const LIFE_BAR_FILL = '#dc3545'
+const MANA_BAR_FILL = '#0d6efd'
+const BIOLOGY_BAR_GAP = 2
+
 // 点击命中检测：容许多点几像素，方便点中较小物体
 const HIT_PADDING = 2
 // 连续点击同一位置时判定为“同一点”的像素阈值
@@ -73,6 +78,38 @@ function extractProgressPercent(progress: any): number | null {
         result = result === null ? clamped : Math.max(result, clamped)
     }
     return result
+}
+
+// 读取生命/魔法值：null/undefined 或 100（满值）时不展示，其余限制在 0~100
+function extractBiologyValue(value: unknown): number | null {
+    if (value === null || value === undefined) return null
+    const num = Number(value)
+    if (!Number.isFinite(num)) return null
+    const clamped = Math.max(0, Math.min(100, num))
+    if (clamped === 100) return null
+    return clamped
+}
+
+// 在指定位置画一条百分比条（进度/生命/魔法通用）
+function addBar(group: Konva.Group, barX: number, barY: number, barWidth: number, percent: number, fill: string): void {
+    group.add(new Konva.Rect({
+        x: barX,
+        y: barY,
+        width: barWidth,
+        height: PROGRESS_BAR_HEIGHT,
+        fill: PROGRESS_BAR_TRACK,
+        cornerRadius: PROGRESS_BAR_HEIGHT / 2,
+    }))
+    if (percent > 0) {
+        group.add(new Konva.Rect({
+            x: barX,
+            y: barY,
+            width: barWidth * (percent / 100),
+            height: PROGRESS_BAR_HEIGHT,
+            fill,
+            cornerRadius: PROGRESS_BAR_HEIGHT / 2,
+        }))
+    }
 }
 
 // 形状配色：矩形（设施）与圆形（人/物）
@@ -140,30 +177,26 @@ function drawItem(item: VisibleItem, scale: number, offsetX: number, offsetY: nu
         }))
     }
 
-    // 进度条：位于物体上方
+    // 物体上方的条：从下往上依次为进度条（绿）、生命条（红）、魔法条（蓝）
+    const barWidth = Math.max(diameter, PROGRESS_BAR_MIN_WIDTH)
+    const barX = cx - barWidth / 2
+    let barY = cy - radius - PROGRESS_BAR_GAP - PROGRESS_BAR_HEIGHT
+
     const percent = extractProgressPercent(item.progress)
     if (percent !== null) {
-        const barWidth = Math.max(diameter, PROGRESS_BAR_MIN_WIDTH)
-        const barX = cx - barWidth / 2
-        const barY = cy - radius - PROGRESS_BAR_GAP - PROGRESS_BAR_HEIGHT
-        group.add(new Konva.Rect({
-            x: barX,
-            y: barY,
-            width: barWidth,
-            height: PROGRESS_BAR_HEIGHT,
-            fill: PROGRESS_BAR_TRACK,
-            cornerRadius: PROGRESS_BAR_HEIGHT / 2,
-        }))
-        if (percent > 0) {
-            group.add(new Konva.Rect({
-                x: barX,
-                y: barY,
-                width: barWidth * (percent / 100),
-                height: PROGRESS_BAR_HEIGHT,
-                fill: PROGRESS_BAR_FILL,
-                cornerRadius: PROGRESS_BAR_HEIGHT / 2,
-            }))
-        }
+        addBar(group, barX, barY, barWidth, percent, PROGRESS_BAR_FILL)
+        barY -= PROGRESS_BAR_HEIGHT + BIOLOGY_BAR_GAP
+    }
+
+    const life = extractBiologyValue(item.biology?.red)
+    if (life !== null) {
+        addBar(group, barX, barY, barWidth, life, LIFE_BAR_FILL)
+        barY -= PROGRESS_BAR_HEIGHT + BIOLOGY_BAR_GAP
+    }
+
+    const mana = extractBiologyValue(item.biology?.blue)
+    if (mana !== null) {
+        addBar(group, barX, barY, barWidth, mana, MANA_BAR_FILL)
     }
 
     group.add(new Konva.Text({

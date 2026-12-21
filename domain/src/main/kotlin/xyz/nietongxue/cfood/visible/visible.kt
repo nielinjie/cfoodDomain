@@ -111,7 +111,7 @@ class VisibleService(val world: World) {
     fun biology(stuff: Any?): Biology? {
         return when (stuff) {
             is Staff -> Biology(100, 100)
-            is Customer -> Biology(100, 100)
+            is Customer -> Biology(100, stuff.satisfy.score)
             is Facility -> Biology(100, 100)
             else -> null
         }
