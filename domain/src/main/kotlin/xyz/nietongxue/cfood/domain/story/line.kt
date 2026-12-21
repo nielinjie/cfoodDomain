@@ -24,7 +24,7 @@ class Coming(
 
     fun push(card: Card, time: Time) {
         cards.add(AtTime(time = time.tick, card = card))
-        ActionLogging.story(card.id,"卡片出现 - ${card.brief}",listOf())
+        ActionLogging.story(card.id, "卡片出现 - ${card.brief}", listOf())
     }
 }
 
@@ -45,7 +45,7 @@ class Slot(
  */
 class Package(
 ) {
-    var size: Int = 0
+    var capacity: Int = 0
     val cards: MutableList<Card> = mutableListOf()
     operator fun contains(card: Card): Boolean {
         return cards.map { it.id }.contains(card.id)
@@ -63,7 +63,7 @@ class CardsService(val world: World) {
         card.apply(world).also { result ->
             history.add(HistoryItem(world.time.tick, card, result))
             slot.cards.remove(card)
-            ActionLogging.story(card.id,"卡片使用 - ${card.brief}",listOf())
+            ActionLogging.story(card.id, "卡片使用 - ${card.brief}", listOf())
         }
     }
 
@@ -74,7 +74,7 @@ class CardsService(val world: World) {
         list.forEach {
             coming.cards.remove(it)
             pck.cards.add(it.card)
-            if (pck.cards.size > pck.size) {
+            if (pck.cards.size > pck.capacity) {
                 slot.cards.add(pck.cards.removeAt(pck.cards.size - 1))
             }
         }

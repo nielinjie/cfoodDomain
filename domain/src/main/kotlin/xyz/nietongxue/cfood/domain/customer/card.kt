@@ -27,13 +27,8 @@ data class CustomerCard(val name: String, val wish: Wish, override val id: Id = 
         with(world) {
             val gateId = (stuffService.getStuff("$FACILITY:type:$GATE") as Gate).id
             val customer = Mouth(
-
                 name = name, world = this,
-                /*
-                ProductWish("TOMATO_EGG"),
-                 */
-                wish = ProductWish("TOMATO_EGG"),
-
+                wish = wish,
             )
             customer.location = gateLocation
             customer.state.inShop = true

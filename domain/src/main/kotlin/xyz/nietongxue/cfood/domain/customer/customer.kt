@@ -6,6 +6,7 @@ import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.facility.Port
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.order.Order
+import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.World
 import kotlin.math.min
 
@@ -97,7 +98,7 @@ data class CustomerState(
         setSatisfy(customer)
     }
 
-    fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = 10): Int {
+    fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = Balance.Custom.Mouth.eatSpeed): Int {
         val newPercent = world.objectService.partlyConsume(obj, customer.id) {
             it - deltaPercent
         }.percent

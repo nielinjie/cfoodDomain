@@ -12,6 +12,7 @@ import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.order.WishOrder
+import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.World
 
 
@@ -34,7 +35,7 @@ class Mouth(
     override var order: Order? = null,
     override var state: CustomerState = CustomerState(CustomerHistory(emptyList())),
     override var satisfy: Satisfy = Satisfy(100),
-    override val maxWaiting: Int = 200
+    override val maxWaiting: Int = Balance.Custom.Mouth.maxWait
 ) : Customer, Actor(id, world) {
     override val jobs: List<Job> = listOf(
         CustomerJob(world, this)
