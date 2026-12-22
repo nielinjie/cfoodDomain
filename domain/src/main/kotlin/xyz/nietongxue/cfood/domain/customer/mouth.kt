@@ -6,21 +6,30 @@ import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
+import xyz.nietongxue.cfood.domain.facility.moveToGateAction
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
 import xyz.nietongxue.cfood.domain.order.Order
-import xyz.nietongxue.cfood.domain.order.WishOrder
 import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.World
 
+
 /**
- * 顾客的区别
- * 1. 耐心行为：
- * 1.1. 耐心型：满意度到底后：继续等待。
- * 1.2. 沉默型：满意度到底后：离开。
- * 1.3. 暴躁型：满意度到底后：破坏。
+ * 行为类型
+ * 	耐心
+ * 		一直等待
+ * 			始终无法被满足
+ * 	沉默
+ * 		离开
+ * 			产品无法被派送
+ * 	暴躁
+ * 		破坏
+ * 			更多行为
+ * 耐心 - patience
+ * 沉默 - silence
+ * 暴躁 - irritability
  */
 
 /**
@@ -42,11 +51,33 @@ class Mouth(
     override var order: Order? = null,
     override var state: CustomerState = CustomerState(CustomerHistory(emptyList())),
     override var satisfy: Satisfy = Satisfy(100),
-    override val maxWaiting: Int = Balance.Custom.Mouth.MaxWait
+    override val maxWaiting: Int = Balance.Custom.Mouth.MaxWait,
+    val character: String = "patience"// patience, silence, irritability
 ) : Customer, Actor(id, world) {
-    override val jobs: List<Job> = listOf(
-        CustomerJob(world, this)
-    )
+    override val jobs: List<Job> = when (character) {
+        "patience" -> listOf(
+            PatienceJob(world, this)
+        )
+
+        "silence" -> listOf(
+            ImpatientJob(
+                world, this, listOf(
+                    ReleaseSeat(), moveToGateAction(), LeaveAction()
+                )
+            )
+        )
+
+        "irritability" -> listOf(
+            ImpatientJob(
+                world, this, listOf(
+                    //TODO Smash Actions
+                )
+            ),
+            SmashJob(world, this)
+        )
+
+        else -> error("Unknown character: $character")
+    }
 
     init {
         initQueue()
@@ -62,11 +93,11 @@ class Mouth(
 
 }
 
-class CustomerJob(
+class PatienceJob(
     val world: World,
     val actor: Actor
 ) : Job {
-    override val name: String = "customer"
+    override val name: String = "patience"
 
     override val initActions: List<Action> = listOf(FindSeatAction())
 
@@ -81,5 +112,44 @@ class CustomerJob(
         )
 
 
+}
+
+class ImpatientJob(
+    val world: World,
+    val actor: Actor,
+    val whenPatienceZero: List<Action> = emptyList()
+) : Job {
+    override val name: String = "impatient"
+
+    override val initActions: List<Action> = listOf(FindSeatAction())
+
+
+    override val abilities: List<Ability> =
+        listOf(
+            MoveAbility(actor, this, world.objectService, world.locationService, world),
+            TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
+            OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world),
+            WaitAndEatAbility(actor, this, actor as Customer, world),
+            LeaveAbility(actor, this, actor as Customer, world)
+        )
+
+
+}
+
+//smash
+class SmashJob(
+    val world: World,
+    val actor: Actor
+) : Job {
+    override val name: String = "smash"
+    override val initActions: List<Action> = listOf(FindSeatAction())
+    override val abilities: List<Ability> =
+        listOf(
+            MoveAbility(actor, this, world.objectService, world.locationService, world),
+            TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
+            OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world),
+            WaitAndEatAbility(actor, this, actor as Customer, world),
+            LeaveAbility(actor, this, actor as Customer, world)
+        )
 }
 

@@ -4,7 +4,6 @@ import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.carry.TransformFromAction
 import xyz.nietongxue.cfood.domain.carry.TransformToAction
 import xyz.nietongxue.cfood.domain.location.Relative
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.moveAction
@@ -51,10 +50,7 @@ class DeliverTaskHandleAbility(
     val taskHandle: TaskHandle<DeliverTask>,
     val deliverService: DeliverService
 ) : Ability() {
-    override fun act(
-        action: Action,
-        map: GameMap
-    ): DoAction {
+    override fun act(action: Action): DoAction {
 
         return when (action) {
             is DeliverTaskStateUpdate -> {

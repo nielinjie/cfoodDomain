@@ -5,7 +5,6 @@ import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.obj.Object
 import xyz.nietongxue.cfood.domain.obj.ObjectService
@@ -72,7 +71,7 @@ class OperateTaskHandleAbility(
         )
     }
 
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
 
 
@@ -133,7 +132,7 @@ class OperateAbility(
         )
     }
 
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
             // 处理操作本身的能力
             is RequestInputAction -> {

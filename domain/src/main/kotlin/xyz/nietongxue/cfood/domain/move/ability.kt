@@ -11,7 +11,6 @@ import xyz.nietongxue.cfood.domain.carry.Carriable
 import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.location.XY
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -30,7 +29,7 @@ class MoveAbility(
     Ability() {
 
 
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return if (actor is Movable) {
             when (action) {
                 is MoveAction -> {

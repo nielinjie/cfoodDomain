@@ -5,7 +5,6 @@ import xyz.nietongxue.cfood.domain.customer.CustomerService
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.deliver.DeliveringForOrder
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.moveAction
@@ -27,7 +26,7 @@ class CheckOrderAbility(
     val job: Job,
     val objectService: ObjectService, val orderService: OrderService, val deliverService: DeliverService
 ) : Ability() {
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
             is CheckOrderAction -> {
                 val inputs = objectService.getByOwner(actor.id)
@@ -82,10 +81,7 @@ class OrderingAbility(
     val orchestrateService: OrchestrateService,
     val world: World
 ) : Ability() {
-    override fun act(
-        action: Action,
-        map: GameMap
-    ): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
             is OrderingTaskStateUpdate -> {
                 if (taskHandle.task == null) error("no task")

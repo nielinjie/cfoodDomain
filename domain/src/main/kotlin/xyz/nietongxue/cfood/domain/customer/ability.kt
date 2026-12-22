@@ -3,7 +3,6 @@ package xyz.nietongxue.cfood.domain.customer
 import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.facility.HouseService
 import xyz.nietongxue.cfood.domain.facility.moveToGateAction
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.moveAction
 import xyz.nietongxue.cfood.domain.obj.Object
@@ -21,7 +20,7 @@ class TakeSeatAbility(
     val world: World
 ) :
     Ability() {
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
             is FindSeatAction -> {
                 val seat = houseService.findSeat(customer)
@@ -69,10 +68,7 @@ class OrderRequestAbility(
     val orderingService: OrderingService,
     val world: World
 ) : Ability() {
-    override fun act(
-        action: Action,
-        map: GameMap
-    ): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
             is OrderRequestAction -> {
                 orderingService.request(OrderingTask(actor.id, (actor as HasLocation).location))
@@ -85,10 +81,7 @@ class OrderRequestAbility(
 }
 
 class WaitAndEatAbility(val actor: Actor, val job: Job, val customer: Customer, val world: World) : Ability() {
-    override fun act(
-        action: Action,
-        map: GameMap
-    ): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
             is WaitAndEatAction -> {
                 val inputting: List<Object> = world.objectService.getByOwner(actor.id)
@@ -122,7 +115,7 @@ class WaitAndEatAbility(val actor: Actor, val job: Job, val customer: Customer, 
 }
 
 class LeaveAbility(val actor: Actor, val job: Job, val customer: Customer, val world: World) : Ability() {
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return when (action) {
             is ReleaseSeat -> {
                 world.houseService.unTakeSeat(customer.id)

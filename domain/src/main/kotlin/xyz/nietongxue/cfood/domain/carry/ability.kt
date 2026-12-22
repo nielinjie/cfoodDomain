@@ -7,7 +7,6 @@ import xyz.nietongxue.cfood.domain.action.DoAction
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.action.event
 import xyz.nietongxue.cfood.domain.location.LocationService
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 
@@ -17,7 +16,7 @@ import xyz.nietongxue.cfood.domain.obj.ObjectService
 class CarryAbility(val actor: Actor, val job: Job, val objectService: ObjectService, val locationService: LocationService) :
     Ability() {
 
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return if (actor is Movable && actor is Carriable) {
             when (action) {
                 is LoadAction -> {

@@ -4,7 +4,6 @@ import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.NotMe
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.logging.getLogger
-import xyz.nietongxue.cfood.domain.map.GameMap
 import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -65,7 +64,7 @@ abstract class Ability {
     /**
      * 执行动作
      */
-    abstract fun act(action: Action, map: GameMap): DoAction
+    abstract fun act(action: Action): DoAction
 
 
     protected fun logEvent(actor: String, message: String, vararg objs: String) {
@@ -163,8 +162,8 @@ abstract class Actor(
 
     fun tick() {
         val act = current() ?: return
-        val map = world.localMap ?: return
-        this.doOneAction(act, map)?.also { result ->
+        world.localMap ?: return
+        this.doOneAction(act)?.also { result ->
             result.effects.forEach { effect ->
                 when (effect) {
                     is ActionOperation.Consume -> queue.removeFirstOrNull()
@@ -193,9 +192,9 @@ abstract class Actor(
         }
     }
 
-    fun doOneAction(action: Action, map: GameMap): ActionResult {
+    fun doOneAction(action: Action): ActionResult {
         for (worker in abilities()) {
-            when (val result = worker.act(action, map)) {
+            when (val result = worker.act(action)) {
                 is Either.Left<*, *> -> continue
                 is Either.Right<*, *> -> return result.value as ActionResult
             }

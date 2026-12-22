@@ -94,7 +94,7 @@ class LogisticAbility(
         )
     }
 
-    override fun act(action: Action, map: GameMap): DoAction {
+    override fun act(action: Action): DoAction {
         return if (job is TaskHandle<*>) {
             when (action) {
                 is LogisticTaskStateUpdate -> {
