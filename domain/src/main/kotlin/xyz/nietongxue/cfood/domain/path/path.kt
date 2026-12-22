@@ -70,10 +70,18 @@ internal open class PathNode(val x: Int, val y: Int) : Comparable<PathNode> {
  * A* 路径查找器
  */
 class PathFinder(val map: GameMap, val config: Config = Config()) {
+    /** 路径缓存，键为起点和终点 */
+    private val pathCache = mutableMapOf<Pair<Position, Position>, List<Position>>()
 
     fun findPath(start: Position, end: Position): List<Position> {
-        return findPath(start.x, start.y, end.x, end.y).map { Point(it.x, it.y) }
-            .map { Position(it.x, it.y) }
+        return pathCache.getOrPut(start to end) {
+            findPath(start.x, start.y, end.x, end.y).map { Point(it.x, it.y) }
+                .map { Position(it.x, it.y) }
+        }
+    }
+
+    fun pathDistance(start: Position, end: Position): Int {
+        return findPath(start, end).size
     }
 
     fun findPath(startX: Int, startY: Int, endX: Int, endY: Int): List<Point> {

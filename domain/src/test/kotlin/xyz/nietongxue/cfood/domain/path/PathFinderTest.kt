@@ -232,4 +232,52 @@ class PathFinderTest {
         println("  路径长度: ${pathEuclidean.size}")
         assertTrue(pathEuclidean.isNotEmpty(), "欧几里得距离应该能找到路径")
     }
+
+    /**
+     * 测试9：同一 PathFinder 实例对相同起终点的重复寻路应命中缓存，不再访问地图
+     */
+    @Test
+    fun testPathCachedOnSameInstance() {
+        var walkableChecks = 0
+        val countingMap = object : GameMap {
+            override val width: Int = 10
+            override val height: Int = 10
+
+            override fun isWalkable(x: Int, y: Int): Boolean {
+                walkableChecks++
+                return x in 0 until width && y in 0 until height
+            }
+        }
+
+        val start = Position(0, 0)
+        val end = Position(5, 5)
+        val pathFinder = PathFinder(countingMap)
+
+        val first = pathFinder.findPath(start, end)
+        val checksAfterFirst = walkableChecks
+        assertTrue(checksAfterFirst > 0, "首次寻路应该访问地图")
+
+        val second = pathFinder.findPath(start, end)
+        assertEquals(checksAfterFirst, walkableChecks, "第二次寻路应命中缓存，不再访问地图")
+        assertEquals(first, second, "缓存结果应与首次寻路一致")
+
+        assertEquals(first.size, pathFinder.pathDistance(start, end))
+        assertEquals(checksAfterFirst, walkableChecks, "pathDistance 应复用缓存")
+    }
+
+    /**
+     * 测试10：不同 PathFinder 实例的缓存互不干扰
+     */
+    @Test
+    fun testCacheSeparatedBetweenInstances() {
+        val map = SimpleMap(10, 10)
+        val start = Position(0, 0)
+        val end = Position(3, 3)
+
+        val straightPath = PathFinder(map, Config().apply { allowDiagonal = false }).findPath(start, end)
+        val diagonalPath = PathFinder(map, Config().apply { allowDiagonal = true }).findPath(start, end)
+
+        assertEquals(7, straightPath.size, "不允许斜角时应该走直角路径")
+        assertTrue(diagonalPath.size <= 4, "允许斜角时路径应该更短")
+    }
 }

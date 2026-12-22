@@ -100,6 +100,9 @@ class HouseService {
             !seats.containsKey(port)
         }
     }
+    fun findFacility(hasLocation: HasLocation): Facility? {
+        return facilities.find { it.location == hasLocation.location }
+    }
 
     fun seatAvailable(port: Port): Boolean {
         return !seats.containsKey(port)

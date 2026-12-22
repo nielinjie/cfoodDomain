@@ -114,6 +114,7 @@ class PathPlan(val positions: List<Position>) {
 /**
  * 移动动作
  * @arg priority 是否优先执行，如果为 false，就是晃荡。
+ * @arg pathPlan 可以为空，此时 moveAbilty 执行中自己规划路径
  */
 data class MoveAction(val dest: Location, var plan: PathPlan, val priority: Boolean = true) : Action
 
@@ -130,7 +131,6 @@ fun lazyFindingMoveAction(to: Location, priority: Boolean = true): MoveAction {
 /**
  * 具有位置的接口
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 interface HasLocation {
     val location: Location
