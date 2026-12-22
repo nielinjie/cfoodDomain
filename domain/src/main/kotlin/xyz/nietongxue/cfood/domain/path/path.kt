@@ -71,6 +71,8 @@ internal open class PathNode(val x: Int, val y: Int) : Comparable<PathNode> {
  */
 class PathFinder(val map: GameMap, val config: Config = Config()) {
     /** 路径缓存，键为起点和终点 */
+    //TODO，家具变化的时候，缓存需要清空
+    //TODO，很多地方 new PathFinder，需要搞成是world 单例的。
     private val pathCache = mutableMapOf<Pair<Position, Position>, List<Position>>()
 
     fun findPath(start: Position, end: Position): List<Position> {

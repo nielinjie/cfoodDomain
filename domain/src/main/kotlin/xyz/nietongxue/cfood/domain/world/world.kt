@@ -43,7 +43,7 @@ class World {
     val objectService: ObjectService = ObjectService(productService)
     val logisticService: LogisticService = LogisticService()
     val staffService: StaffService = StaffService()
-    val houseService: HouseService = HouseService()
+    val houseService: HouseService = HouseService(this)
     var localMap: GameMap? = null  // @JsExport 会自动保持属性名
     val actionLogging: ActionLogging = ActionLogging  // 暴露 ActionLogging
     val stuffService = StuffService(this)

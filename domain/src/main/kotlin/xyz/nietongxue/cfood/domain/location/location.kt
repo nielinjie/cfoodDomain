@@ -3,6 +3,7 @@ package xyz.nietongxue.cfood.domain.location
 import kotlinx.serialization.Serializable
 import xyz.nietongxue.cfood.domain.base.JsInterop
 import xyz.nietongxue.cfood.domain.move.HasLocation
+import xyz.nietongxue.cfood.domain.path.PathFinder
 import xyz.nietongxue.cfood.domain.world.StuffStr
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -50,6 +51,7 @@ interface Location {
 }
 
 class LocationService(val world: World) {
+    val pathFinder = PathFinder(world.localMap!!)
     fun getByStuff(stuff: StuffStr): Position {
         return (world.stuffService.getStuff(stuff) as? HasLocation)?.let {
             this.position(it.location)
@@ -70,5 +72,9 @@ class LocationService(val world: World) {
 
     fun samePosition(location1: Location, location2: Location): Boolean {
         return position(location1) == position(location2)
+    }
+
+    fun distance(location1: Location, location2: Location): Int {
+        return pathFinder.pathDistance(position(location1), position(location2))
     }
 }

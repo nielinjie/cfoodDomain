@@ -13,6 +13,7 @@ import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.station.Station
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.StuffStr
+import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.facilityAndId
 
 /**
@@ -63,7 +64,7 @@ data class Port(
  * 房屋服务 - 管理设施
  */
 
-class HouseService {
+class HouseService(val world: World) {
     fun getFacility(id: Id): Facility? {
         return facilities.find { it.id == id }
     }
@@ -93,15 +94,20 @@ class HouseService {
 
     fun findSeat(
         hasLocation: HasLocation,
-        strategy: SeatFindingStrategy = SeatFindingStrategy.RandomSeatFindingStrategy
+        strategy: FindingStrategy = FindingStrategy.First
     ): Port? {
         // 简化实现：找到第一个空闲的端口
         return facilities.filterIsInstance<Table>().flatMap { it.ports }.firstOrNull { port ->
             !seats.containsKey(port)
         }
     }
-    fun findFacility(hasLocation: HasLocation): Facility? {
-        return facilities.find { it.location == hasLocation.location }
+
+    fun findFacility(
+        hasLocation: HasLocation,
+        findingStrategy: FindingStrategy = FindingStrategy.Nearest
+    ): Facility? {
+        return facilities.filter { TODO("health check") }
+            .minByOrNull { world.locationService.distance(hasLocation.location, it.location) }
     }
 
     fun seatAvailable(port: Port): Boolean {
@@ -128,7 +134,7 @@ class HouseService {
 /**
  * 找座位策略
  */
-sealed class SeatFindingStrategy {
-    object RandomSeatFindingStrategy : SeatFindingStrategy()
-    object NearestSeatFindingStrategy : SeatFindingStrategy()
+sealed class FindingStrategy {
+    object First : FindingStrategy()
+    object Nearest : FindingStrategy()
 }
