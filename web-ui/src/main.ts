@@ -171,11 +171,7 @@ async function initializeWorld(
 
     story = new storyF()
     story.start(mapJson, productsJson)
-    story.inputStaff()
 
-
-    story.inputMaterial()
-    story.inputRecipe()
 
     // 订阅日志流：订阅时先补发历史记录，之后实时推送新记录
     void subscribeActionLogging(story)

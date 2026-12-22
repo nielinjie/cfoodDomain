@@ -14,8 +14,10 @@ const LANE_COUNT = 2
 const LANE_BASE_BOTTOM = 46
 const LANE_SPACING = 26
 const MIN_AXIS_MAX = 20
+// 横轴最多显示到 200 tick，超出范围的卡片会被夹到轴的最右端
+const MAX_AXIS_MAX = 200
 
-const TICK_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+const TICK_STEPS = [1, 2, 5, 10, 20, 50, 100, 200]
 
 let container: HTMLElement | null = null
 let resizeObserver: ResizeObserver | null = null
@@ -39,17 +41,17 @@ function toJsArray(list: any): any[] {
     return []
 }
 
-// 根据最远时间点选择刻度步长与轴范围（最多约 5 段）
+// 根据最远时间点选择刻度步长与轴范围（最多约 5 段，且轴范围不超过 MAX_AXIS_MAX）
 function computeScale(maxTimePoint: number): { axisMax: number; step: number } {
-    const target = Math.max(MIN_AXIS_MAX, maxTimePoint)
-    let step = TICK_STEPS[TICK_STEPS.length - 1] * 2
+    const target = Math.min(MAX_AXIS_MAX, Math.max(MIN_AXIS_MAX, maxTimePoint))
+    let step = TICK_STEPS[TICK_STEPS.length - 1]
     for (const candidate of TICK_STEPS) {
         if (target / candidate <= 5) {
             step = candidate
             break
         }
     }
-    const axisMax = Math.max(step, Math.ceil(target / step) * step)
+    const axisMax = Math.min(MAX_AXIS_MAX, Math.max(step, Math.ceil(target / step) * step))
     return { axisMax, step }
 }
 
@@ -109,13 +111,15 @@ function render(): void {
         container.appendChild(label)
     }
 
-    // 卡片：按时间点定位，时间相近的卡片分到不同层避免重叠
+    // 卡片：按时间点定位，时间相近的卡片分到不同层避免重叠；超出横轴范围的不显示
     const sorted = latestCards.slice().sort((a, b) => a.timePoint - b.timePoint)
     const laneLastX: number[] = new Array(LANE_COUNT).fill(-Infinity)
     const minX = Math.min(CARD_HALF_WIDTH, width / 2)
     const maxX = Math.max(minX, width - CARD_HALF_WIDTH)
 
     sorted.forEach(card => {
+        if (card.timePoint > axisMax) return
+
         const x = Math.min(Math.max(xOf(card.timePoint), minX), maxX)
 
         let lane = 0
@@ -147,7 +151,7 @@ function scheduleRender(): void {
 function updateCount(): void {
     const countDisplay = document.getElementById('cardCount')
     if (countDisplay) {
-        countDisplay.textContent = String(latestCards.length)
+        countDisplay.textContent = String(latestCards.filter(card => card.timePoint <= MAX_AXIS_MAX).length)
     }
 }
 

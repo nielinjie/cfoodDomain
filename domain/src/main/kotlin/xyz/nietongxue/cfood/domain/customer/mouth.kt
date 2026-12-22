@@ -35,7 +35,7 @@ class Mouth(
     override var order: Order? = null,
     override var state: CustomerState = CustomerState(CustomerHistory(emptyList())),
     override var satisfy: Satisfy = Satisfy(100),
-    override val maxWaiting: Int = Balance.Custom.Mouth.maxWait
+    override val maxWaiting: Int = Balance.Custom.Mouth.MaxWait
 ) : Customer, Actor(id, world) {
     override val jobs: List<Job> = listOf(
         CustomerJob(world, this)

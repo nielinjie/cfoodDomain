@@ -17,7 +17,7 @@ import xyz.nietongxue.cfood.visible.Visible
 import xyz.nietongxue.cfood.visible.VisibleInLine
 import xyz.nietongxue.cfood.visible.VisibleService
 
-private const val CARD_RELATIVE_TIME = 20
+private const val CARD_RELATIVE_TIME = 20L
 
 @JsExport
 val story = Story()
@@ -29,6 +29,7 @@ class Story {
         World()
         world!!.setupMap(mapJson)
         world!!.setupProducts(productsJson)
+        world!!.cardsService.schedule()
         visibleService = VisibleService(world!!)
     }
 
@@ -36,38 +37,8 @@ class Story {
         world!!.tick()
     }
 
-    fun inputStaff() {
-        val card = StaffCard(getStaffName().single())
-        world!!.cardsService.push(card, CARD_RELATIVE_TIME)
-    }
-
-    fun inputMaterial() {
-        val card = MaterialCard(
-            listOf(
-                MaterialEntry("TOMATO", 10),
-                MaterialEntry("EGG", 10),
-            )
-        )
-        world!!.cardsService.push(card, CARD_RELATIVE_TIME)
-    }
-
-
     fun inputCustomer() {
         val card = CustomerCard(getNames().single(), ProductWish("TOMATO_EGG"))
-        world!!.cardsService.push(card, CARD_RELATIVE_TIME)
-    }
-
-    fun inputLikingCustomer() {
-        val card = CustomerCard(
-            "SWEET",
-            LikingWish(Liking(LikingValue.of(LikingDimensions.SWEET, 0.9f)))
-        )
-        world!!.cardsService.push(card, CARD_RELATIVE_TIME)
-    }
-
-
-    fun inputRecipe() {
-        val card = RecipeCard(recipeExample)
         world!!.cardsService.push(card, CARD_RELATIVE_TIME)
     }
 
@@ -85,6 +56,7 @@ class Story {
     fun visible(id: String): Visible? {
         return visibleService!!.visible(id)
     }
+
     fun cardsLine(): List<VisibleInLine> {
         return visibleService!!.cardsLine()
     }

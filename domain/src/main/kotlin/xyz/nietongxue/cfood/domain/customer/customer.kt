@@ -98,7 +98,7 @@ data class CustomerState(
         setSatisfy(customer)
     }
 
-    fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = Balance.Custom.Mouth.eatSpeed): Int {
+    fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = Balance.Custom.Mouth.EatSpeed): Int {
         val newPercent = world.objectService.partlyConsume(obj, customer.id) {
             it - deltaPercent
         }.percent

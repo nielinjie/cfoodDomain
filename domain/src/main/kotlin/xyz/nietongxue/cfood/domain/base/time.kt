@@ -2,11 +2,11 @@ package xyz.nietongxue.cfood.domain.base
 
 data class Time(val tick: Long) {
     fun plusHours(hours: Int): Time {
-        return this.plus(hours(hours))
+        return this.plus(Duration.hours(hours))
     }
 
     fun plusDays(days: Int): Time {
-        return this.plus(days(days))
+        return this.plus(Duration.days(days))
     }
 
     fun next(): Time {

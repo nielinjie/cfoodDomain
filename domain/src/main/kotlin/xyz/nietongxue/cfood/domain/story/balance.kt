@@ -17,7 +17,9 @@ object Balance {
          * 注意领域时间，100滴为一辰，8辰为一旦，10日为一季，4季为一年
          * TODO，调整，建议顺序：一辰，一旦。
          */
-        val HourTicks: Int = 100  // 100 ticks 叫做一个 hour
-        val DayTicks: Int = 8 * HourTicks // 8 hours 叫做一个 day。
+        val HourTicks: Long = 100  // 100 ticks 叫做一个 hour
+        val DayTicks: Long = 8 * HourTicks // 8 hours 叫做一个 day。
+        val SeasonTicks: Long = 10 * DayTicks // 10 days 叫做一个 Season。
+        val YearTicks: Long = 4 * SeasonTicks // 4 days 叫做一个 year。
     }
 }

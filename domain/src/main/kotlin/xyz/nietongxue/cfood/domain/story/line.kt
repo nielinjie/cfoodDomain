@@ -7,13 +7,13 @@ import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.world.World
 
 
-data class AtTime(val id: Id = v7(), val time: Long, val card: Card)
+data class Scheduled(val time: Long, val card: Card)
 data class HistoryItem(val time: Long, val card: Card, val result: Any?)
 
 class Coming(
     val world: World
 ) {
-    val cards: MutableList<AtTime> = mutableListOf()
+    val cards: MutableList<Scheduled> = mutableListOf()
     fun atTime(time: Time): List<Card> {
         return world.time.let { time ->
             cards.filter {
@@ -22,9 +22,9 @@ class Coming(
         }
     }
 
-    fun push(card: Card, time: Time) {
-        cards.add(AtTime(time = time.tick, card = card))
-        ActionLogging.story(card.id, "卡片出现 - ${card.brief}", listOf())
+    fun push(scheduled: Scheduled) {
+        cards.add(scheduled)
+        ActionLogging.story(scheduled.card.id, "卡片出现 - ${scheduled.card.brief}", listOf())
     }
 }
 
@@ -58,7 +58,18 @@ class CardsService(val world: World) {
     val coming: Coming = Coming(world)
     val slot: Slot = Slot()
     val pck: Package = Package()
-    fun use(card: Card) {
+
+    fun schedule() {
+        Sheet.schedule().forEach {
+            coming.push(it)
+        }
+    }
+
+    fun push(card: Card, relativeTime: Long) {
+        coming.push(Scheduled(time = world.time.tick + relativeTime, card = card))
+    }
+
+    private fun use(card: Card) {
         require(slot.contains(card))
         card.apply(world).also { result ->
             history.add(HistoryItem(world.time.tick, card, result))
@@ -86,9 +97,6 @@ class CardsService(val world: World) {
         }
     }
 
-    fun push(card: Card, relativeTime: Int) {
-        coming.push(card, Time(world.time.tick + relativeTime))
-    }
 
     fun inSlot(): List<Card> {
         return slot.cards
