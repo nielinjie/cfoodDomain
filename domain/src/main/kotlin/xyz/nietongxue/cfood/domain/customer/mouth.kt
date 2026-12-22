@@ -15,6 +15,13 @@ import xyz.nietongxue.cfood.domain.order.WishOrder
 import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.World
 
+/**
+ * 顾客的区别
+ * 1. 耐心行为：
+ * 1.1. 耐心型：满意度到底后：继续等待。
+ * 1.2. 沉默型：满意度到底后：离开。
+ * 1.3. 暴躁型：满意度到底后：破坏。
+ */
 
 /**
  * 大口

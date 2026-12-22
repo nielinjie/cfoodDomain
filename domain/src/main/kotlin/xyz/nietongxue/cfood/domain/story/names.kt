@@ -65,4 +65,5 @@ fun getNames(count: Int = 1): List<String> {
     }
     return result
 }
+fun getName() = getNames(1).single()
 

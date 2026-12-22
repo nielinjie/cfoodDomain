@@ -1,5 +1,6 @@
 package xyz.nietongxue.cfood.domain.story
 
+import xyz.nietongxue.cfood.domain.base.Duration
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.base.v7
@@ -14,17 +15,11 @@ class Coming(
     val world: World
 ) {
     val cards: MutableList<Scheduled> = mutableListOf()
-    fun atTime(time: Time): List<Card> {
-        return world.time.let { time ->
-            cards.filter {
-                it.time == time.tick
-            }.map { it.card }
-        }
-    }
+
 
     fun push(scheduled: Scheduled) {
         cards.add(scheduled)
-        ActionLogging.story(scheduled.card.id, "卡片出现 - ${scheduled.card.brief}", listOf())
+//        ActionLogging.story(scheduled.card.id, "卡片出现 - ${scheduled.card.brief}", listOf())
     }
 }
 
@@ -59,8 +54,11 @@ class CardsService(val world: World) {
     val slot: Slot = Slot()
     val pck: Package = Package()
 
+    /**
+     * TODO 分次加载 card。
+     */
     fun schedule() {
-        Sheet.schedule().forEach {
+        Sheet.schedule(0L..Balance.Time.Year.times(1).tick).forEach {
             coming.push(it)
         }
     }

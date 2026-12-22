@@ -8,10 +8,15 @@ import xyz.nietongxue.cfood.domain.world.World
  * 比如： waiter、counter、carrier
  */
 
-interface Job {
-    val name: String
+
+interface Behaver {
     val initActions: List<Action>
     val abilities: List<Ability>
+}
+
+interface Job : Behaver {
+    val name: String
+
 }
 
 interface HasJobs {

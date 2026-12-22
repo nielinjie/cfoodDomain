@@ -1,58 +1,61 @@
 package xyz.nietongxue.cfood.domain.story
 
 import xyz.nietongxue.cfood.domain.base.Duration
-import xyz.nietongxue.cfood.domain.base.Time
-import xyz.nietongxue.cfood.domain.customer.CustomerCard
-import xyz.nietongxue.cfood.domain.customer.Liking
-import xyz.nietongxue.cfood.domain.customer.LikingDimensions
-import xyz.nietongxue.cfood.domain.customer.LikingValue
-import xyz.nietongxue.cfood.domain.customer.LikingWish
-import xyz.nietongxue.cfood.domain.customer.ProductWish
+import xyz.nietongxue.cfood.domain.customer.*
 import xyz.nietongxue.cfood.domain.materials.MaterialCard
 import xyz.nietongxue.cfood.domain.materials.MaterialEntry
 import xyz.nietongxue.cfood.domain.recipe.RecipeCard
 import xyz.nietongxue.cfood.domain.recipe.recipeExample
 import xyz.nietongxue.cfood.domain.staff.StaffCard
 
+
+/**
+ * 卡片流，一定程度上就是故事情节。
+ */
 object Sheet {
 
 
     /**
-     * 按时间排期的卡片流，惰性生成，适合长时间范围内的大量卡片。
+     * 按时间排期的卡片流。
+     *
      */
-    fun schedule(timeEnd: Long = Duration(Balance.Time.YearTicks).times(5).tick): List<Scheduled> {
+    fun schedule(timeRange: LongRange): List<Scheduled> {
         return listOf(
-            every(Duration.HOUR, timeEnd).map {
-                Scheduled(
-                    it.tick,
-                    CustomerCard(getNames().single(), ProductWish("TOMATO_EGG"))
-                )
+            every(Duration.HOUR, timeRange) {
+                CustomerCard(getName(), ProductWish("TOMATO_EGG"))
             },
-            every(Duration.HOUR, timeEnd).map {
-                Scheduled(
-                    it.tick, CustomerCard(
-                        "SWEET",
-                        LikingWish(Liking(LikingValue.of(LikingDimensions.SWEET, 0.9f)))
-                    )
+            every(Duration.HOUR, timeRange) {
+                CustomerCard(
+                    getName(),
+                    LikingWish(Liking(LikingValue.of(LikingDimensions.SWEET, 0.9f)))
                 )
             },
 
-            every(Duration.DAY, timeEnd).map {
-                Scheduled(
-                    it.tick, MaterialCard(
-                        listOf(
-                            MaterialEntry("TOMATO", 10),
-                            MaterialEntry("EGG", 10),
-                        )
+            every(Duration.DAY, timeRange) {
+                MaterialCard(
+                    listOf(
+                        MaterialEntry("TOMATO", 10),
+                        MaterialEntry("EGG", 10),
                     )
                 )
             },
-            listOf(Scheduled(0L, RecipeCard(recipeExample))),
-            listOf(Scheduled(0L, StaffCard(getStaffName().single())))
-        ).flatten()
+            fix(0) { RecipeCard(recipeExample) },
+            fix(0) { StaffCard(getStaffName().single()) }
+        ).flatten().filter { it.time in timeRange }.sortedBy { it.time }
     }
+
+    fun every(duration: Duration, timeRange: LongRange, createCard: () -> Card): List<Scheduled> {
+        return (timeRange).step(duration.tick).toList().map { Scheduled(it, createCard()) }
+    }
+
+    fun once(duration: Duration, timeRange: LongRange, createCard: () -> Card): List<Scheduled> {
+        return listOf(Scheduled(((timeRange.first) + duration.tick), createCard()))
+    }
+
+    fun fix(time: Long, createCard: () -> Card): List<Scheduled> {
+        return listOf(Scheduled(time, createCard()))
+    }
+
 }
 
-fun every(duration: Duration, timeEnd: Long): List<Time> {
-    return (0L..timeEnd).step(duration.tick).toList().map { Time(it) }
-}
+

@@ -1,12 +1,14 @@
 package xyz.nietongxue.cfood.domain.story
 
+import xyz.nietongxue.cfood.domain.base.Duration
+
 /**
  * 需要频繁调节的参数。
  * 影响整体感官的。
  */
 object Balance {
     object Custom {
-        object Mouth {
+        object Mouth { //
             val MaxWait: Int = 200 // 耐心，n 个 tick 消耗到零。
             val EatSpeed: Int = 10 // 吃饭速度，eat 每次吃掉的百分比。
         }
@@ -21,5 +23,10 @@ object Balance {
         val DayTicks: Long = 8 * HourTicks // 8 hours 叫做一个 day。
         val SeasonTicks: Long = 10 * DayTicks // 10 days 叫做一个 Season。
         val YearTicks: Long = 4 * SeasonTicks // 4 days 叫做一个 year。
+
+        val Year: Duration = Duration(YearTicks)
+        val Season: Duration = Duration(SeasonTicks)
+        val Day: Duration = Duration(DayTicks)
+        val Hour: Duration = Duration(HourTicks)
     }
 }
