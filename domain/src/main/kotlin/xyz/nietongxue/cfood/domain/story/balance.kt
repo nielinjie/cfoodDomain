@@ -29,4 +29,10 @@ object Balance {
         val Day: Duration = Duration(DayTicks)
         val Hour: Duration = Duration(HourTicks)
     }
+
+    object Cards {
+        object Package {
+            val Capacity: Int = 5
+        }
+    }
 }

@@ -51,7 +51,7 @@ interface Location {
 }
 
 class LocationService(val world: World) {
-    val pathFinder = PathFinder(world.localMap!!)
+    val pathFinder by lazy { PathFinder(world.localMap!!) }
     fun getByStuff(stuff: StuffStr): Position {
         return (world.stuffService.getStuff(stuff) as? HasLocation)?.let {
             this.position(it.location)

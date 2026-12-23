@@ -60,4 +60,23 @@ class Story {
     fun cardsLine(): List<VisibleInLine> {
         return visibleService!!.cardsLine()
     }
+
+    fun cardsPackage(): List<Visible> {
+        return world!!.cardsService.inPackage().map {
+            visibleService!!.cardVisible(it)
+        }
+    }
+
+    fun cardsSlot(): List<Visible> {
+        return world!!.cardsService.inSlot().map {
+            visibleService!!.cardVisible(it)
+        }
+    }
+
+    fun useCard(id: String) {
+        world!!.cardsService.useInPackage(id)
+    }
+    fun reorderCards(ids: List<String>) {
+        world!!.cardsService.reorderInPackage(ids)
+    }
 }

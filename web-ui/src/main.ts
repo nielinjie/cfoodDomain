@@ -2,6 +2,7 @@
 // UMD 模块导出到 window["domain-js"].xyz
 
 import {onActionLog, setMinLogLevel, subscribeActionLogging, type LogLevelName} from './actionLogging'
+import {initCardsHolding, refreshCardsHolding} from './cardsHolding'
 import {initRunControl} from './runControl'
 import {initCardsTimeline, refreshCardsTimeline} from './timeline'
 import {handleLogRecord, resetVisibleList} from './visibles'
@@ -30,6 +31,12 @@ let tickCount: number = 0
 // 把每条 Action 日志交给 Visible 列表面板：TRACE 及以上级别解析 actorId 后查询 visible
 onActionLog((record) => handleLogRecord(record, story))
 
+// Cards Line 与左下方卡片包/卡片槽使用相同的刷新时机
+function refreshCards(story: any): void {
+    refreshCardsTimeline(story)
+    refreshCardsHolding(story)
+}
+
 // 初始化页面
 document.addEventListener('DOMContentLoaded', () => {
     initDemoPage()
@@ -40,6 +47,8 @@ function initDemoPage(): void {
     initWorldCanvas()
     // 初始化 Cards 时间轴面板
     initCardsTimeline()
+    // 初始化左下方卡片包/卡片槽展示区（拖拽操作后通过 refreshCards 统一刷新）
+    initCardsHolding(refreshCards)
 
     // 获取页面元素
     const outputDiv = document.getElementById('output')
@@ -97,7 +106,7 @@ function initDemoPage(): void {
         onTick: () => {
             story.run()
             tickCount++
-            refreshCardsTimeline(story)
+            refreshCards(story)
 
             // 更新显示
             const tickCountDisplay = document.getElementById('tickCount')
@@ -116,7 +125,7 @@ function initDemoPage(): void {
 
             try {
                 story.inputCustomer()
-                refreshCardsTimeline(story)
+                refreshCards(story)
                 addOutputLine(outputDiv, '👤 已输入一位顾客')
             } catch (error: any) {
                 addOutputLine(outputDiv, `❌ 输入顾客失败: ${error.message}`)
@@ -167,7 +176,7 @@ async function initializeWorld(
 
     // 重建世界，旧的 Visible id 全部失效
     resetVisibleList()
-    refreshCardsTimeline(null)
+    refreshCards(null)
 
     story = new storyF()
     story.start(mapJson, productsJson)
@@ -175,7 +184,7 @@ async function initializeWorld(
 
     // 订阅日志流：订阅时先补发历史记录，之后实时推送新记录
     void subscribeActionLogging(story)
-    refreshCardsTimeline(story)
+    refreshCards(story)
 }
 
 function addOutputLine(element: HTMLElement | null, text: string): void {

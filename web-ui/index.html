@@ -167,6 +167,112 @@
       opacity: 0.85;
     }
     
+    .cards-holding {
+      --holding-card-height: 20px;
+      --holding-card-gap: 4px;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    
+    .cards-holding-zone {
+      flex: 0 0 auto;
+      padding: 6px 8px;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+    }
+    
+    .cards-holding-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #dee2e6;
+      font-size: 0.72em;
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    .cards-holding-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: var(--holding-card-gap);
+      overflow-y: auto;
+    }
+    
+    /* 卡片包预留 10 个卡片的高度 */
+    .cards-package-list {
+      height: calc(var(--holding-card-height) * 10 + var(--holding-card-gap) * 9);
+    }
+    
+    /* 卡片槽预留 5 个卡片的高度 */
+    .cards-slot-list {
+      height: calc(var(--holding-card-height) * 5 + var(--holding-card-gap) * 4);
+    }
+    
+    .cards-holding-list:empty::after {
+      content: '（空）';
+      font-size: 0.64em;
+      color: #adb5bd;
+    }
+    
+    .holding-card {
+      height: var(--holding-card-height);
+      max-width: 100%;
+      padding: 0 6px;
+      border-radius: 4px;
+      color: white;
+      font-size: 0.64em;
+      line-height: var(--holding-card-height);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+    
+    .cards-package-list .holding-card {
+      background: linear-gradient(135deg, #0d8fe0 0%, #17a2b8 100%);
+    }
+    
+    .cards-slot-list .holding-card {
+      background: linear-gradient(135deg, #d63384 0%, #fd7e14 100%);
+    }
+    
+    .cards-holding-zone.drag-over {
+      border-color: #fd7e14;
+      background: #fff7ef;
+      box-shadow: 0 0 0 2px rgba(253, 126, 20, 0.25);
+    }
+    
+    .cards-holding-zone.reorder-over {
+      border-color: #6f42c1;
+      background: #f7f4ff;
+      box-shadow: 0 0 0 2px rgba(111, 66, 193, 0.2);
+    }
+    
+    .world-canvas.drag-over {
+      border-color: #fd7e14;
+      box-shadow: 0 0 0 2px rgba(253, 126, 20, 0.35);
+    }
+    
+    .holding-card[draggable="true"] {
+      cursor: grab;
+    }
+    
+    .holding-card.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+    }
+    
     .sidebar {
       flex: 0.4 1 0;
       min-width: 0;
@@ -562,6 +668,22 @@
           <button class="gear-btn active" data-gear="normal" title="正常速度运行（1）">正常</button>
           <button class="gear-btn" data-gear="faster" title="更快速度运行（2）">更快</button>
           <button class="gear-btn" data-gear="fastest" title="最快速度运行（3）">最快</button>
+        </div>
+      </div>
+      <div class="cards-holding">
+        <div class="cards-holding-zone" id="cardsPackageZone">
+          <div class="cards-holding-header">
+            <span>📦 Cards Package</span>
+            <span id="cardsPackageCount" class="visible-count">0</span>
+          </div>
+          <div id="cardsPackage" class="cards-holding-list cards-package-list"></div>
+        </div>
+        <div class="cards-holding-zone" id="cardsSlotZone">
+          <div class="cards-holding-header">
+            <span>🎴 Cards Slot</span>
+            <span id="cardsSlotCount" class="visible-count">0</span>
+          </div>
+          <div id="cardsSlot" class="cards-holding-list cards-slot-list"></div>
         </div>
       </div>
     </div>

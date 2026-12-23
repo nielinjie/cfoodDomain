@@ -24,7 +24,7 @@ object Sheet {
             every(Duration.HOUR, timeRange) {
                 CustomerCard(getName(), ProductWish("TOMATO_EGG"))
             },
-            every(Duration.HOUR, timeRange) {
+            every(Duration.HOUR * 2.5, timeRange) {
                 CustomerCard(
                     getName(),
                     LikingWish(Liking(LikingValue.of(LikingDimensions.SWEET, 0.9f)))

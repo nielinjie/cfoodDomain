@@ -26,6 +26,9 @@ data class Duration(val tick: Long) {
     operator fun times(other: Int): Duration {
         return Duration(tick * other)
     }
+    operator fun times(double: Double): Duration {
+        return Duration((tick * double).toLong())
+    }
 
     companion object {
         val DAY = Duration(8 * 100)

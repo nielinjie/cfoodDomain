@@ -1,9 +1,6 @@
 package xyz.nietongxue.cfood.domain.story
 
-import xyz.nietongxue.cfood.domain.base.Duration
 import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.base.Time
-import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -40,7 +37,7 @@ class Slot(
  */
 class Package(
 ) {
-    var capacity: Int = 0
+    var capacity: Int = Balance.Cards.Package.Capacity
     val cards: MutableList<Card> = mutableListOf()
     operator fun contains(card: Card): Boolean {
         return cards.map { it.id }.contains(card.id)
@@ -76,6 +73,15 @@ class CardsService(val world: World) {
         }
     }
 
+    fun useInPackage(cardId: Id) {
+        val card = this.pck.cards.find { it.id == cardId }
+        card?.also {
+            slot.cards.add(it)
+            this.pck.cards.remove(it)
+            ActionLogging.story(card.id, "卡片入槽 - ${card.brief}", listOf())
+        }
+    }
+
     fun tick() {
         val list = coming.cards.filter {
             it.time <= world.time.tick
@@ -104,4 +110,10 @@ class CardsService(val world: World) {
         return pck.cards
     }
 
+    fun reorderInPackage(ids: List<Id>) {
+        val newOrderedCards = ids.map { id -> pck.cards.find { it.id == id }!! }
+        pck.cards.clear()
+        pck.cards.addAll(newOrderedCards)
+    }
 }
+

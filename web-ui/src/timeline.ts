@@ -25,7 +25,7 @@ let latestCards: TimelineCard[] = []
 let renderScheduled = false
 
 // 兼容 Kotlin List：优先用 asJsReadonlyArrayView 转成 JS 数组，其余情况兜底
-function toJsArray(list: any): any[] {
+export function toJsArray(list: any): any[] {
     if (!list) return []
     if (Array.isArray(list)) return list
     try {
@@ -36,7 +36,7 @@ function toJsArray(list: any): any[] {
             return Array.from(list as Iterable<any>)
         }
     } catch (e) {
-        console.debug('解析 cardsLine 结果失败:', e)
+        console.debug('解析 Kotlin List 结果失败:', e)
     }
     return []
 }
