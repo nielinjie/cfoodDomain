@@ -4,7 +4,7 @@ import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.Gate
-import xyz.nietongxue.cfood.domain.story.Card
+import xyz.nietongxue.cfood.domain.story.CardBase
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.Names.GATE
 import xyz.nietongxue.cfood.domain.world.World
@@ -12,7 +12,8 @@ import xyz.nietongxue.cfood.domain.world.World
 data class RecipeCard(
     val recipe: Recipe = recipeExample,
     override val id: Id = v7()
-) : Card {
+) : CardBase(id) {
+    override val faction: String = "positive"
     override val brief: String
         get() = "菜谱卡"
     override val description: String

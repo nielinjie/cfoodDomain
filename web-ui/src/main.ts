@@ -5,7 +5,7 @@ import {onActionLog, setMinLogLevel, subscribeActionLogging, type LogLevelName} 
 import {initCardsHolding, refreshCardsHolding} from './cardsHolding'
 import {initRunControl} from './runControl'
 import {initCardsTimeline, refreshCardsTimeline} from './timeline'
-import {handleLogRecord, resetVisibleList} from './visibles'
+import {handleLogRecord, initVisibleArea, resetVisibleList} from './visibles'
 import {initWorldCanvas} from './worldCanvas'
 
 interface DomainJsExport {
@@ -43,6 +43,10 @@ document.addEventListener('DOMContentLoaded', () => {
 })
 
 function initDemoPage(): void {
+    // 初始化调试区（日志 + 状态）的展开/收起，默认收起
+    initDebugArea()
+    // 初始化对象区列表点击选中交互
+    initVisibleArea()
     // 初始化图形画布（刷新时机跟随 Visible 列表）
     initWorldCanvas()
     // 初始化 Cards 时间轴面板
@@ -151,6 +155,21 @@ function initDemoPage(): void {
         outputPanel.classList.add('collapsed')
         toggleIcon.textContent = '▶️'
     }
+}
+
+// 初始化调试区：点击标题栏切换展开/收起（默认收起状态由 HTML 中的 collapsed 类决定）
+function initDebugArea(): void {
+    const debugAreaHeader = document.getElementById('debugAreaHeader')
+    if (!debugAreaHeader) return
+
+    debugAreaHeader.addEventListener('click', () => {
+        const debugArea = document.getElementById('debugArea')
+        const toggleIcon = document.getElementById('debugAreaToggleIcon')
+        if (!debugArea || !toggleIcon) return
+
+        const collapsed = debugArea.classList.toggle('collapsed')
+        toggleIcon.textContent = collapsed ? '▶️' : '▼️'
+    })
 }
 
 // 初始化 World 的辅助函数

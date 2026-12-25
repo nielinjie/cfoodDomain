@@ -1,12 +1,9 @@
 // 左下方卡片展示区：卡片包（story.cardsPackage）和卡片槽（story.cardsSlot）
 // 刷新时机与 Cards Line 一致：由 main.ts 在相同位置调用 refreshCardsHolding(story)
 
-import {toJsArray} from './timeline'
+import {cardTooltip, parseCardVisible, toJsArray, type CardVisible} from './timeline'
 
-interface HoldingCard {
-    id: string
-    text: string
-}
+type HoldingCard = CardVisible
 
 let packageList: HTMLElement | null = null
 let slotList: HTMLElement | null = null
@@ -24,29 +21,107 @@ let renderPendingWhileDragging = false
 let onCardsChanged: ((story: any) => void) | null = null
 
 function toCards(raw: any): HoldingCard[] {
-    return toJsArray(raw).map((item: any) => ({
-        id: String(item?.id ?? ''),
-        text: String(item?.text ?? '(unknown card)'),
-    }))
+    return toJsArray(raw).map((item: any) => parseCardVisible(item))
 }
 
 function createCardElement(card: HoldingCard, draggable: boolean): HTMLElement {
     const el = document.createElement('div')
-    el.className = 'holding-card'
-    el.title = card.text
-    el.textContent = card.text
+    el.className = `holding-card faction-${card.faction}`
+    el.title = cardTooltip(card)
     el.dataset.cardId = card.id
+
+    const briefSpan = document.createElement('span')
+    briefSpan.className = 'holding-card-brief'
+    briefSpan.textContent = card.brief
+    el.appendChild(briefSpan)
+
+    const textSpan = document.createElement('span')
+    textSpan.className = 'holding-card-text'
+    textSpan.textContent = card.text
+    el.appendChild(textSpan)
+
+    const levelSpan = document.createElement('span')
+    levelSpan.className = 'holding-card-level'
+    levelSpan.textContent = `Lv.${card.level}`
+    el.appendChild(levelSpan)
+
     if (draggable) {
         el.draggable = true
         el.addEventListener('dragstart', (event) => handleDragStart(event, card.id, el))
+        // 双击卡片包中的卡片直接使用
+        el.addEventListener('dblclick', (event) => {
+            event.preventDefault()
+            handleUseCard(card.id)
+        })
     }
     return el
 }
 
+// 原地更新已有卡片元素内容，保持元素本身不变（避免重建 DOM 导致双击丢失）
+function updateCardElement(el: HTMLElement, card: HoldingCard): void {
+    const factionClass = `faction-${card.faction}`
+    if (!el.classList.contains(factionClass)) {
+        el.classList.remove('faction-positive', 'faction-negative', 'faction-neutral')
+        el.classList.add(factionClass)
+    }
+
+    const tooltip = cardTooltip(card)
+    if (el.title !== tooltip) {
+        el.title = tooltip
+    }
+
+    const briefSpan = el.querySelector<HTMLElement>('.holding-card-brief')
+    if (briefSpan && briefSpan.textContent !== card.brief) {
+        briefSpan.textContent = card.brief
+    }
+
+    const textSpan = el.querySelector<HTMLElement>('.holding-card-text')
+    if (textSpan && textSpan.textContent !== card.text) {
+        textSpan.textContent = card.text
+    }
+
+    const levelSpan = el.querySelector<HTMLElement>('.holding-card-level')
+    const levelText = `Lv.${card.level}`
+    if (levelSpan && levelSpan.textContent !== levelText) {
+        levelSpan.textContent = levelText
+    }
+}
+
+// 按 cardId 复用已有元素、只增删变化项，保持列表稳定
 function renderList(container: HTMLElement | null, cards: HoldingCard[], draggable: boolean): void {
     if (!container) return
-    container.innerHTML = ''
-    cards.forEach(card => container.appendChild(createCardElement(card, draggable)))
+
+    const existingById = new Map<string, HTMLElement>()
+    Array.from(container.children).forEach(child => {
+        const el = child as HTMLElement
+        const id = el.dataset.cardId
+        if (id) existingById.set(id, el)
+    })
+
+    const usedIds = new Set<string>()
+    cards.forEach((card, index) => {
+        let el: HTMLElement | null = null
+        if (!usedIds.has(card.id)) {
+            el = existingById.get(card.id) ?? null
+        }
+        if (el) {
+            updateCardElement(el, card)
+        } else {
+            el = createCardElement(card, draggable)
+        }
+        usedIds.add(card.id)
+
+        if (container.children[index] !== el) {
+            container.insertBefore(el, container.children[index] ?? null)
+        }
+    })
+
+    // 移除不再存在的卡片
+    Array.from(container.children).forEach((child, index) => {
+        if (index >= cards.length) {
+            child.remove()
+        }
+    })
 }
 
 function render(): void {
@@ -158,6 +233,28 @@ function reorderedPackageIds(draggingId: string, clientX: number, clientY: numbe
     return remaining
 }
 
+// 卡片操作后统一刷新（调用方传入的 onCardsChanged 会同时刷新 Cards Line）
+function refreshAfterCardChange(story: any): void {
+    if (onCardsChanged) {
+        onCardsChanged(story)
+    } else {
+        refreshCardsHolding(story)
+    }
+}
+
+// 双击使用卡片包中的卡片
+function handleUseCard(cardId: string): void {
+    const story = currentStory
+    if (!story) return
+
+    try {
+        story.useCard(cardId)
+    } catch (e) {
+        console.debug('使用卡片失败:', e)
+    }
+    refreshAfterCardChange(story)
+}
+
 function handleDrop(event: DragEvent): void {
     if (!draggingCardId) return
     const cardId = draggingCardId
@@ -181,11 +278,7 @@ function handleDrop(event: DragEvent): void {
         console.debug('拖拽卡片失败:', e)
     }
     // 与 Cards Line 使用同一刷新入口，保证两者的刷新时机一致
-    if (onCardsChanged) {
-        onCardsChanged(story)
-    } else {
-        refreshCardsHolding(story)
-    }
+    refreshAfterCardChange(story)
 }
 
 function handleDragEnd(): void {

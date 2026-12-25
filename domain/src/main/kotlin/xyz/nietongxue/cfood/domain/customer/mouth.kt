@@ -11,7 +11,6 @@ import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.move.Speed
-import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.World
 
@@ -48,7 +47,7 @@ class Mouth(
     override val name: String,
     world: World,
     val wish: Wish,
-    override var order: Order? = null,
+    override var order: CustomerOrdering = CustomerOrdering.Waiting,
     override var state: CustomerState = CustomerState(CustomerHistory(emptyList())),
     override var satisfy: Satisfy = Satisfy(100),
     override val maxWaiting: Int = Balance.Custom.Mouth.MaxWait,

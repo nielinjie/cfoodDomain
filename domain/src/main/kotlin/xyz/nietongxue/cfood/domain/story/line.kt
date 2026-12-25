@@ -88,9 +88,14 @@ class CardsService(val world: World) {
         }
         list.forEach {
             coming.cards.remove(it)
-            pck.cards.add(it.card)
-            if (pck.cards.size > pck.capacity) {
-                slot.cards.add(pck.cards.removeAt(pck.cards.size - 1))
+            // 负面卡片不能进入 package，直接到 slot
+            if (it.card.faction == "negative") {
+                slot.cards.add(it.card)
+            } else {
+                pck.cards.add(it.card)
+                if (pck.cards.size > pck.capacity) {
+                    slot.cards.add(pck.cards.removeAt(pck.cards.size - 1))
+                }
             }
         }
     }

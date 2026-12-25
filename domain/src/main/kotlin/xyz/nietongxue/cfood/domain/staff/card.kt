@@ -4,14 +4,15 @@ import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.station.counterLocation
-import xyz.nietongxue.cfood.domain.story.Card
+import xyz.nietongxue.cfood.domain.story.CardBase
 import xyz.nietongxue.cfood.domain.world.World
 
 data class StaffCard(
     val name: String,
     val jobNames: List<String> = listOf("carrier", "waiter"),
     override val id: Id = v7()
-) : Card {
+) : CardBase(id) {
+    override val faction: String = "positive"
     override val brief: String
         get() = "员工卡"
     override val description: String

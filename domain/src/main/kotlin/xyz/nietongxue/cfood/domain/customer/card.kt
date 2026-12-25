@@ -1,23 +1,17 @@
 package xyz.nietongxue.cfood.domain.customer
 
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.jsonObject
-import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.base.NotMe
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.Gate
 import xyz.nietongxue.cfood.domain.facility.gateLocation
-import xyz.nietongxue.cfood.domain.story.Card
-import xyz.nietongxue.cfood.domain.story.CardRecognizer
-import xyz.nietongxue.cfood.domain.story.CardResult
+import xyz.nietongxue.cfood.domain.story.CardBase
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.Names.GATE
 import xyz.nietongxue.cfood.domain.world.World
-import kotlin.js.Json
 
-data class CustomerCard(val name: String, val wish: Wish, override val id: Id = v7()) : Card {
+data class CustomerCard(val name: String, val wish: Wish, override val id: Id = v7()) : CardBase(id) {
+    override val faction: String = "negative"
     override val brief: String
         get() = "顾客卡"
     override val description: String

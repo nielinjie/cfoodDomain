@@ -45,6 +45,25 @@ function getUIText(id: string): string {
     return currentStory?.visible(id)?.text || "(non-visible)"
 }
 
+// 从日志消息中解析 actorId（非 JSON 日志返回 null）
+function actorIdOf(record: LogRecord): string | null {
+    try {
+        const parsed = JSON.parse(record.message) as Partial<ParsedLogMessage>
+        if (parsed && typeof parsed.actorId === 'string' && parsed.actorId.length > 0) {
+            return parsed.actorId
+        }
+    } catch (e) {
+        // 非 JSON 日志，不包含 actorId
+    }
+    return null
+}
+
+// 获取指定 actorId 的全部日志（按时间从旧到新）
+export function getActorLogs(actorId: string): LogRecord[] {
+    if (!actorId) return []
+    return records.filter(record => actorIdOf(record) === actorId)
+}
+
 // 把 Kotlin 枚举形式的 LogLevel（对象或字符串）规整为级别名
 function levelNameOf(record: LogRecord): LogLevelName {
     const raw = String(record.level).toUpperCase()
@@ -56,8 +75,8 @@ function isLevelVisible(record: LogRecord): boolean {
     return LOG_LEVEL_ORDER.indexOf(levelNameOf(record)) >= LOG_LEVEL_ORDER.indexOf(minLevel)
 }
 
-// 创建单条日志对应的 DOM 节点
-function createLogEntry(record: LogRecord): HTMLElement {
+// 创建单条日志对应的 DOM 节点（对象详情面板也复用该节点）
+export function createLogEntry(record: LogRecord): HTMLElement {
     const level = levelNameOf(record)
     const rawMessage = record.message
     const timestamp = new Date(record.timestamp).toLocaleTimeString()

@@ -14,7 +14,6 @@ import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.product.Product
 import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.station.Station
-import xyz.nietongxue.cfood.domain.story.Card
 import xyz.nietongxue.cfood.domain.task.Task
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.world.World
@@ -135,6 +134,7 @@ class VisibleService(val world: World) {
                         }
                     }
                     .toMap()
+                //TODO 加入等待的 process。比如等待输入。
                 Progress(values)
             }
 
@@ -156,19 +156,4 @@ class VisibleService(val world: World) {
             }
         }
     }
-
-    fun cardVisible(card: Card): Visible {
-        return Visible(
-            card.id, card.description
-        )
-    }
-
-    fun cardsLine(): List<VisibleInLine> {
-        return world.cardsService.coming.cards.map {
-            VisibleInLine(cardVisible(it.card), (it.time - world.time.tick).toInt())
-        }
-    }
 }
-
-@JsExport
-data class VisibleInLine(val visible: Visible, val timePoint: Int)

@@ -16,7 +16,6 @@ import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.move.MoveAbility
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
-import xyz.nietongxue.cfood.domain.order.CheckOrderAction
 import xyz.nietongxue.cfood.domain.order.OrderLine
 import xyz.nietongxue.cfood.domain.order.OrderService
 import xyz.nietongxue.cfood.domain.order.OrderingAbility
@@ -57,7 +56,7 @@ class Deliverer(
 
 }
 
-class Ordering(
+class OrderingJob(
     val objectService: ObjectService,
     val orderingService: OrderingService,
     val locationService: LocationService,
@@ -76,11 +75,12 @@ class Ordering(
      */
     fun matchWish(wish: Wish): WishOrder {
         return when (wish) {
-            is ProductWish -> WishOrder(
-                listOf(
-                    OrderLine(productCode = wish.productCode, quantity = 1)
+            is ProductWish -> {
+                val lines = orderingService.menu().items.filter { it.product.code == wish.productCode }
+                WishOrder(
+                    lines.map { OrderLine(productCode = it.product.code, quantity = 1) }
                 )
-            )
+            }
 
             is LikingWish -> {
                 orderingService.menu(wish.liking).items.take(3).map {//TODO line 如何？

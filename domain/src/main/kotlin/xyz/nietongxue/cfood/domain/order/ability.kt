@@ -2,6 +2,7 @@ package xyz.nietongxue.cfood.domain.order
 
 import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.customer.CustomerService
+import xyz.nietongxue.cfood.domain.customer.CustomerOrdering
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.deliver.DeliveringForOrder
@@ -10,7 +11,7 @@ import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.moveAction
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
-import xyz.nietongxue.cfood.domain.staff.Ordering
+import xyz.nietongxue.cfood.domain.staff.OrderingJob
 import xyz.nietongxue.cfood.domain.station.rangerToCounterAction
 import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
@@ -109,21 +110,26 @@ class OrderingAbility(
 
             is OrderAction -> {
                 val customer = customerService.getCustomer(action.customerId)!!
-                val waiter = job as Ordering
+                val waiter = job as OrderingJob
                 val orderingMatch = waiter.matchWish(customer.wish())
-                val order = orderService.createOrder(
-                    orderingMatch.lines,
-                    world.time.plusHours(1),
-                    DeliveringForOrder(
-                        customer.location, customer.id,
+                if (orderingMatch.lines.isEmpty()) {
+                    customer.order = CustomerOrdering.NoSuchRecipe
+                    finish()
+                } else {
+                    val order = orderService.createOrder(
+                        orderingMatch.lines,
+                        world.time.plusHours(1),
+                        DeliveringForOrder(
+                            customer.location, customer.id,
+                        )
                     )
-                )
 
-                orderService.add(order)
-                logTrace(actor.id, "点餐 - $order")
-                orchestrateService.updatePlan()
-                customer.order = order
-                finish()
+                    orderService.add(order)
+                    logTrace(actor.id, "点餐 - $order")
+                    orchestrateService.updatePlan()
+                    customer.order = CustomerOrdering.Ordered(order) //FIXME 如果此 order 中没有满足任何东西……
+                    finish()
+                }
             }
 
             else -> notMe()

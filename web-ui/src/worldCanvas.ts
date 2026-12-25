@@ -2,7 +2,14 @@
 // 刷新时机与 Visible 列表一致：世界重建 reset 时清空，Visible 新增/更新时重绘
 
 import Konva from 'konva'
-import { getVisibleItems, onVisibleChange, setSelectedVisible, type VisibleItem } from './visibles'
+import {
+    extractBiologyPercent,
+    extractProgressPercent,
+    getVisibleItems,
+    onVisibleChange,
+    setSelectedVisible,
+    type VisibleItem,
+} from './visibles'
 
 // 世界坐标范围，与 web-ui/src/map.json 中 map.width / map.height 保持一致
 const WORLD_WIDTH = 200
@@ -46,48 +53,10 @@ let lastTransform: { scale: number; offsetX: number; offsetY: number } | null = 
 // 同一点连续点击的轮流选中状态
 let lastClick: { x: number; y: number; ids: string[]; index: number } | null = null
 
-// 从 Visible.progress.values 中取进度百分比（0~100）
-// Kotlin/JS 的 Map 不是原生 JS Map，优先用 asJsReadonlyMapView() 转成可遍历视图
-function extractProgressPercent(progress: any): number | null {
-    if (!progress || !progress.values) return null
-
-    const raw = progress.values
-    let iterable: Iterable<[unknown, unknown]> | null = null
-    try {
-        if (typeof raw.asJsReadonlyMapView === 'function') {
-            iterable = raw.asJsReadonlyMapView().entries()
-        } else if (raw instanceof Map) {
-            iterable = raw.entries()
-        } else if (Array.isArray(raw)) {
-            iterable = raw as [unknown, unknown][]
-        } else if (typeof raw === 'object') {
-            iterable = Object.entries(raw) as [string, unknown][]
-        }
-    } catch (e) {
-        console.debug('解析 progress 失败:', e)
-        return null
-    }
-    if (!iterable) return null
-
-    // 多个 job 时取最大值代表当前最有进展的任务
-    let result: number | null = null
-    for (const [, value] of iterable) {
-        const num = Number(value)
-        if (!Number.isFinite(num)) continue
-        const clamped = Math.max(0, Math.min(100, num))
-        result = result === null ? clamped : Math.max(result, clamped)
-    }
-    return result
-}
-
-// 读取生命/魔法值：null/undefined 或 100（满值）时不展示，其余限制在 0~100
+// 读取生命/魔法值：null/undefined 或 100（满值）时不在画布上展示，其余限制在 0~100
 function extractBiologyValue(value: unknown): number | null {
-    if (value === null || value === undefined) return null
-    const num = Number(value)
-    if (!Number.isFinite(num)) return null
-    const clamped = Math.max(0, Math.min(100, num))
-    if (clamped === 100) return null
-    return clamped
+    const clamped = extractBiologyPercent(value)
+    return clamped === 100 ? null : clamped
 }
 
 // 在指定位置画一条百分比条（进度/生命/魔法通用）

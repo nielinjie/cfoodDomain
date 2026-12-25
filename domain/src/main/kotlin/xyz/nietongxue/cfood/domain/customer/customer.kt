@@ -3,12 +3,12 @@ package xyz.nietongxue.cfood.domain.customer
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.base.percent
 import xyz.nietongxue.cfood.domain.facility.Port
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.order.Order
 import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.World
-import kotlin.math.min
 
 interface Wish
 
@@ -33,9 +33,15 @@ interface Customer : HasId, Movable, Fighting {
     val name: String
     fun wish(): Wish
     val state: CustomerState
-    var order: Order?
+    var order: CustomerOrdering
     var satisfy: Satisfy
     val maxWaiting: Int
+}
+
+interface CustomerOrdering {
+    data class Ordered(val order: Order) : CustomerOrdering
+    object NoSuchRecipe : CustomerOrdering
+    object Waiting : CustomerOrdering
 }
 
 
@@ -72,14 +78,15 @@ data class CustomerState(
     var inShop: Boolean = false
 ) {
     fun hasAteAll(customer: Customer, world: World): Boolean {
-        if (customer.order == null) return false
+        if (customer.order !is CustomerOrdering.Ordered) return false
+        val order = (customer.order as CustomerOrdering.Ordered).order
         val ate: List<String> =
             history.items.filterIsInstance<HistoryItem.Eating>().filter { it.percent == 0 }.map { it.obj }.map {
                 console.info("lookup productId", it)
                 world.objectService.get(it)?.productId ?: error("no such object ${it}")
             }
         console.info("ate", ate)
-        val wish: Map<String, Int> = customer.order!!.lines.associate { it.productCode to it.quantity }.mapKeys {
+        val wish: Map<String, Int> = order.lines.associate { it.productCode to it.quantity }.mapKeys {
             world.productService.getByCode(it.key)?.id ?: error("no such product ${it.key}")
         }
 
@@ -104,11 +111,11 @@ data class CustomerState(
         }.percent
         history.items.add(HistoryItem.Eating(obj, newPercent, world.time.tick))
         setSatisfy(customer)
-        return newPercent //TODO 这里的 percent 是一个 obj 的百分比，而不是整个订单的百分比。
+        return newPercent //FIXME 这里的 percent 是一个 obj 的百分比，而不是整个订单的百分比。
     }
 
     private fun setSatisfy(customer: Customer) {
-        val waitingScore = 100 - min((history.waitingTime() * 100 / customer.maxWaiting),100)  //等待得分，越等得久越小
+        val waitingScore = 100 - percent(history.waitingTime(), customer.maxWaiting, true) //等待得分，越等得久越小
         val ateScore = history.ateTime() //吃饭得分，吃了，并且符合 wish，得分。越吃好越多。 TODO 吃饭得分主要由 wish 适配的程度来决定。
         customer.satisfy = Satisfy(waitingScore + ateScore)
     }

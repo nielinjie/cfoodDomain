@@ -20,6 +20,11 @@ interface TaskManager<T : Task> {
     fun dispatch(acceptId: String): T?
 
     /**
+     * 任务退回。
+     */
+    fun back(task: T)
+
+    /**
      * 任务完成，交还。
      */
     fun finish(task: T)
@@ -51,7 +56,6 @@ abstract class BaseTaskManager<T : Task> : TaskManager<T> {
     fun getTaskById(id: Id): T? {
         return tasks.firstOrNull { it.id == id }
     }
-
     override fun state(task: T): TaskState? {
         return states[task.id]
     }
@@ -61,6 +65,11 @@ abstract class BaseTaskManager<T : Task> : TaskManager<T> {
             states[task.id] = TaskState.Progress(0)
             logger.info("dispatch task - $task")
         }
+    }
+
+    override fun back(task: T) {
+        states[task.id] = TaskState.Waiting
+        logger.info("back task - $task")
     }
 
     override fun finish(task: T) {

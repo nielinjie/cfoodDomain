@@ -14,6 +14,9 @@ import xyz.nietongxue.cfood.domain.world.World
 
 class WishOrder(val lines: List<OrderLine>)
 
+/**
+ * @arg available 可选数量，-1表示不限制
+ */
 class MenuItem(val product: Product, val available: Int = -1)
 class Menu(val items: List<MenuItem>) {
     fun available(): List<MenuItem> {

@@ -137,34 +137,39 @@
       white-space: nowrap;
     }
     
+    /* 时间轴上的卡片简化为游标形状：只显示 brief，底部带指向轴线的尖角 */
     .timeline-card {
       position: absolute;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      max-width: 140px;
-      padding: 3px 6px;
+      display: block;
+      max-width: 96px;
+      padding: 2px 6px 7px;
       background: linear-gradient(135deg, #6f42c1 0%, #8e44ad 100%);
       color: white;
-      border-radius: 4px;
-      box-shadow: 0 2px 4px rgba(111, 66, 193, 0.35);
-      font-size: 0.64em;
-      line-height: 1.2;
+      font-size: 0.6em;
+      line-height: 1.1;
+      text-align: center;
       transform: translateX(-50%);
       white-space: nowrap;
-    }
-    
-    .timeline-card-text {
-      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 5px),
+        58% calc(100% - 5px),
+        50% 100%,
+        42% calc(100% - 5px),
+        0 calc(100% - 5px)
+      );
     }
     
-    .timeline-card-time {
-      flex: 0 0 auto;
-      font-family: 'Courier New', monospace;
-      font-size: 0.9em;
-      opacity: 0.85;
+    .timeline-card.faction-positive {
+      background: linear-gradient(135deg, #3f725c 0%, #5b9680 100%);
+    }
+    
+    .timeline-card.faction-negative {
+      background: linear-gradient(135deg, #8c444d 0%, #b06a72 100%);
     }
     
     .cards-holding {
@@ -232,11 +237,34 @@
       border-radius: 4px;
       color: white;
       font-size: 0.64em;
-      line-height: var(--holding-card-height);
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+    
+    .holding-card-brief {
+      flex: 0 0 auto;
+      padding: 1px 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      line-height: 1.1;
+    }
+    
+    .holding-card-text {
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+    
+    .holding-card-level {
+      flex: 0 0 auto;
+      font-family: 'Courier New', monospace;
+      opacity: 0.9;
     }
     
     .cards-package-list .holding-card {
@@ -245,6 +273,14 @@
     
     .cards-slot-list .holding-card {
       background: linear-gradient(135deg, #d63384 0%, #fd7e14 100%);
+    }
+    
+    .cards-holding-list .holding-card.faction-positive {
+      background: linear-gradient(135deg, #3f725c 0%, #5b9680 100%);
+    }
+    
+    .cards-holding-list .holding-card.faction-negative {
+      background: linear-gradient(135deg, #8c444d 0%, #b06a72 100%);
     }
     
     .cards-holding-zone.drag-over {
@@ -318,12 +354,17 @@
     .visible-item {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 3px;
       padding: 3px 5px;
       background: #f8f9fa;
       border-left: 2px solid #6f42c1;
       border-radius: 3px;
       font-size: 0.68em;
+      cursor: pointer;
+    }
+    
+    .visible-item:not(.selected):hover {
+      background: #f1f3f5;
     }
     
     .visible-item .visible-text {
@@ -341,10 +382,131 @@
       color: #4b2a8a;
     }
     
-    .visible-item .visible-meta {
-      font-family: 'Courier New', monospace;
-      font-size: 0.9em;
+    /* 对象简略显示中的数值细条：progress / blue / red */
+    .visible-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    .detail-bars {
+      gap: 3px;
+    }
+    
+    .obj-bar {
+      height: 3px;
+      background: #dee2e6;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    
+    .detail-bars .obj-bar {
+      height: 4px;
+    }
+    
+    .obj-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+    
+    .obj-bar.progress .obj-bar-fill {
+      background: #28a745;
+    }
+    
+    .obj-bar.blue .obj-bar-fill {
+      background: #0d6efd;
+    }
+    
+    .obj-bar.red .obj-bar-fill {
+      background: #dc3545;
+    }
+    
+    /* 对象区下半部分：选中对象的详细信息 */
+    .visible-detail {
+      margin-top: 8px;
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 6px 8px;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .visible-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #dee2e6;
+      font-size: 0.72em;
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    .visible-detail-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .visible-detail-placeholder {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68em;
+      color: #adb5bd;
+      text-align: center;
+    }
+    
+    .detail-summary {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .detail-name {
+      font-size: 0.72em;
+      font-weight: 600;
+      color: #343a40;
+    }
+    
+    .detail-logs-title {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68em;
       color: #6c757d;
+    }
+    
+    .detail-logs-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .detail-logs-title .log-level-filter {
+      font-size: 0.95em;
+      padding: 1px 4px;
+    }
+    
+    .detail-log-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .detail-log-list .log-entry {
+      font-size: 0.62em;
     }
     
     .card {
@@ -373,14 +535,74 @@
       font-size: 0.9em;
     }
     
+    .debug-area {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      min-height: 0;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+    }
+    
+    .debug-area.collapsed {
+      flex: 0 0 auto;
+    }
+    
+    .debug-area-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: #e9ecef;
+      border-radius: 3px;
+      font-size: 0.72em;
+      font-weight: 600;
+      color: #495057;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    
+    .debug-area-header:hover {
+      background: #dee2e6;
+    }
+    
+    .debug-area:not(.collapsed) .debug-area-header {
+      border-bottom: 1px solid #dee2e6;
+      border-radius: 3px 3px 0 0;
+    }
+    
+    .debug-area-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .debug-area-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      padding: 6px;
+      overflow: hidden;
+    }
+    
+    .debug-area.collapsed .debug-area-body {
+      display: none;
+    }
+    
     .status-bar {
       padding: 6px;
       margin-top: 6px;
-      background: #f8f9fa;
+      background: white;
+      border: 1px solid #dee2e6;
       border-radius: 6px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      flex: 0 0 auto;
     }
     
     .status-info {
@@ -535,7 +757,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      margin-top: 6px;
+      flex: 0 0 auto;
       margin-bottom: 4px;
     }
     
@@ -665,8 +887,8 @@
         <span class="control-separator" aria-hidden="true">|</span>
         <div class="gear-group inactive" id="gearGroup">
           <span class="gear-label">速度</span>
-          <button class="gear-btn active" data-gear="normal" title="正常速度运行（1）">正常</button>
-          <button class="gear-btn" data-gear="faster" title="更快速度运行（2）">更快</button>
+          <button class="gear-btn" data-gear="normal" title="正常速度运行（1）">正常</button>
+          <button class="gear-btn active" data-gear="faster" title="更快速度运行（2）">更快</button>
           <button class="gear-btn" data-gear="fastest" title="最快速度运行（3）">最快</button>
         </div>
       </div>
@@ -708,36 +930,54 @@
   
   <aside class="sidebar">
     <div class="sidebar-header">
-      <span>👁️ Visible</span>
+      <span>🗂️ 对象区</span>
       <span id="visibleCount" class="visible-count">0</span>
     </div>
     <div id="visibleList" class="visible-list"></div>
-    <div class="action-log-header">
-      <div class="action-log-tools">
-        <button id="scrollToBottomBtn" class="log-tool-btn" title="滚动到底部">⬇️</button>
-        <button id="scrollToTopBtn" class="log-tool-btn" title="滚动到顶部">⬆️</button>
-        <select id="logLevelFilter" class="log-level-filter" title="最低显示级别">
-          <option value="MUTTER">MUTTER</option>
-          <option value="TRACE">TRACE</option>
-          <option value="EVENTS" selected>EVENTS</option>
-          <option value="SHOP">SHOP</option>
-          <option value="STORY">STORY</option>
-        </select>
+    <section id="visibleDetail" class="visible-detail">
+      <div class="visible-detail-header">
+        <span>🔍 对象详情</span>
       </div>
-    </div>
-    <div id="actionLogPanel"></div>
-    <div class="status-bar">
-      <div class="status-info">
-        <span>状态: <span id="status" class="status">未初始化</span></span>
-        <span>Tick: <span id="tickCount" class="tick-count">0</span></span>
-        <span>日志: <span id="logCount" class="tick-count">0</span></span>
+      <div id="visibleDetailBody" class="visible-detail-body">
+        <div class="visible-detail-placeholder">点击列表或地图中的对象查看详情</div>
       </div>
-      <div class="output-toggle" onclick="toggleOutput()">
-        <span id="outputToggleIcon">▶️</span>
-        <span>输出</span>
+    </section>
+    <section id="debugArea" class="debug-area collapsed">
+      <div id="debugAreaHeader" class="debug-area-header" title="展开/收起调试区">
+        <span class="debug-area-title">
+          <span id="debugAreaToggleIcon">▶️</span>
+          <span>🐞 调试区</span>
+        </span>
       </div>
-      <div id="output" class="output-panel collapsed"></div>
-    </div>
+      <div class="debug-area-body">
+        <div class="action-log-header">
+          <div class="action-log-tools">
+            <button id="scrollToBottomBtn" class="log-tool-btn" title="滚动到底部">⬇️</button>
+            <button id="scrollToTopBtn" class="log-tool-btn" title="滚动到顶部">⬆️</button>
+            <select id="logLevelFilter" class="log-level-filter" title="最低显示级别">
+              <option value="MUTTER">MUTTER</option>
+              <option value="TRACE">TRACE</option>
+              <option value="EVENTS" selected>EVENTS</option>
+              <option value="SHOP">SHOP</option>
+              <option value="STORY">STORY</option>
+            </select>
+          </div>
+        </div>
+        <div id="actionLogPanel"></div>
+        <div class="status-bar">
+          <div class="status-info">
+            <span>状态: <span id="status" class="status">未初始化</span></span>
+            <span>Tick: <span id="tickCount" class="tick-count">0</span></span>
+            <span>日志: <span id="logCount" class="tick-count">0</span></span>
+          </div>
+          <div class="output-toggle" onclick="toggleOutput()">
+            <span id="outputToggleIcon">▶️</span>
+            <span>输出</span>
+          </div>
+          <div id="output" class="output-panel collapsed"></div>
+        </div>
+      </div>
+    </section>
   </aside>
   
   <!-- 先加载 Kotlin/JS UMD 模块 -->

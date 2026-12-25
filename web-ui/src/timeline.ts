@@ -1,17 +1,49 @@
 // Cards 时间轴面板：横向时间轴，按 story.cardsLine() 的结果在轴上渲染即将到来的卡片
 // 使用方式：页面初始化时调用 initCardsTimeline()，世界初始化后每次 tick/卡片变化时调用 refreshCardsTimeline(story)
 
-interface TimelineCard {
+export interface CardVisible {
     id: string
     text: string
+    brief: string
+    faction: string
+    level: string
+}
+
+interface TimelineCard extends CardVisible {
     timePoint: number
+}
+
+function normalizeFaction(raw: any): string {
+    const faction = String(raw ?? 'neutral')
+    return faction === 'positive' || faction === 'negative' ? faction : 'neutral'
+}
+
+// 把 Kotlin 的 CardVisible 转成前端使用的结构，缺省字段做兜底
+export function parseCardVisible(item: any): CardVisible {
+    return {
+        id: String(item?.id ?? ''),
+        text: String(item?.text ?? '(unknown card)'),
+        brief: String(item?.brief ?? '卡片'),
+        faction: normalizeFaction(item?.faction),
+        level: String(item?.level ?? '1'),
+    }
+}
+
+export function factionLabel(faction: string): string {
+    if (faction === 'positive') return '正面'
+    if (faction === 'negative') return '负面'
+    return '中立'
+}
+
+export function cardTooltip(card: CardVisible): string {
+    return `${card.brief} · Lv.${card.level} · ${factionLabel(card.faction)}\n${card.text}`
 }
 
 // 时间轴布局常量（与 index.html 中 .cards-timeline 的高度保持一致）
 const AXIS_PADDING = 24
 const CARD_HALF_WIDTH = 64
 const LANE_COUNT = 2
-const LANE_BASE_BOTTOM = 46
+const LANE_BASE_BOTTOM = 40
 const LANE_SPACING = 26
 const MIN_AXIS_MAX = 20
 // 横轴最多显示到 200 tick，超出范围的卡片会被夹到轴的最右端
@@ -23,6 +55,11 @@ let container: HTMLElement | null = null
 let resizeObserver: ResizeObserver | null = null
 let latestCards: TimelineCard[] = []
 let renderScheduled = false
+// 轴线与刻度图层（只随尺寸/刻度范围变化重建）
+let gridLayer: HTMLElement | null = null
+let gridKey = ''
+// 卡片元素按 cardId 复用，避免每次刷新重建 DOM
+const cardElements = new Map<string, HTMLElement>()
 
 // 兼容 Kotlin List：优先用 asJsReadonlyArrayView 转成 JS 数组，其余情况兜底
 export function toJsArray(list: any): any[] {
@@ -57,28 +94,42 @@ function computeScale(maxTimePoint: number): { axisMax: number; step: number } {
 
 function createCardElement(card: TimelineCard): HTMLElement {
     const el = document.createElement('div')
-    el.className = 'timeline-card'
-    el.title = `${card.text}（${card.timePoint} tick 后到来）`
-
-    const textSpan = document.createElement('span')
-    textSpan.className = 'timeline-card-text'
-    textSpan.textContent = card.text
-    el.appendChild(textSpan)
-
-    const timeSpan = document.createElement('span')
-    timeSpan.className = 'timeline-card-time'
-    timeSpan.textContent = `+${card.timePoint}`
-    el.appendChild(timeSpan)
-
+    el.className = `timeline-card faction-${card.faction}`
+    el.dataset.cardId = card.id
+    el.title = `${cardTooltip(card)}（${card.timePoint} tick 后到来）`
+    el.textContent = card.brief
     return el
+}
+
+// 原地更新已有卡片的内容，保持元素本身不变
+function updateCardElement(el: HTMLElement, card: TimelineCard): void {
+    const className = `timeline-card faction-${card.faction}`
+    if (el.className !== className) {
+        el.className = className
+    }
+    const title = `${cardTooltip(card)}（${card.timePoint} tick 后到来）`
+    if (el.title !== title) {
+        el.title = title
+    }
+    if (el.textContent !== card.brief) {
+        el.textContent = card.brief
+    }
+}
+
+function ensureGridLayer(target: HTMLElement): HTMLElement {
+    if (gridLayer) return gridLayer
+    const layer = document.createElement('div')
+    layer.className = 'timeline-grid'
+    target.insertBefore(layer, target.firstChild)
+    gridLayer = layer
+    return layer
 }
 
 function render(): void {
     if (!container) return
-    const width = container.clientWidth
+    const root = container
+    const width = root.clientWidth
     if (width <= 0) return
-
-    container.innerHTML = ''
 
     const maxTimePoint = latestCards.reduce((max, card) => Math.max(max, card.timePoint), 0)
     const { axisMax, step } = computeScale(maxTimePoint)
@@ -88,27 +139,33 @@ function render(): void {
         return AXIS_PADDING + (clamped / axisMax) * usable
     }
 
-    // 轴线
-    const axis = document.createElement('div')
-    axis.className = 'timeline-axis'
-    axis.style.left = `${AXIS_PADDING}px`
-    axis.style.right = `${AXIS_PADDING}px`
-    container.appendChild(axis)
+    // 轴线与刻度：只有尺寸或刻度范围变化时才重建
+    const grid = ensureGridLayer(root)
+    const nextGridKey = `${width}|${axisMax}|${step}`
+    if (gridKey !== nextGridKey) {
+        gridKey = nextGridKey
+        grid.innerHTML = ''
 
-    // 刻度与时间标签
-    for (let t = 0; t <= axisMax; t += step) {
-        const x = xOf(t)
+        const axis = document.createElement('div')
+        axis.className = 'timeline-axis'
+        axis.style.left = `${AXIS_PADDING}px`
+        axis.style.right = `${AXIS_PADDING}px`
+        grid.appendChild(axis)
 
-        const tick = document.createElement('div')
-        tick.className = 'timeline-tick'
-        tick.style.left = `${x}px`
-        container.appendChild(tick)
+        for (let t = 0; t <= axisMax; t += step) {
+            const x = xOf(t)
 
-        const label = document.createElement('span')
-        label.className = 'timeline-tick-label'
-        label.textContent = t === 0 ? '现在' : `+${t}`
-        label.style.left = `${x}px`
-        container.appendChild(label)
+            const tick = document.createElement('div')
+            tick.className = 'timeline-tick'
+            tick.style.left = `${x}px`
+            grid.appendChild(tick)
+
+            const label = document.createElement('span')
+            label.className = 'timeline-tick-label'
+            label.textContent = t === 0 ? '现在' : `+${t}`
+            label.style.left = `${x}px`
+            grid.appendChild(label)
+        }
     }
 
     // 卡片：按时间点定位，时间相近的卡片分到不同层避免重叠；超出横轴范围的不显示
@@ -116,6 +173,8 @@ function render(): void {
     const laneLastX: number[] = new Array(LANE_COUNT).fill(-Infinity)
     const minX = Math.min(CARD_HALF_WIDTH, width / 2)
     const maxX = Math.max(minX, width - CARD_HALF_WIDTH)
+    const visibleElements = new Set<HTMLElement>()
+    const reusedIds = new Set<string>()
 
     sorted.forEach(card => {
         if (card.timePoint > axisMax) return
@@ -131,10 +190,45 @@ function render(): void {
         }
         laneLastX[lane] = x
 
-        const el = createCardElement(card)
-        el.style.left = `${x}px`
-        el.style.bottom = `${LANE_BASE_BOTTOM + lane * LANE_SPACING}px`
-        container.appendChild(el)
+        let el: HTMLElement | null = null
+        if (card.id && !reusedIds.has(card.id)) {
+            el = cardElements.get(card.id) ?? null
+        }
+        if (el) {
+            updateCardElement(el, card)
+        } else {
+            el = createCardElement(card)
+            if (card.id && !reusedIds.has(card.id)) {
+                cardElements.set(card.id, el)
+            }
+        }
+        if (card.id) {
+            reusedIds.add(card.id)
+        }
+        visibleElements.add(el)
+
+        const left = `${x}px`
+        const bottom = `${LANE_BASE_BOTTOM + lane * LANE_SPACING}px`
+        if (el.style.left !== left) {
+            el.style.left = left
+        }
+        if (el.style.bottom !== bottom) {
+            el.style.bottom = bottom
+        }
+        if (el.parentElement !== root) {
+            root.appendChild(el)
+        }
+    })
+
+    // 移除已不在时间轴上的卡片
+    Array.from(root.children).forEach(child => {
+        const el = child as HTMLElement
+        if (!el.classList.contains('timeline-card') || visibleElements.has(el)) return
+        el.remove()
+        const id = el.dataset.cardId
+        if (id && cardElements.get(id) === el) {
+            cardElements.delete(id)
+        }
     })
 }
 
@@ -186,8 +280,7 @@ export function refreshCardsTimeline(story: any): void {
     }
 
     latestCards = toJsArray(raw).map((item: any) => ({
-        id: String(item?.visible?.id ?? ''),
-        text: String(item?.visible?.text ?? '(unknow card)'),
+        ...parseCardVisible(item?.visible),
         timePoint: Number(item?.timePoint ?? 0),
     }))
     updateCount()

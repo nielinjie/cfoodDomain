@@ -33,7 +33,7 @@ export interface RunControlHooks {
 
 let hooks: RunControlHooks | null = null
 let runState: RunState = 'stopped'
-let speedGear: SpeedGear = 'normal'
+let speedGear: SpeedGear = 'faster'
 let simulationInterval: ReturnType<typeof setInterval> | null = null
 
 function updateStatus(status: string): void {

@@ -5,6 +5,8 @@ import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
 import xyz.nietongxue.cfood.domain.action.Job
+import xyz.nietongxue.cfood.domain.action.event
+import xyz.nietongxue.cfood.domain.action.trace
 import xyz.nietongxue.cfood.domain.carry.LoadAction
 import xyz.nietongxue.cfood.domain.carry.TransformToAction
 import xyz.nietongxue.cfood.domain.carry.UnloadAction
@@ -21,6 +23,7 @@ import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
 import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
+import kotlin.math.log
 
 /**
  * 物流能力
@@ -36,6 +39,7 @@ class LogisticAbility(
 ) : Ability() {
 
     private fun LogisticUnloadTask.toActions(actor: Movable): List<Action> {
+        //TODO 在展开任务时锁定对象，有潜在问题。到锁定时有可能变化。如果此时没有可用对象，如何展开任务？考虑改进为在子任务中寻找、锁定对象。
         val obj = objectService.getOneFree(this.productId)?.id ?: return listOf()
         val objLocation = objectService.getLocation(obj)
 
@@ -60,6 +64,7 @@ class LogisticAbility(
     }
 
     private fun LogisticTransformTask.toActions(actor: Movable): List<Action> {
+        //TODO 在展开任务时锁定对象，有潜在问题。到锁定时有可能变化。如果此时没有可用对象，如何展开任务？考虑改进为在子任务中寻找、锁定对象。
         val obj = objectService.getOneFree(this.productId)?.id ?: return listOf<Action>().also {
             logTrace((actor as Actor).id, "没有可用的 ${this.productId}")
         }
@@ -88,8 +93,7 @@ class LogisticAbility(
                 obj,
                 this.accepter
             ),
-            LogisticTaskStateUpdate(this.id)
-            ,
+            LogisticTaskStateUpdate(this.id),
             rangerToStorageAction(this.dest, world = world)
         )
     }
@@ -123,8 +127,11 @@ class LogisticAbility(
                                 else -> error("Unknown task type")
                             }
 
-                            if (actions.isEmpty()) action.nextTure()
-                            else {
+                            if (actions.isEmpty()) {
+                                logisticService.back(task)
+                                job.task = null
+                                action.nextTure().trace(actor.id, "此时不能执行任务。")
+                            } else {
                                 logEvent(actor.id, "接受任务", task.id)
                                 action.changeAndNextTure(actions)
                             }

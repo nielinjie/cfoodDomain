@@ -5,7 +5,7 @@ import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.Storage
 import xyz.nietongxue.cfood.domain.facility.storageLocation
-import xyz.nietongxue.cfood.domain.story.Card
+import xyz.nietongxue.cfood.domain.story.CardBase
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.Names.STORAGE
 import xyz.nietongxue.cfood.domain.world.World
@@ -15,7 +15,8 @@ data class MaterialEntry(val productCode: String, val quantity: Int)
 data class MaterialCard(
     val entries: List<MaterialEntry>,
     override val id: Id = v7()
-) : Card {
+) : CardBase(id) {
+    override val faction: String = "positive"
     override val brief: String
         get() = "原料卡"
     override val description: String

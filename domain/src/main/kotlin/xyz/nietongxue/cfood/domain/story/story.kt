@@ -13,6 +13,8 @@ import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.setupMap
 import xyz.nietongxue.cfood.domain.world.setupProducts
 import xyz.nietongxue.cfood.domain.world.world
+import xyz.nietongxue.cfood.visible.CardVisible
+import xyz.nietongxue.cfood.visible.CardVisibleService
 import xyz.nietongxue.cfood.visible.Visible
 import xyz.nietongxue.cfood.visible.VisibleInLine
 import xyz.nietongxue.cfood.visible.VisibleService
@@ -25,12 +27,14 @@ val story = Story()
 @JsExport
 class Story {
     private var visibleService: VisibleService? = null
+    private var cardVisibleService: CardVisibleService? = null
     fun start(mapJson: String, productsJson: String) {
         World()
         world!!.setupMap(mapJson)
         world!!.setupProducts(productsJson)
         world!!.cardsService.schedule()
         visibleService = VisibleService(world!!)
+        cardVisibleService = CardVisibleService(world!!)
     }
 
     fun run() {
@@ -58,18 +62,18 @@ class Story {
     }
 
     fun cardsLine(): List<VisibleInLine> {
-        return visibleService!!.cardsLine()
+        return cardVisibleService!!.cardsLine()
     }
 
-    fun cardsPackage(): List<Visible> {
+    fun cardsPackage(): List<CardVisible> {
         return world!!.cardsService.inPackage().map {
-            visibleService!!.cardVisible(it)
+            cardVisibleService!!.cardVisible(it)
         }
     }
 
-    fun cardsSlot(): List<Visible> {
+    fun cardsSlot(): List<CardVisible> {
         return world!!.cardsService.inSlot().map {
-            visibleService!!.cardVisible(it)
+            cardVisibleService!!.cardVisible(it)
         }
     }
 

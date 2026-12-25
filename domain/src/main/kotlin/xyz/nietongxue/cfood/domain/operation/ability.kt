@@ -4,6 +4,7 @@ import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Time
+import xyz.nietongxue.cfood.domain.base.percent
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.obj.Object
@@ -170,8 +171,8 @@ class OperateAbility(
                 val operation = action.operation
                 val currentTime = world.time.tick
                 val time = currentTime - startedTime
-                val progress = ((time * 100 / operation.time.tick)).toInt()
-                console.info("progress = $progress")
+//                val progress = ((time * 100 / operation.time.tick)).toInt()
+                val progress = percent(time, operation.time.tick)
                 operationTaskHandle.manager.progress(operationTaskHandle.task!!, progress)
                 if (progress >= 100) {
                     val product = operation.product
