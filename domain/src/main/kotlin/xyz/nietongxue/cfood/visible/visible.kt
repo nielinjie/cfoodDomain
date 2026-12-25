@@ -2,7 +2,6 @@ package xyz.nietongxue.cfood.visible
 
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.HasId
-import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.customer.Customer
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.facility.Facility
@@ -110,7 +109,7 @@ class VisibleService(val world: World) {
     fun biology(stuff: Any?): Biology? {
         return when (stuff) {
             is Staff -> Biology(100, 100)
-            is Customer -> Biology(100, stuff.satisfy.score)
+            is Customer -> Biology(100, stuff.satisfy.percent)
             is Facility -> Biology(100, 100)
             else -> null
         }

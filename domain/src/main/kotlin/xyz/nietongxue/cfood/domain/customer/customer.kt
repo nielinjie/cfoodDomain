@@ -36,6 +36,10 @@ interface Customer : HasId, Movable, Fighting {
     var order: CustomerOrdering
     var satisfy: Satisfy
     val maxWaiting: Int
+    fun hasPatience(): Boolean {
+        return this.satisfy.percent > 1 // 1%, TODO 后续可能跟性格有关。
+    }
+
 }
 
 interface CustomerOrdering {
@@ -124,7 +128,7 @@ data class CustomerState(
 interface Fighting
 
 data class Satisfy(
-    var score: Int
+    var percent: Int
 )
 
 class FindSeatAction : Action

@@ -89,7 +89,7 @@ class CardsService(val world: World) {
         list.forEach {
             coming.cards.remove(it)
             // 负面卡片不能进入 package，直接到 slot
-            if (it.card.faction == "negative") {
+            if (it.card.faction == Faction.Negative) {
                 slot.cards.add(it.card)
             } else {
                 pck.cards.add(it.card)

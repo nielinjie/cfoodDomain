@@ -6,12 +6,22 @@ import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.Gate
 import xyz.nietongxue.cfood.domain.facility.gateLocation
 import xyz.nietongxue.cfood.domain.story.CardBase
+import xyz.nietongxue.cfood.domain.story.Faction
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.Names.GATE
 import xyz.nietongxue.cfood.domain.world.World
 
-data class CustomerCard(val name: String, val wish: Wish, override val id: Id = v7()) : CardBase(id) {
-    override val faction: String = "negative"
+
+
+
+
+data class CustomerCard(
+    val name: String,
+    val wish: Wish,
+    val character: Character = Character.Silence,
+    override val id: Id = v7()
+) : CardBase(id) {
+    override val faction: Faction = Faction.Negative
     override val brief: String
         get() = "顾客卡"
     override val description: String
@@ -22,7 +32,7 @@ data class CustomerCard(val name: String, val wish: Wish, override val id: Id = 
             val gateId = (stuffService.getStuff("$FACILITY:type:$GATE") as Gate).id
             val customer = Mouth(
                 name = name, world = this,
-                wish = wish,
+                wish = wish, character = character
             )
             customer.location = gateLocation
             customer.state.inShop = true

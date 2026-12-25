@@ -21,9 +21,16 @@ object Sheet {
      */
     fun schedule(timeRange: LongRange): List<Scheduled> {
         return listOf(
-            every(Duration.HOUR, timeRange) {
-                CustomerCard(getName(), ProductWish("TOMATO_EGG"))
-            },
+            every(
+                Duration.HOUR, timeRange, random(
+                    {
+                        CustomerCard(getName(), ProductWish("TOMATO_EGG"))
+                    },
+                    {
+                        CustomerCard(getName(), ProductWish("TOMATO_EGG"), Character.Patience)
+                    },
+                )
+            ),
             every(Duration.HOUR * 2.5, timeRange) {
                 CustomerCard(
                     getName(),
@@ -42,6 +49,10 @@ object Sheet {
             fix(0) { RecipeCard(recipeExample) },
             fix(0) { StaffCard(getStaffName().single()) }
         ).flatten().filter { it.time in timeRange }.sortedBy { it.time }
+    }
+
+    fun random(vararg createCard: () -> Card): () -> Card {
+        return { createCard.random()() }
     }
 
     fun every(duration: Duration, timeRange: LongRange, createCard: () -> Card): List<Scheduled> {

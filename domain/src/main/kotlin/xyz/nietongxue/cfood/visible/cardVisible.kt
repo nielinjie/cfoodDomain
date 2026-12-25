@@ -13,7 +13,7 @@ class CardVisibleService(val world: World) {
             id = card.id,
             text = card.description,
             brief = card.brief,
-            faction = card.faction,
+            faction = card.faction.name,
             level = card.level
         )
     }

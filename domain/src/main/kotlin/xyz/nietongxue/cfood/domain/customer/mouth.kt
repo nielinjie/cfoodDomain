@@ -42,6 +42,12 @@ import xyz.nietongxue.cfood.domain.world.World
  *  6. eat
  */
 
+enum class Character {
+    Patience,
+    Silence,
+    Irritability
+}
+
 class Mouth(
     id: Id = v7(),
     override val name: String,
@@ -51,31 +57,26 @@ class Mouth(
     override var state: CustomerState = CustomerState(CustomerHistory(emptyList())),
     override var satisfy: Satisfy = Satisfy(100),
     override val maxWaiting: Int = Balance.Custom.Mouth.MaxWait,
-    val character: String = "patience"// patience, silence, irritability
+    val character: Character = Character.Patience// patience, silence, irritability
 ) : Customer, Actor(id, world) {
     override val jobs: List<Job> = when (character) {
-        "patience" -> listOf(
+        Character.Patience -> listOf(
             PatienceJob(world, this)
         )
 
-        "silence" -> listOf(
+        Character.Silence -> listOf(
             ImpatientJob(
-                world, this, listOf(
-                    ReleaseSeat(), moveToGateAction(), LeaveAction()
-                )
+                world, this,
             )
         )
 
-        "irritability" -> listOf(
+        Character.Irritability -> listOf(
             ImpatientJob(
-                world, this, listOf(
-                    //TODO Smash Actions
-                )
+                world, this,
             ),
             SmashJob(world, this)
         )
 
-        else -> error("Unknown character: $character")
     }
 
     init {
@@ -89,6 +90,7 @@ class Mouth(
     override var location: Location = XY(0, 0)
     override var maxSpeed: Int = 10
     override var speed: Speed = Speed.zero
+
 
 }
 
@@ -116,8 +118,11 @@ class PatienceJob(
 class ImpatientJob(
     val world: World,
     val actor: Actor,
-    val whenPatienceZero: List<Action> = emptyList()
 ) : Job {
+    val whenPatienceGone: List<Action> = listOf(
+        ReleaseSeat(), moveToGateAction(), LeaveAction()
+    )
+
     override val name: String = "impatient"
 
     override val initActions: List<Action> = listOf(FindSeatAction())
@@ -126,13 +131,11 @@ class ImpatientJob(
     override val abilities: List<Ability> =
         listOf(
             MoveAbility(actor, this, world.objectService, world.locationService, world),
-            TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
-            OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world),
-            WaitAndEatAbility(actor, this, actor as Customer, world),
+            TakeSeatAbility(actor, this, actor as Customer, world.houseService, world, whenPatienceGone),
+            OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world, whenPatienceGone),
+            WaitAndEatAbility(actor, this, actor as Customer, world, whenPatienceGone),
             LeaveAbility(actor, this, actor as Customer, world)
         )
-
-
 }
 
 //smash
@@ -140,14 +143,18 @@ class SmashJob(
     val world: World,
     val actor: Actor
 ) : Job {
+    val whenPatienceGone: List<Action> = listOf(
+        //TODO Smash Actions
+    )
+
     override val name: String = "smash"
     override val initActions: List<Action> = listOf(FindSeatAction())
     override val abilities: List<Ability> =
         listOf(
             MoveAbility(actor, this, world.objectService, world.locationService, world),
-            TakeSeatAbility(actor, this, actor as Customer, world.houseService, world),
-            OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world),
-            WaitAndEatAbility(actor, this, actor as Customer, world),
+            TakeSeatAbility(actor, this, actor as Customer, world.houseService, world, whenPatienceGone),
+            OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world, whenPatienceGone),
+            WaitAndEatAbility(actor, this, actor as Customer, world, whenPatienceGone),
             LeaveAbility(actor, this, actor as Customer, world)
         )
 }

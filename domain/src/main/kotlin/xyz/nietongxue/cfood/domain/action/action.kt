@@ -119,6 +119,11 @@ abstract class Ability {
         return ActionResult(ActionOperation.ReplaceHead(toActions.toList())).right()
     }
 
+    protected fun changeTo( toActions: List<Action>): DoAction {
+        return ActionResult(ActionOperation.ReplaceHead(toActions.toList())).right()
+    }
+
+
     /**
      * 插入动作到队列头部，保留当前动作。
      */

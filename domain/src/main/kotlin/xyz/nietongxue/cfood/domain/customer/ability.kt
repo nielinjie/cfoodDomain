@@ -17,7 +17,8 @@ class TakeSeatAbility(
     val job: Job,
     val customer: Customer,
     val houseService: HouseService,
-    val world: World
+    val world: World,
+    val whenNotPatience: List<Action> = emptyList()
 ) :
     Ability() {
     override fun act(action: Action): DoAction {
@@ -26,7 +27,10 @@ class TakeSeatAbility(
                 val seat = houseService.findSeat(customer)
                 if (seat == null) {
                     customer.state.setWaiting(world, customer)
-                    action.keep().mutter(actor.id, "没有找到座位，等待")
+                    if (customer.hasPatience())
+                        action.keep().mutter(actor.id, "没有找到座位，等待")
+                    else
+                        changeTo(whenNotPatience).trace(actor.id, "没耐心了。")
                 } else {
                     val move = moveAction(customer.location, seat.location, world)
                     val seatDown = TryTakeSeatAction(seat)
@@ -66,7 +70,9 @@ class OrderRequestAbility(
     val job: Job,
     val customer: Customer,
     val orderingService: OrderingService,
-    val world: World
+    val world: World,
+    val whenNotPatience: List<Action> = emptyList()
+
 ) : Ability() {
     override fun act(action: Action): DoAction {
         return when (action) {
@@ -80,7 +86,10 @@ class OrderRequestAbility(
     }
 }
 
-class WaitAndEatAbility(val actor: Actor, val job: Job, val customer: Customer, val world: World) : Ability() {
+class WaitAndEatAbility(
+    val actor: Actor, val job: Job, val customer: Customer,
+    val world: World, val whenNotPatience: List<Action> = emptyList()
+) : Ability() {
     override fun act(action: Action): DoAction {
         return when (action) {
             is WaitAndEatAction -> {
@@ -103,7 +112,10 @@ class WaitAndEatAbility(val actor: Actor, val job: Job, val customer: Customer, 
                         )
                     } else {
                         customer.state.setWaiting(world, customer)
-                        action.keep().trace(actor.id, "等餐")
+                        if (customer.hasPatience())
+                            action.keep().trace(actor.id, "等餐")
+                        else
+                            changeTo(whenNotPatience).trace(actor.id, "没耐心了。")
                     }
                 }
             }

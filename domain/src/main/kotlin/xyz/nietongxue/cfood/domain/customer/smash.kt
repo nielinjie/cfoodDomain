@@ -20,8 +20,8 @@ class SmashAbility(val actor: Actor, val job: Job, val customer: Customer, val w
     override fun act(action: Action): DoAction {
         return when (action) {
             is SmashAction -> {
-                if (customer.satisfy.score > 0.8) {
-                    // find - move - attack
+                if (customer.satisfy.percent > 80) {
+                    // leave
                     TODO()
                 } else {
                     val target = world.houseService.findFacility(customer, FindingStrategy.Nearest)
