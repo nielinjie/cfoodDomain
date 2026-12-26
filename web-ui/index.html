@@ -205,6 +205,22 @@
       font-weight: 600;
       color: #495057;
     }
+
+    .cards-holding-header-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cards-slot-state {
+      font-family: 'Courier New', monospace;
+      background: #17a2b8;
+      color: white;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 0.85em;
+      font-weight: normal;
+    }
     
     .cards-holding-list {
       display: flex;
@@ -903,7 +919,10 @@
         <div class="cards-holding-zone" id="cardsSlotZone">
           <div class="cards-holding-header">
             <span>🎴 Cards Slot</span>
-            <span id="cardsSlotCount" class="visible-count">0</span>
+            <span class="cards-holding-header-meta">
+              <span id="cardsSlotState" class="cards-slot-state" title="卡片槽容量（当前/上限）">0/0</span>
+              <span id="cardsSlotCount" class="visible-count">0</span>
+            </span>
           </div>
           <div id="cardsSlot" class="cards-holding-list cards-slot-list"></div>
         </div>

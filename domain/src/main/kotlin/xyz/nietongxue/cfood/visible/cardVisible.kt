@@ -23,6 +23,12 @@ class CardVisibleService(val world: World) {
             VisibleInLine(cardVisible(it.card), (it.time - world.time.tick).toInt())
         }
     }
+
+    fun slot(): String {
+        return world.cardsService.slot.let {
+            "${it.currentCapacity}/${it.maxCapacity}"
+        }
+    }
 }
 
 @JsExport

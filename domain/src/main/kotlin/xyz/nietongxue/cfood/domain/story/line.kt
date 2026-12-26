@@ -26,8 +26,23 @@ class Coming(
 class Slot(
 ) {
     val cards: MutableList<Card> = mutableListOf()
+    val maxCapacity: Int = Balance.Cards.Slot.Capacity
+    var currentCapacity: Int = maxCapacity
     operator fun contains(card: Card): Boolean {
         return cards.map { it.id }.contains(card.id)
+    }
+
+    fun add(card: Card): Boolean {
+        if (cards.size < currentCapacity) {
+            cards.add(card)
+            currentCapacity -= 1
+            return true
+        }
+        return false
+    }
+
+    fun restore() {
+        currentCapacity = maxCapacity
     }
 }
 
@@ -41,6 +56,14 @@ class Package(
     val cards: MutableList<Card> = mutableListOf()
     operator fun contains(card: Card): Boolean {
         return cards.map { it.id }.contains(card.id)
+    }
+
+    fun add(card: Card): Boolean {
+        if (cards.size < capacity) {
+            cards.add(card)
+            return true
+        }
+        return false
     }
 }
 
@@ -73,31 +96,42 @@ class CardsService(val world: World) {
         }
     }
 
-    fun useInPackage(cardId: Id) {
-        val card = this.pck.cards.find { it.id == cardId }
-        card?.also {
-            slot.cards.add(it)
-            this.pck.cards.remove(it)
-            ActionLogging.story(card.id, "卡片入槽 - ${card.brief}", listOf())
+    private fun autoUse(card: Card) {
+        card.apply(world).also { result ->
+            history.add(HistoryItem(world.time.tick, card, result))
+            ActionLogging.story(card.id, "卡片自动使用 - ${card.brief}", listOf())
         }
     }
 
-    fun tick() {
+    fun useInPackage(cardId: Id): Boolean {
+        val card = this.pck.cards.find { it.id == cardId }
+        require(card != null)
+        val added = slot.add(card)
+        if (!added) return false
+        this.pck.cards.remove(card)
+        ActionLogging.story(card.id, "卡片入槽 - ${card.brief}", listOf())
+        return true
+    }
+
+    fun tick(): Boolean {
         val list = coming.cards.filter {
             it.time <= world.time.tick
         }
+        //TODO auto 使用和手动使用是个规则。
+        val autoUseCards = arrayOf(Faction.Negative, Faction.Neutral)
         list.forEach {
             coming.cards.remove(it)
-            // 负面卡片不能进入 package，直接到 slot
-            if (it.card.faction == Faction.Negative) {
-                slot.cards.add(it.card)
+            if (it.card.faction in autoUseCards) {
+                autoUse(it.card)
             } else {
-                pck.cards.add(it.card)
-                if (pck.cards.size > pck.capacity) {
-                    slot.cards.add(pck.cards.removeAt(pck.cards.size - 1))
+                val added = pck.add(it.card)
+                if (!added) {
+                    val slotAdded = slot.add(it.card)
+                    if (!slotAdded) return false
                 }
             }
         }
+        return true
     }
 
     fun useInSlot() {

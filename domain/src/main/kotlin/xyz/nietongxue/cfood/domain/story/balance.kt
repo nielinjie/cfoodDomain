@@ -34,5 +34,10 @@ object Balance {
         object Package {
             val Capacity: Int = 5
         }
+
+        object Slot {
+            val Capacity: Int = 3
+            val Interval: Duration = Duration.DAY
+        }
     }
 }

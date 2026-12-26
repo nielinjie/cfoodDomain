@@ -77,9 +77,15 @@ class Story {
         }
     }
 
-    fun useCard(id: String) {
-        world!!.cardsService.useInPackage(id)
+    fun cardSlotVisible(): String {
+        return cardVisibleService!!.slot()
     }
+
+    fun useCard(id: String): Boolean {
+        world!!.cardsService.useInPackage(id)
+        return true //TODO 是否使用成功，slot 的机制设计还没定。
+    }
+
     fun reorderCards(ids: List<String>) {
         world!!.cardsService.reorderInPackage(ids)
     }

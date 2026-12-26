@@ -9,6 +9,7 @@ let packageList: HTMLElement | null = null
 let slotList: HTMLElement | null = null
 let packageCount: HTMLElement | null = null
 let slotCount: HTMLElement | null = null
+let slotState: HTMLElement | null = null
 let packageZone: HTMLElement | null = null
 let slotZone: HTMLElement | null = null
 let mapZone: HTMLElement | null = null
@@ -147,6 +148,13 @@ function scheduleRender(): void {
 function updateCount(): void {
     if (packageCount) packageCount.textContent = String(latestPackage.length)
     if (slotCount) slotCount.textContent = String(latestSlot.length)
+}
+
+// 卡片槽容量状态（story.cardSlotVisible，形如 "当前/上限"）
+function updateSlotState(state: string): void {
+    if (slotState && slotState.textContent !== state) {
+        slotState.textContent = state
+    }
 }
 
 // Kotlin/JS 导出方法参数为 Kotlin List，需要用 KtList.fromJsArray 把 JS 数组转过去
@@ -299,6 +307,7 @@ export function initCardsHolding(onChanged?: (story: any) => void): void {
     if (!packageList && !slotList) return
     packageCount = document.getElementById('cardsPackageCount')
     slotCount = document.getElementById('cardsSlotCount')
+    slotState = document.getElementById('cardsSlotState')
     packageZone = document.getElementById('cardsPackageZone')
     slotZone = document.getElementById('cardsSlotZone')
     mapZone = document.getElementById('worldCanvas')
@@ -320,15 +329,18 @@ export function refreshCardsHolding(story: any): void {
         latestPackage = []
         latestSlot = []
         updateCount()
+        updateSlotState('0/0')
         scheduleRender()
         return
     }
 
     let rawPackage: any
     let rawSlot: any
+    let rawSlotState: string
     try {
         rawPackage = story.cardsPackage()
         rawSlot = story.cardsSlot()
+        rawSlotState = story.cardSlotVisible()
     } catch (e) {
         // 世界尚未就绪等情况下跳过本次刷新
         console.debug('读取 cardsPackage / cardsSlot 失败:', e)
@@ -339,5 +351,6 @@ export function refreshCardsHolding(story: any): void {
     latestPackage = toCards(rawPackage)
     latestSlot = toCards(rawSlot)
     updateCount()
+    updateSlotState(rawSlotState)
     scheduleRender()
 }

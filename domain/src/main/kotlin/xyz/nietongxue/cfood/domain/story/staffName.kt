@@ -22,7 +22,7 @@ val staffNames = """
 """.trimIndent()
 
 val staffNamesList = staffNames.split(Regex("[\\s\\p{P}]+")).filter { it.isNotBlank() }
-fun getStaffName(count: Int = 1): List<String> {
+fun getStaffNames(count: Int = 1): List<String> {
     val result = mutableListOf<String>()
     while (result.size < count) {
         val name = staffNamesList.random()
@@ -31,4 +31,7 @@ fun getStaffName(count: Int = 1): List<String> {
         result.add(name)
     }
     return result
+}
+fun getStaffName():String{
+    return getStaffNames(1).single()
 }

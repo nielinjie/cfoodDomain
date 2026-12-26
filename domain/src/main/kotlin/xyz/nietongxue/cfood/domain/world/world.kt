@@ -86,8 +86,11 @@ class World {
         customerService.customers.forEach {
             (it.value as? Actor)?.tick()
         }
-        cardsService.tick()
-        cardsService.useInSlot()
+        val cardTick = cardsService.tick()
+        if (cardTick)
+            cardsService.useInSlot()
+        else
+            error("card ticked failed")
         time = time.next()
     }
 
