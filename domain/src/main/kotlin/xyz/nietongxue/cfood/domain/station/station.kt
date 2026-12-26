@@ -11,6 +11,7 @@ import xyz.nietongxue.cfood.domain.facility.Port
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.staff.Carrier
+import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.World
 
 /**
@@ -25,6 +26,8 @@ class Station(
     override val location: Location,
     override val size: Size,
     override val ports: List<Port>,
+    override val maxHealth: Int = Balance.Facility.MaxHealth,
+    override var health: Int = maxHealth,
     world: World
 ) : Actor(id, world), Facility, HasJobs {
     override val jobs: List<Job> = Jobs.fromNames(jobNames, this, world)

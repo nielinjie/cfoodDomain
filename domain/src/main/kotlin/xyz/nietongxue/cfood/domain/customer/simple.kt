@@ -48,7 +48,7 @@ enum class Character {
     Irritability
 }
 
-class Mouth(
+class Simple(
     id: Id = v7(),
     override val name: String,
     world: World,
@@ -56,7 +56,7 @@ class Mouth(
     override var order: CustomerOrdering = CustomerOrdering.Waiting,
     override var state: CustomerState = CustomerState(CustomerHistory(emptyList())),
     override var satisfy: Satisfy = Satisfy(100),
-    override val maxWaiting: Int = Balance.Custom.Mouth.MaxWait,
+    override val maxWaiting: Int = Balance.Custom.Simple.MaxWait,
     val character: Character = Character.Patience// patience, silence, irritability
 ) : Customer, Actor(id, world) {
     override val jobs: List<Job> = when (character) {
@@ -71,9 +71,6 @@ class Mouth(
         )
 
         Character.Irritability -> listOf(
-            ImpatientJob(
-                world, this,
-            ),
             SmashJob(world, this)
         )
 
@@ -144,7 +141,7 @@ class SmashJob(
     val actor: Actor
 ) : Job {
     val whenPatienceGone: List<Action> = listOf(
-        //TODO Smash Actions
+        SmashAction()
     )
 
     override val name: String = "smash"
@@ -155,7 +152,8 @@ class SmashJob(
             TakeSeatAbility(actor, this, actor as Customer, world.houseService, world, whenPatienceGone),
             OrderRequestAbility(actor, this, actor as Customer, world.orderingService, world, whenPatienceGone),
             WaitAndEatAbility(actor, this, actor as Customer, world, whenPatienceGone),
-            LeaveAbility(actor, this, actor as Customer, world)
+            LeaveAbility(actor, this, actor as Customer, world),
+            SmashAbility(actor, this, actor as Customer, world)
         )
 }
 

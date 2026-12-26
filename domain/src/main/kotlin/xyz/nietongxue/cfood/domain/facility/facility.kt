@@ -21,7 +21,7 @@ import xyz.nietongxue.cfood.domain.world.facilityAndId
  */
 @OptIn(ExperimentalJsExport::class)
 @JsExport
-interface Facility : HasId, HasLocation, HasName, HasSize, HasPorts
+interface Facility : HasId, HasLocation, HasName, HasSize, HasPorts, HasHealth
 
 /**
  * 具有尺寸
@@ -30,6 +30,13 @@ interface Facility : HasId, HasLocation, HasName, HasSize, HasPorts
 @JsExport
 interface HasSize {
     val size: Size
+}
+
+@OptIn(ExperimentalJsExport::class)
+@JsExport
+interface HasHealth {
+    val maxHealth: Int
+    var health: Int
 }
 
 /**
@@ -104,9 +111,11 @@ class HouseService(val world: World) {
 
     fun findFacility(
         hasLocation: HasLocation,
-        findingStrategy: FindingStrategy = FindingStrategy.Nearest
+        findingStrategy: FindingStrategy = FindingStrategy.Nearest, healthCheck: Boolean = true
     ): Facility? {
-        return facilities.filter { TODO("health check") }
+        return facilities.filter {
+            !healthCheck || it.health > 0
+        }
             .minByOrNull { world.locationService.distance(hasLocation.location, it.location) }
     }
 

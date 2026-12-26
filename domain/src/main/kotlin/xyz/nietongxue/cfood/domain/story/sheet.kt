@@ -25,11 +25,11 @@ object Sheet {
             every(
                 Duration.HOUR, timeRange, 30, random(
                     {
-                        CustomerCard(getName(), ProductWish("TOMATO_EGG"))
+                        CustomerCard(getName(), ProductWish("TOMATO_EGG"), Character.Irritability)
                     },
-                    {
-                        CustomerCard(getName(), ProductWish("TOMATO_EGG"), Character.Patience)
-                    },
+//                    {
+//                        CustomerCard(getName(), ProductWish("TOMATO_EGG"), Character.Patience)
+//                    },
                 )
             ),
             every(Duration.HOUR * 2.5, timeRange) {

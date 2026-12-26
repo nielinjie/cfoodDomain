@@ -110,7 +110,7 @@ class VisibleService(val world: World) {
         return when (stuff) {
             is Staff -> Biology(100, 100)
             is Customer -> Biology(100, stuff.satisfy.percent)
-            is Facility -> Biology(100, 100)
+            is Facility -> Biology(stuff.health, 100)
             else -> null
         }
     }

@@ -54,6 +54,7 @@ interface HistoryItem {
 
     class Eating(val obj: Id, val percent: Int, override val time: Long) : HistoryItem
     class Waiting(override val time: Long) : HistoryItem
+    class Attacking(override val time: Long) : HistoryItem
 }
 
 /**
@@ -75,6 +76,11 @@ class CustomerHistory(
     fun ateTime(): Int {
         return this.items.count { it is HistoryItem.Eating }
     }
+
+    fun attackingTime(): Int {
+        return this.items.count { it is HistoryItem.Attacking }
+    }
+
 }
 
 data class CustomerState(
@@ -109,7 +115,12 @@ data class CustomerState(
         setSatisfy(customer)
     }
 
-    fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = Balance.Custom.Mouth.EatSpeed): Int {
+    fun setAttacking(world: World, customer: Customer) {
+        history.items.add(HistoryItem.Attacking(world.time.tick))
+        setSatisfy(customer)
+    }
+
+    fun eat(world: World, customer: Customer, obj: Id, deltaPercent: Int = Balance.Custom.Simple.EatSpeed): Int {
         val newPercent = world.objectService.partlyConsume(obj, customer.id) {
             it - deltaPercent
         }.percent
@@ -120,8 +131,9 @@ data class CustomerState(
 
     private fun setSatisfy(customer: Customer) {
         val waitingScore = 100 - percent(history.waitingTime(), customer.maxWaiting, true) //等待得分，越等得久越小
+        val attackingScore = history.attackingTime() * 10
         val ateScore = history.ateTime() //吃饭得分，吃了，并且符合 wish，得分。越吃好越多。 TODO 吃饭得分主要由 wish 适配的程度来决定。
-        customer.satisfy = Satisfy(waitingScore + ateScore)
+        customer.satisfy = Satisfy(waitingScore + attackingScore + ateScore)
     }
 }
 

@@ -8,10 +8,16 @@ import xyz.nietongxue.cfood.domain.base.Duration
  */
 object Balance {
     object Custom {
-        object Mouth { //
+        object Simple { //
             val MaxWait: Int = 200 // 耐心，n 个 tick 消耗到零。
             val EatSpeed: Int = 10 // 吃饭速度，eat 每次吃掉的百分比。
+            val AttackPower: Int = 10 // 攻击力，attack 每次攻击的伤害。
+            val AttackingSatisfy: Int = 80 // 攻击满足度，到达此值以后停止攻击。
         }
+    }
+
+    object Facility {
+        val MaxHealth: Int = 100 // 初始生命值
     }
 
     object Time {

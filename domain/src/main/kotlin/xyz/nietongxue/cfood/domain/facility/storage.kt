@@ -11,6 +11,7 @@ import xyz.nietongxue.cfood.domain.move.MoveAction
 import xyz.nietongxue.cfood.domain.move.PathPlan
 import xyz.nietongxue.cfood.domain.path.PathFinder
 import xyz.nietongxue.cfood.domain.station.counterLocation
+import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.Names.STORAGE
 import xyz.nietongxue.cfood.domain.world.World
@@ -23,7 +24,9 @@ class Storage(
     override val location: Location,
     override val name: Name,
     override val size: Size,
-    override val ports: List<Port>
+    override val ports: List<Port>,
+    override val maxHealth: Int = Balance.Facility.MaxHealth,
+    override var health: Int = maxHealth
 ) : Facility
 
 const val storageStuffStr = "$FACILITY:type:$STORAGE"

@@ -30,7 +30,7 @@ data class CustomerCard(
     override fun apply(world: World): Any? {
         with(world) {
             val gateId = (stuffService.getStuff("$FACILITY:type:$GATE") as Gate).id
-            val customer = Mouth(
+            val customer = Simple(
                 name = name, world = this,
                 wish = wish, character = character
             )

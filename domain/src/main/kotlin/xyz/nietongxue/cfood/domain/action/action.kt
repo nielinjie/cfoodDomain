@@ -112,6 +112,10 @@ abstract class Ability {
         return ActionResult(ActionOperation.MoveToEnd(this), ActionOperation.Insert(toActions)).right()
     }
 
+    protected fun Action.changeAndNextTure(vararg toActions: Action): DoAction {
+        return ActionResult(ActionOperation.MoveToEnd(this), ActionOperation.Insert(toActions.toList())).right()
+    }
+
     /**
      * 改变动作为一系列新动作
      */
@@ -119,7 +123,7 @@ abstract class Ability {
         return ActionResult(ActionOperation.ReplaceHead(toActions.toList())).right()
     }
 
-    protected fun changeTo( toActions: List<Action>): DoAction {
+    protected fun changeTo(toActions: List<Action>): DoAction {
         return ActionResult(ActionOperation.ReplaceHead(toActions.toList())).right()
     }
 
@@ -127,9 +131,12 @@ abstract class Ability {
     /**
      * 插入动作到队列头部，保留当前动作。
      */
+    protected fun insert(actions: List<Action>): DoAction {
+        return ActionResult(ActionOperation.Insert(actions)).right()
+    }
 
     protected fun insert(vararg actions: Action): DoAction {
-        return ActionResult(ActionOperation.Insert(actions.toList())).right()
+        return insert(actions.toList())
     }
 
     /**
