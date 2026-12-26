@@ -47,7 +47,6 @@ class SmashAbility(
                     world = world,
                     customer = customer
                 )
-                // 以被攻击设施为 actor 记录 TRACE 日志，UI 据此刷新设施 Visible（生命条）
                 logTrace(action.target.id, "受到攻击，剩余生命 ${action.target.health}", customer.id)
                 finish().trace(actor.id, "攻击目标", action.target.id)
             }
