@@ -3,6 +3,7 @@ package xyz.nietongxue.cfood.domain.action
 import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.NotMe
 import xyz.nietongxue.cfood.domain.events.ActionLogging
+import xyz.nietongxue.cfood.domain.facility.HasHealth
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.world.World
@@ -175,6 +176,10 @@ abstract class Actor(
     fun tick() {
         val act = current() ?: return
         world.localMap ?: return
+        val healthEnough = (this !is HasHealth) || (this is HasHealth && this.health > 0)
+        if (!healthEnough) {
+            ActionLogging.trace(this.id, "health not enough", listOf())
+        }
         this.doOneAction(act)?.also { result ->
             result.effects.forEach { effect ->
                 when (effect) {

@@ -4,7 +4,7 @@ import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Name
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.location.Location
-import xyz.nietongxue.cfood.domain.location.Size
+import xyz.nietongxue.cfood.domain.world.Size
 import xyz.nietongxue.cfood.domain.story.Balance
 
 /**

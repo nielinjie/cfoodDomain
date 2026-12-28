@@ -18,19 +18,7 @@ data class Position(val x: Int, val y: Int) {
     }
 }
 
-/**
- * 尺寸数据类
- */
-@JsExport
-@Serializable
-data class Size(
-    val width: Int,
-    val height: Int
-) {
-    companion object {
-        val zero: Size = Size(0, 0)
-    }
-}
+
 
 /**
  * 位置实现 - XY 坐标

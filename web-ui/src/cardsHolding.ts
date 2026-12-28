@@ -21,6 +21,12 @@ let draggingCardId: string | null = null
 let renderPendingWhileDragging = false
 let onCardsChanged: ((story: any) => void) | null = null
 
+// 卡片包上方的「自动使用」开关（对应 story.autoUseInPackage），默认开启
+let autoUseToggle: HTMLInputElement | null = null
+let autoUseInPackage = true
+// 已下发开关状态的 story 实例：世界重建（新 Story 对象）后需重新下发
+let autoUseAppliedStory: any = null
+
 function toCards(raw: any): HoldingCard[] {
     return toJsArray(raw).map((item: any) => parseCardVisible(item))
 }
@@ -298,6 +304,27 @@ function handleDragEnd(): void {
     }
 }
 
+// 把开关状态下发给 story.autoUseInPackage；同一 story 实例默认只下发一次
+function applyAutoUseToStory(story: any, force = false): void {
+    if (!story) return
+    if (!force && autoUseAppliedStory === story) return
+    try {
+        story.autoUseInPackage(autoUseInPackage)
+        autoUseAppliedStory = story
+    } catch (e) {
+        console.debug('设置 autoUseInPackage 失败:', e)
+    }
+}
+
+// 开关切换：下发状态并刷新卡片展示（打开时可能立即将卡片包中的卡片移入卡片槽）
+function handleAutoUseChange(): void {
+    autoUseInPackage = autoUseToggle?.checked ?? autoUseInPackage
+    const story = currentStory
+    if (!story) return
+    applyAutoUseToStory(story, true)
+    refreshAfterCardChange(story)
+}
+
 // 初始化卡片展示区：在 DOM 就绪后调用一次，onChanged 用于卡片操作后统一刷新
 export function initCardsHolding(onChanged?: (story: any) => void): void {
     if (packageList) return
@@ -312,6 +339,12 @@ export function initCardsHolding(onChanged?: (story: any) => void): void {
     slotZone = document.getElementById('cardsSlotZone')
     mapZone = document.getElementById('worldCanvas')
 
+    autoUseToggle = document.getElementById('autoUseInPackageToggle') as HTMLInputElement | null
+    if (autoUseToggle) {
+        autoUseToggle.checked = autoUseInPackage
+        autoUseToggle.addEventListener('change', handleAutoUseChange)
+    }
+
     document.addEventListener('dragenter', handleDragOver)
     document.addEventListener('dragover', handleDragOver)
     document.addEventListener('drop', handleDrop)
@@ -323,6 +356,7 @@ export function initCardsHolding(onChanged?: (story: any) => void): void {
 export function refreshCardsHolding(story: any): void {
     if (!story) {
         currentStory = null
+        autoUseAppliedStory = null
         draggingCardId = null
         renderPendingWhileDragging = false
         clearDropHighlight()
@@ -333,6 +367,9 @@ export function refreshCardsHolding(story: any): void {
         scheduleRender()
         return
     }
+
+    // 新世界重建后把开关状态同步给当前 story；若开关为开，会立即把卡片包卡片移入卡片槽，需在读取前完成
+    applyAutoUseToStory(story)
 
     let rawPackage: any
     let rawSlot: any

@@ -6,7 +6,7 @@ import {initCardsHolding, refreshCardsHolding} from './cardsHolding'
 import {initRunControl} from './runControl'
 import {initCardsTimeline, refreshCardsTimeline} from './timeline'
 import {handleLogRecord, initVisibleArea, resetVisibleList} from './visibles'
-import {initWorldCanvas} from './worldCanvas'
+import {initWorldCanvas, setWorldSize} from './worldCanvas'
 
 interface DomainJsExport {
     xyz?: {
@@ -192,6 +192,18 @@ async function initializeWorld(
 
     const mapJson = await mapResponse.text()
     const productsJson = await productsResponse.text()
+
+    // 同步地图尺寸到世界画布，维护地图世界坐标与界面像素的对应关系
+    try {
+        const mapDeclare = JSON.parse(mapJson) as { map?: { width?: unknown; height?: unknown } }
+        const width = Number(mapDeclare.map?.width)
+        const height = Number(mapDeclare.map?.height)
+        if (width > 0 && height > 0) {
+            setWorldSize(width, height)
+        }
+    } catch (e) {
+        console.debug('解析地图尺寸失败，保持画布默认地图尺寸:', e)
+    }
 
     // 重建世界，旧的 Visible id 全部失效
     resetVisibleList()

@@ -6,7 +6,6 @@ import xyz.nietongxue.cfood.domain.base.Name
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Relative
-import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.move.MoveAction
 import xyz.nietongxue.cfood.domain.move.PathPlan
 import xyz.nietongxue.cfood.domain.path.PathFinder
@@ -14,6 +13,7 @@ import xyz.nietongxue.cfood.domain.station.counterLocation
 import xyz.nietongxue.cfood.domain.story.Balance
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.Names.STORAGE
+import xyz.nietongxue.cfood.domain.world.Size
 import xyz.nietongxue.cfood.domain.world.World
 
 /**

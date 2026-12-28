@@ -14,7 +14,6 @@ import xyz.nietongxue.cfood.domain.facility.Port as FacilityPort
 import xyz.nietongxue.cfood.domain.facility.Storage
 import xyz.nietongxue.cfood.domain.facility.Table
 import xyz.nietongxue.cfood.domain.location.Position
-import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.map.SimpleMap
 import xyz.nietongxue.cfood.domain.materials.BOM

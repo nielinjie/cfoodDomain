@@ -47,7 +47,7 @@ class SmashAbility(
                     world = world,
                     customer = customer
                 )
-                logTrace(action.target.id, "受到攻击，剩余生命 ${action.target.health}", customer.id)
+                logEvent(action.target.id, "受到攻击，剩余生命 ${action.target.health}", customer.id)
                 finish().trace(actor.id, "攻击目标", action.target.id)
             }
 

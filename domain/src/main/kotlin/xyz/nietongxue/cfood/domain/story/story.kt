@@ -4,11 +4,6 @@ import xyz.nietongxue.cfood.domain.base.ReadableStream
 import xyz.nietongxue.cfood.domain.customer.*
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.events.LogRecord
-import xyz.nietongxue.cfood.domain.materials.MaterialCard
-import xyz.nietongxue.cfood.domain.materials.MaterialEntry
-import xyz.nietongxue.cfood.domain.recipe.RecipeCard
-import xyz.nietongxue.cfood.domain.recipe.recipeExample
-import xyz.nietongxue.cfood.domain.staff.StaffCard
 import xyz.nietongxue.cfood.domain.world.World
 import xyz.nietongxue.cfood.domain.world.setupMap
 import xyz.nietongxue.cfood.domain.world.setupProducts
@@ -88,5 +83,8 @@ class Story {
 
     fun reorderCards(ids: List<String>) {
         world!!.cardsService.reorderInPackage(ids)
+    }
+    fun autoUseInPackage(on: Boolean){
+        world!!.cardsService.setAutoUseInPackage(on)
     }
 }

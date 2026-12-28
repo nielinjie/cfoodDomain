@@ -5,7 +5,6 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.customer.Customer
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.facility.Facility
-import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.logistic.LogisticTask
 import xyz.nietongxue.cfood.domain.obj.Object
 import xyz.nietongxue.cfood.domain.operation.Operation

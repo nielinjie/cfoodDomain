@@ -73,6 +73,7 @@ class CardsService(val world: World) {
     val coming: Coming = Coming(world)
     val slot: Slot = Slot()
     val pck: Package = Package()
+    var autoUseCardsInPackage: Boolean = true
 
     /**
      * TODO 分次加载 card。
@@ -100,6 +101,20 @@ class CardsService(val world: World) {
         card.apply(world).also { result ->
             history.add(HistoryItem(world.time.tick, card, result))
             ActionLogging.story(card.id, "卡片自动使用 - ${card.brief}", listOf())
+        }
+    }
+
+    fun setAutoUseInPackage(on: Boolean) {
+        this.autoUseCardsInPackage = on
+        autoUseInPackageIfOn()
+    }
+
+    fun autoUseInPackageIfOn() {
+        if (this.autoUseCardsInPackage) {
+            val cards = pck.cards
+            cards.forEach {
+                useInPackage(it.id)
+            }
         }
     }
 
@@ -131,6 +146,8 @@ class CardsService(val world: World) {
                 }
             }
         }
+        autoUseInPackageIfOn()
+
         return true
     }
 

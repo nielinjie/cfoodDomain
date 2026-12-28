@@ -8,9 +8,9 @@ import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.location.Relative
-import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.world.HasSize
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.StuffStr
 import xyz.nietongxue.cfood.domain.world.World
@@ -19,20 +19,11 @@ import xyz.nietongxue.cfood.domain.world.facilityAndId
 /**
  * 设施接口
  */
-@OptIn(ExperimentalJsExport::class)
 @JsExport
 interface Facility : HasId, HasLocation, HasName, HasSize, HasPorts, HasHealth
 
-/**
- * 具有尺寸
- */
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-interface HasSize {
-    val size: Size
-}
 
-@OptIn(ExperimentalJsExport::class)
+
 @JsExport
 interface HasHealth {
     val maxHealth: Int
@@ -104,7 +95,7 @@ class HouseService(val world: World) {
         strategy: FindingStrategy = FindingStrategy.First
     ): Port? {
         // 简化实现：找到第一个空闲的端口
-        return facilities.filterIsInstance<Table>().flatMap { it.ports }.firstOrNull { port ->
+        return facilities.filterIsInstance<Table>().filter { it.health > 0 }.flatMap { it.ports }.firstOrNull { port ->
             !seats.containsKey(port)
         }
     }
