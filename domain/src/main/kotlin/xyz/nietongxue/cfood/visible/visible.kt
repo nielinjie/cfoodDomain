@@ -5,6 +5,7 @@ import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.customer.Customer
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.facility.Facility
+import xyz.nietongxue.cfood.domain.location.Size
 import xyz.nietongxue.cfood.domain.logistic.LogisticTask
 import xyz.nietongxue.cfood.domain.obj.Object
 import xyz.nietongxue.cfood.domain.operation.Operation
@@ -19,7 +20,7 @@ import xyz.nietongxue.cfood.domain.world.World
 
 
 @JsExport
-data class Geometry(val model: String, val pose: String, val size: Int)
+data class Geometry(val model: String, val pose: String, val width: Int, val height: Int = width)
 
 
 @JsExport
@@ -83,7 +84,11 @@ class VisibleService(val world: World) {
         return when (stuff) {
             is Staff -> Geometry("circle", "_", 2)
             is Customer -> Geometry("circle", "_", 3)
-            is Facility -> Geometry("rectangle", "_", 5)
+            is Facility -> {
+                val (w, h) = stuff.size
+                Geometry("rectangle", "_", w, h)
+            }
+
             is Object -> Geometry("circle", "_", 1)
             else -> null
         }
@@ -92,14 +97,19 @@ class VisibleService(val world: World) {
 
     fun physics(stuff: Any?, world: World): Physics? {
         return when (stuff) {
-            is Staff, is Customer, is Facility -> stuff.location.let {
+            is Staff, is Customer -> stuff.location.let {
+                val p = world.locationService.position(it)
+                Physics(p.x, p.y, 1, 0)
+            }
+
+            is Facility -> stuff.location.let {
                 val p = world.locationService.position(it)
                 Physics(p.x, p.y, 0, 0)
             }
 
             is Object -> world.objectService.locations.get(stuff.id)?.let {
                 val p = world.locationService.position(it)
-                Physics(p.x, p.y, 0, 0)
+                Physics(p.x, p.y, 2, 0)
             }
 
             else -> null

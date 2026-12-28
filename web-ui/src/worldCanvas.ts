@@ -15,7 +15,7 @@ import {
 const WORLD_WIDTH = 200
 const WORLD_HEIGHT = 200
 
-// geometry.size 是相对尺寸，绘制时放大一些以便肉眼可见
+// geometry 的 width/height 是相对尺寸，绘制时放大一些以便肉眼可见
 const SIZE_BOOST = 2.5
 const MIN_SHAPE_PX = 6
 const LABEL_FONT_SIZE = 11
@@ -93,6 +93,25 @@ function fillColorOf(item: VisibleItem): string {
     }
 }
 
+// geometry 换算成画布上的像素尺寸：宽高分别换算，并保证最小可见尺寸
+function shapeSizeOf(geometry: { width: number; height: number }, scale: number): { width: number; height: number } {
+    return {
+        width: Math.max(MIN_SHAPE_PX, geometry.width * scale * SIZE_BOOST),
+        height: Math.max(MIN_SHAPE_PX, geometry.height * scale * SIZE_BOOST),
+    }
+}
+
+// 面积用于同层级内的绘制顺序与命中优先级：大物体先画，小物体在上层
+function areaOf(item: VisibleItem): number {
+    const geometry = item.geometry
+    return geometry ? geometry.width * geometry.height : 0
+}
+
+// physics.z 是层级：z 越小越在下层，缺省视为 0
+function zOf(item: VisibleItem): number {
+    return item.physics?.z ?? 0
+}
+
 function measure(): { width: number; height: number } {
     if (!container) return { width: 1, height: 1 }
     const rect = container.getBoundingClientRect()
@@ -118,18 +137,19 @@ function drawItem(item: VisibleItem, scale: number, offsetX: number, offsetY: nu
 
     const cx = offsetX + item.physics.x * scale
     const cy = offsetY + item.physics.y * scale
-    const diameter = Math.max(MIN_SHAPE_PX, item.geometry.size * scale * SIZE_BOOST)
-    const radius = diameter / 2
+    const size = shapeSizeOf(item.geometry, scale)
+    const top = cy - size.height / 2
+    const bottom = cy + size.height / 2
     const fill = fillColorOf(item)
 
     const group = new Konva.Group({ listening: false })
 
     if (item.geometry.model === 'rectangle') {
         group.add(new Konva.Rect({
-            x: cx - radius,
-            y: cy - radius,
-            width: diameter,
-            height: diameter,
+            x: cx - size.width / 2,
+            y: top,
+            width: size.width,
+            height: size.height,
             fill,
             stroke: '#ffffff',
             strokeWidth: 1,
@@ -139,7 +159,7 @@ function drawItem(item: VisibleItem, scale: number, offsetX: number, offsetY: nu
         group.add(new Konva.Circle({
             x: cx,
             y: cy,
-            radius,
+            radius: size.width / 2,
             fill,
             stroke: '#ffffff',
             strokeWidth: 1,
@@ -147,9 +167,9 @@ function drawItem(item: VisibleItem, scale: number, offsetX: number, offsetY: nu
     }
 
     // 物体上方的条：从下往上依次为进度条（绿）、生命条（红）、魔法条（蓝）
-    const barWidth = Math.max(diameter, PROGRESS_BAR_MIN_WIDTH)
+    const barWidth = Math.max(size.width, PROGRESS_BAR_MIN_WIDTH)
     const barX = cx - barWidth / 2
-    let barY = cy - radius - PROGRESS_BAR_GAP - PROGRESS_BAR_HEIGHT
+    let barY = top - PROGRESS_BAR_GAP - PROGRESS_BAR_HEIGHT
 
     const percent = extractProgressPercent(item.progress)
     if (percent !== null) {
@@ -171,7 +191,7 @@ function drawItem(item: VisibleItem, scale: number, offsetX: number, offsetY: nu
     group.add(new Konva.Text({
         text: item.text,
         x: cx - LABEL_WIDTH / 2,
-        y: cy + radius + 2,
+        y: bottom + 2,
         width: LABEL_WIDTH,
         align: 'center',
         fontSize: LABEL_FONT_SIZE,
@@ -205,10 +225,13 @@ function render(): void {
         listening: false,
     }))
 
-    // 大物体先画、小物体后画，避免小物体被覆盖
+    // 按层级从下到上绘制：z 小的先画；同层内大物体先画、小物体后画，避免小物体被覆盖
     const drawable = latestItems
         .filter(item => item.existed !== false && item.geometry && item.physics)
-        .sort((a, b) => (b.geometry?.size ?? 0) - (a.geometry?.size ?? 0))
+        .sort((a, b) => {
+            const zDiff = zOf(a) - zOf(b)
+            return zDiff !== 0 ? zDiff : areaOf(b) - areaOf(a)
+        })
 
     drawable.forEach(item => {
         const node = drawItem(item, scale, offsetX, offsetY)
@@ -238,18 +261,20 @@ function hitTestCandidates(x: number, y: number): VisibleItem[] {
         if (item.existed === false || !item.geometry || !item.physics) return
         const cx = offsetX + item.physics.x * scale
         const cy = offsetY + item.physics.y * scale
-        const diameter = Math.max(MIN_SHAPE_PX, item.geometry.size * scale * SIZE_BOOST)
-        const radius = diameter / 2 + HIT_PADDING
+        const size = shapeSizeOf(item.geometry, scale)
         const dx = x - cx
         const dy = y - cy
         const inShape = item.geometry.model === 'rectangle'
-            ? Math.abs(dx) <= radius && Math.abs(dy) <= radius
-            : dx * dx + dy * dy <= radius * radius
+            ? Math.abs(dx) <= size.width / 2 + HIT_PADDING && Math.abs(dy) <= size.height / 2 + HIT_PADDING
+            : dx * dx + dy * dy <= (size.width / 2 + HIT_PADDING) ** 2
         if (inShape) hits.push(item)
     })
 
-    // 绘制时按尺寸从大到小排列（小物体在上层），命中列表同样按从小到大优先（最上层优先）
-    return hits.sort((a, b) => (a.geometry?.size ?? 0) - (b.geometry?.size ?? 0))
+    // 命中列表按绘制层级自上而下：z 大的优先；同层内小物体优先（最上层优先）
+    return hits.sort((a, b) => {
+        const zDiff = zOf(b) - zOf(a)
+        return zDiff !== 0 ? zDiff : areaOf(a) - areaOf(b)
+    })
 }
 
 // 画布点击：选中命中的对象；同一点有多个对象时连续点击轮流选中；点空白处取消选中

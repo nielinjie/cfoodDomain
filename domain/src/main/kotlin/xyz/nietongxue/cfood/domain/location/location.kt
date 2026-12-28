@@ -11,6 +11,7 @@ import xyz.nietongxue.cfood.domain.world.World
  * 位置数据类
  */
 @JsExport
+@Serializable
 data class Position(val x: Int, val y: Int) {
     companion object {
         val zero: Position = Position(0, 0)

@@ -13,7 +13,8 @@ const MIN_LEVEL = 'TRACE'
 interface DomainGeometry {
     model: string
     pose: string
-    size: number
+    width: number
+    height: number
 }
 
 interface DomainPhysics {

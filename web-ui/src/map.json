@@ -8,8 +8,8 @@
         "y": 50
       },
       "size": {
-        "width": 2,
-        "height": 2
+        "width": 4,
+        "height": 8
       },
       "ports": []
     },
@@ -18,11 +18,11 @@
       "type": "Counter",
       "location": {
         "x": 100,
-        "y": 50
+        "y": 100
       },
       "size": {
-        "width": 2,
-        "height": 2
+        "width": 4,
+        "height": 16
       },
       "ports": []
     },
@@ -34,8 +34,8 @@
         "y": 50
       },
       "size": {
-        "width": 2,
-        "height": 2
+        "width": 4,
+        "height": 8
       },
       "ports": [
         {
@@ -53,14 +53,14 @@
         "y": 100
       },
       "size": {
-        "width": 2,
-        "height": 2
+        "width": 4,
+        "height": 8
       },
       "ports": [
         {
           "name": "port1",
-          "refX": 0,
-          "refY": 0
+          "refX": 3,
+          "refY": 3
         }
       ]
     },
@@ -68,18 +68,18 @@
       "name": "子仓",
       "type": "Storage",
       "location": {
-        "x": 100,
-        "y": 10
+        "x": 200,
+        "y": 5
       },
       "size": {
-        "width": 2,
-        "height": 2
+        "width": 4,
+        "height": 4
       },
       "ports": [
         {
           "name": "port1",
           "refX": 0,
-          "refY": 0
+          "refY": 2
         }
       ]
     },
@@ -101,7 +101,7 @@
   "staffs": [
   ],
   "map": {
-    "width": 200,
-    "height": 200
+    "width": 250,
+    "height": 250
   }
 }
