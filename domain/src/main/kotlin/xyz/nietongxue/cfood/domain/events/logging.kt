@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import xyz.nietongxue.cfood.domain.base.JsInterop
 import xyz.nietongxue.cfood.domain.base.ReadableStream
 import xyz.nietongxue.cfood.domain.base.ReadableStreamDefaultController
+import xyz.nietongxue.cfood.domain.world.world
 
 
 @JsExport
@@ -24,7 +25,8 @@ enum class LogLevel {
 data class LogRecord(
     val message: String,
     val level: LogLevel = LogLevel.EVENTS,
-    val timestamp: Double = JsInterop.now()
+    val timestamp: Double = JsInterop.now().toDouble(),
+    val time: Double
 )
 
 @Serializable
@@ -183,7 +185,7 @@ object ActionLogging {
     }
 
     private fun log(level: LogLevel, msg: String) {
-        val record = LogRecord(message = msg, level = level)
+        val record = LogRecord(message = msg, level = level, time = world!!.time.tick.toDouble())
         records.add(record)
         notify(record)
         console.log("[${level.name}] $msg")

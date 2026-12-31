@@ -9,8 +9,8 @@ object JsInterop {
     /**
      * 获取当前时间戳（毫秒）
      */
-    fun now(): Double {
-        return js("Date.now()") as Double
+    fun now(): Long {
+        return js("Date.now()") as Long
     }
     
     /**

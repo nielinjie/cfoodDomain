@@ -1,5 +1,10 @@
 package xyz.nietongxue.cfood.domain.base
 
+import xyz.nietongxue.cfood.domain.story.Balance.Time.DayTicks
+import xyz.nietongxue.cfood.domain.story.Balance.Time.HourTicks
+import xyz.nietongxue.cfood.domain.story.Balance.Time.SeasonTicks
+import xyz.nietongxue.cfood.domain.story.Balance.Time.YearTicks
+
 data class Time(val tick: Long) {
     fun plusHours(hours: Int): Time {
         return this.plus(Duration.hours(hours))
@@ -26,6 +31,7 @@ data class Duration(val tick: Long) {
     operator fun times(other: Int): Duration {
         return Duration(tick * other)
     }
+
     operator fun times(double: Double): Duration {
         return Duration((tick * double).toLong())
     }
@@ -42,6 +48,52 @@ data class Duration(val tick: Long) {
         }
     }
 }
+
+enum class PeriodUnit {
+    HOUR,
+    DAY, SEASON, YEAR
+}
+
+data class Period(val start: Time, val end: Time) {
+    fun contains(time: Time): Boolean {
+        return time.tick >= start.tick && time.tick < end.tick
+    }
+
+    fun contains(tick: Long): Boolean {
+        return tick >= start.tick && tick < end.tick
+    }
+
+    companion object {
+        fun of(start: Time, end: Time): Period {
+            return Period(start, end)
+        }
+
+        fun of(start: Time, end: Time, unit: PeriodUnit): List<NamedPeriod> {
+            val eachTicks = when (unit) {
+                PeriodUnit.HOUR -> HourTicks
+                PeriodUnit.DAY -> DayTicks
+                PeriodUnit.SEASON -> SeasonTicks
+                PeriodUnit.YEAR -> YearTicks
+            }
+            return ((start.tick / eachTicks)..(end.tick / eachTicks)).map {
+                NamedPeriod(
+                    it.toInt(), unit,
+                    of(Time(it * eachTicks), Time((it + 1) * eachTicks))
+                )
+            }
+        }
+
+        fun ofHours(start: Time, end: Time): List<NamedPeriod> {
+            return of(start, end, PeriodUnit.HOUR)
+        }
+
+    }
+
+}
+
+data class NamedPeriod(val name: Int, val unit: PeriodUnit, val period: Period) {
+}
+
 
 
 
