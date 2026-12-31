@@ -2,6 +2,7 @@ package xyz.nietongxue.cfood.domain.events
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import xyz.nietongxue.cfood.domain.base.JsInterop
 import xyz.nietongxue.cfood.domain.base.ReadableStream
 import xyz.nietongxue.cfood.domain.base.ReadableStreamDefaultController
@@ -27,7 +28,12 @@ data class LogRecord(
 )
 
 @Serializable
-data class LogMessage(val actorId: String, val message: String, val objIds: List<String>)
+data class LogMessage(
+    val actorId: String,
+    val message: String,
+    val objIds: List<String>,
+    val data: Map<String, JsonElement> = emptyMap()
+)
 
 /**
  * Action 日志记录器 - 单例
@@ -100,75 +106,86 @@ object ActionLogging {
      * TRACE 级别日志
      */
     fun trace(msg: String) {
-        val record = LogRecord(message = msg, level = LogLevel.TRACE)
-        records.add(record)
-        notify(record)
-        console.log("[TRACE] $msg")
+        log(LogLevel.TRACE, msg)
+    }
+
+    @JsName("traceWithContext")
+    fun trace(actor: String, message: String, obj: List<String>) {
+        log(LogLevel.TRACE, LogMessage(actor, message, obj))
+    }
+
+    @JsExport.Ignore
+    fun trace(msg: LogMessage) {
+        log(LogLevel.TRACE, msg)
     }
 
     /**
      * INFO 级别事件
      */
     fun event(message: String) {
-        val record = LogRecord(message = message, level = LogLevel.EVENTS)
-        records.add(record)
-        notify(record)
-        console.info("[EVENT] $message")
+        log(LogLevel.EVENTS, message)
     }
 
-
-    fun story(actorId: String, message: String, objIds: List<String>) {
-        val json = LogMessage(actorId, message, objIds).let { Json.encodeToString(it) }
-        val record = LogRecord(message = json, level = LogLevel.STORY)
-        records.add(record)
-        notify(record)
-        console.info("[STORY] $json")
-    }
-
-    fun shop(actor: String, message: String, obj: List<String>) {
-        val json = LogMessage(actor, message, obj).let { Json.encodeToString(it) }
-        val record = LogRecord(message = json, level = LogLevel.SHOP)
-        records.add(record)
-        notify(record)
-        console.info("[WORLD] $json")
-    }
-
-
-    /**
-     * 带上下文的事件日志
-     */
-    @kotlin.js.JsName("eventWithContext")
+    @JsName("eventWithContext")
     fun event(actor: String, message: String, obj: List<String>) {
-        val json = LogMessage(actor, message, obj).let { Json.encodeToString(it) }
-        val record = LogRecord(message = json, level = LogLevel.EVENTS)
-        records.add(record)
-        notify(record)
-        console.info("[EVENT] $json")
+        log(LogLevel.EVENTS, LogMessage(actor, message, obj))
     }
 
-    @kotlin.js.JsName("traceWithContext")
-    fun trace(actor: String, message: String, obj: List<String>) {
-        val json = LogMessage(actor, message, obj).let { Json.encodeToString(it) }
-        val record = LogRecord(message = json, level = LogLevel.TRACE)
-        records.add(record)
-        notify(record)
-        console.info("[TRACE] $json")
+    @JsExport.Ignore
+    fun event(msg: LogMessage) {
+        log(LogLevel.EVENTS, msg)
     }
-
 
     fun mutter(msg: String) {
-        val record = LogRecord(message = msg, level = LogLevel.MUTTER)
-        records.add(record)
-        notify(record)
-        console.log("[MUTTER] $msg")
+        log(LogLevel.MUTTER, msg)
     }
 
-    @JsName("muteWithContext")
+    @JsName("mutterWithContext")
     fun mutter(actor: String, message: String, obj: List<String>) {
-        val json = LogMessage(actor, message, obj).let { Json.encodeToString(it) }
-        val record = LogRecord(message = json, level = LogLevel.MUTTER)
+        log(LogLevel.MUTTER, LogMessage(actor, message, obj))
+    }
+
+    @JsExport.Ignore
+    fun mutter(msg: LogMessage) {
+        log(LogLevel.MUTTER, msg)
+    }
+
+    fun shop(message: String) {
+        log(LogLevel.SHOP, message)
+    }
+
+    @JsName("shopWithContext")
+    fun shop(actor: String, message: String, obj: List<String>) {
+        log(LogLevel.SHOP, LogMessage(actor, message, obj))
+    }
+
+    @JsExport.Ignore
+    fun shop(msg: LogMessage) {
+        log(LogLevel.SHOP, msg)
+    }
+
+    fun story(message: String) {
+        log(LogLevel.STORY, message)
+    }
+
+    @JsName("storyWithContext")
+    fun story(actorId: String, message: String, objIds: List<String>) {
+        log(LogLevel.STORY, LogMessage(actorId, message, objIds))
+    }
+
+    @JsExport.Ignore
+    fun story(msg: LogMessage) {
+        log(LogLevel.STORY, msg)
+    }
+
+    private fun log(level: LogLevel, msg: LogMessage) {
+        log(level, Json.encodeToString(msg))
+    }
+
+    private fun log(level: LogLevel, msg: String) {
+        val record = LogRecord(message = msg, level = level)
         records.add(record)
         notify(record)
-        console.log("[MUTTER] $json")
+        console.log("[${level.name}] $msg")
     }
 }

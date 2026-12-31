@@ -56,7 +56,6 @@ typealias DoAction = Either<NotMe, ActionResult>
 abstract class Ability {
 
 
-    protected val logger = getLogger<Ability>()
     protected val logging = ActionLogging
 
 
@@ -68,21 +67,7 @@ abstract class Ability {
     abstract fun act(action: Action): DoAction
 
 
-    protected fun logEvent(actor: String, message: String, vararg objs: String) {
-        logging.event(actor, message, objs.toList())
-        logger.info("[$actor] $message ${objs.joinToString()}")
-    }
 
-
-    protected fun logTrace(actor: String, message: String, vararg objs: String) {
-        logging.trace(actor, message, objs.toList())
-        logger.trace("[$actor] $message ${objs.joinToString()}")
-    }
-
-    protected fun logMutter(actor: String, message: String, vararg objs: String) {
-        logging.mutter(actor, message, objs.toList())
-        logger.debug("[$actor] $message ${objs.joinToString()}")
-    }
 
     /*
      * 动作操作 - 对 action queue 的操作，TODO 考虑命名为更显眼的名称。

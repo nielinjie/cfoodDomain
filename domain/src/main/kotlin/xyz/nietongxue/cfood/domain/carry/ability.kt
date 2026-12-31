@@ -40,9 +40,7 @@ class CarryAbility(
 
 //                    actor.carrying = null
                     objectService.transfer(action.obj, action.to, actor.id)
-                    logEvent(actor.id, "转交对象", action.obj, action.to)
-
-                    finish()
+                    finish().event(actor.id, "转交对象", action.obj, action.to)
                 }
 
                 is TransformFromAction -> {
@@ -76,14 +74,9 @@ class CarryAbility(
                         )
                     ) error("Not at the same position")
 
-                    if (actor.carrying == null) error("carrying ==null")
-
-                    val obj = actor.carrying
+                    if (actor.carrying == null || actor.carrying != action.obj) error("carrying ==null || carrying != obj")
                     actor.carrying = null
-                    if (obj != null) {
-                        logEvent(actor.id, "放下对象", obj, action.to)
-                    }
-                    finish()
+                    finish().event(actor.id, "放下对象", action.obj, action.to)
                 }
 
                 else -> notMe()

@@ -5,6 +5,7 @@ import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.DoAction
 import xyz.nietongxue.cfood.domain.action.Job
+import xyz.nietongxue.cfood.domain.action.event
 import xyz.nietongxue.cfood.domain.action.mutter
 import xyz.nietongxue.cfood.domain.action.trace
 import xyz.nietongxue.cfood.domain.carry.Carriable
@@ -35,8 +36,7 @@ class MoveAbility(
                 is MoveAction -> {
                     if (locationService.samePosition(actor.location, action.dest)) {
                         actor.speed = Speed.zero
-                        logEvent(actor.id, "到达目的地 - ${action.dest}")
-                        finish()
+                        finish().event(actor.id, "到达目的地 - ${action.dest}")
                     } else {
                         val index = action.plan.positions.indexOf(locationService.position(actor.location))
                         if (index < 0 || index >= action.plan.positions.size - 1) {
@@ -74,8 +74,7 @@ class MoveAbility(
                 is GoToAction -> {
                     if (locationService.canTouch(actor.location, action.dest)) {
                         actor.speed = Speed.zero
-                        logEvent(actor.id, "到达目的地 - ${action.dest}")
-                        finish()
+                        finish().event(actor.id, "到达目的地 - ${action.dest}")
                     } else {
                         val index = action.plan.positions.indexOf(locationService.position(actor.location))
                         if (index < 0 || index >= action.plan.positions.size - 1) {

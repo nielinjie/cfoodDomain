@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.customer
 
 import xyz.nietongxue.cfood.domain.action.*
+import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.HouseService
 import xyz.nietongxue.cfood.domain.facility.toGateAction
 import xyz.nietongxue.cfood.domain.move.HasLocation
@@ -136,9 +137,8 @@ class LeaveAbility(val actor: Actor, val job: Job, val customer: Customer, val w
 
             is LeaveAction -> {
                 world.houseService.unTakeSeat(customer.id)
-                logEvent(actor.id, "放弃座位")
                 customer.state.inShop = false
-                finish().shop(customer.id, "离开")
+                finish().event(actor.id, "放弃座位").shop(customer.id, "离开")
             }
 
             else -> notMe()

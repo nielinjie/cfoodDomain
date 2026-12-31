@@ -6,6 +6,7 @@ import xyz.nietongxue.cfood.domain.customer.CustomerOrdering
 import xyz.nietongxue.cfood.domain.deliver.DeliverService
 import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.deliver.DeliveringForOrder
+import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
 import xyz.nietongxue.cfood.domain.move.gotoAction
@@ -127,7 +128,7 @@ class OrderingAbility(
                     )
 
                     orderService.add(order)
-                    logTrace(actor.id, "点餐 - $order")
+                    ActionLogging.trace(actor.id, "点餐 - $order", emptyList())
                     orchestrateService.updatePlan()
                     customer.order = CustomerOrdering.Ordered(order) //FIXME 如果此 order 中没有满足任何东西……
                     finish()
