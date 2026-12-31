@@ -5,6 +5,7 @@ import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.base.percent
+import xyz.nietongxue.cfood.domain.facility.Facility
 import xyz.nietongxue.cfood.domain.logistic.LogisticService
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.obj.Object
@@ -139,7 +140,7 @@ class OperateAbility(
             is RequestInputAction -> {
                 require(operationTaskHandle.task != null)
                 val tasks = operationTaskHandle.task!!.operation.consume.group().map { (productId, quantity) ->
-                    logisticService.logisticTransformRequest(productId, quantity, actor as Station)
+                    logisticService.logisticSupplyRequest(productId, quantity, actor as Station)
                 }
                 finish().event(actor.id, "提交材料请求", *tasks.toTypedArray())
             }
@@ -177,15 +178,16 @@ class OperateAbility(
                 if (progress >= 100) {
                     val product = operation.product
                     // 创建产品对象，添加 orderId 标签
-                    objectService.product(
+                    val obj = objectService.product(
                         product.id,
                         1,
-                        hasLocation.location,
+                        actor.id, actor.id,
                         mutableMapOf("orderId" to operation.orderId)
-                    )
+                    ).first()
+                    val counter = world.stuffService.getStuff(counterStuffStr) as Station
                     logisticService.logisticTransformRequest(
-                        product.id, 1,
-                        world.stuffService.getStuff(counterStuffStr) as Station
+                        obj = obj,
+                        actor as Facility, counter,
                     )
                     finish().event(actor.id, "工序执行完成", action.operation.id)
                 } else {

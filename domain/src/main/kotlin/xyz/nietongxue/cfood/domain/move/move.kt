@@ -1,15 +1,12 @@
 package xyz.nietongxue.cfood.domain.move
 
-import kotlin.js.ExperimentalJsExport
-import kotlin.js.JsExport
+import xyz.nietongxue.cfood.domain.action.Action
+import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.facility.Facility
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.map.GameMap
-import xyz.nietongxue.cfood.domain.path.PathFinder
-import xyz.nietongxue.cfood.domain.action.Action
-import xyz.nietongxue.cfood.domain.location.Relative
-import xyz.nietongxue.cfood.domain.world.Names.COUNTER
-import xyz.nietongxue.cfood.domain.world.Names.FACILITY
+import xyz.nietongxue.cfood.domain.world.StuffStr
 import xyz.nietongxue.cfood.domain.world.World
 import kotlin.math.sqrt
 
@@ -101,13 +98,23 @@ class PathPlan(val positions: List<Position>) {
     companion object {
         val empty = PathPlan(emptyList())
         fun create(start: Position, dest: Position, map: GameMap): PathPlan {
-            val path = PathFinder(map).findPath(start, dest)
+            val path = map.pathFinder().findPath(start, dest)
             return PathPlan(path)
         }
 
         fun create(start: Location, dest: Location, world: World): PathPlan {
             return create(world.locationService.position(start), world.locationService.position(dest), world.localMap!!)
         }
+
+        fun create(start: Location, facility: Facility, world: World): PathPlan {
+            val path = world.localMap!!.pathFinder()
+                .findPath(
+                    world.locationService.position(start),
+                    world.locationService.rectangle(facility).edgePoints(1)
+                )
+            return PathPlan(path)
+        }
+
     }
 }
 
@@ -118,14 +125,24 @@ class PathPlan(val positions: List<Position>) {
  */
 data class MoveAction(val dest: Location, var plan: PathPlan, val priority: Boolean = true) : Action
 
-fun moveAction(from: Location, to: Location, world: World, priority: Boolean = true): MoveAction {
-    val path =
-        PathFinder(world.localMap!!).findPath(world.locationService.position(from), world.locationService.position(to))
-    return MoveAction(to, PathPlan(path), priority)
+data class GoToAction(val dest: Facility, var plan: PathPlan = PathPlan.empty, val priority: Boolean = true) : Action
+
+
+fun moveAction(location: Location, priority: Boolean = true): MoveAction {
+    return MoveAction(location, PathPlan.empty, priority)
 }
 
-fun lazyFindingMoveAction(to: Location, priority: Boolean = true): MoveAction {
-    return MoveAction(to, PathPlan.empty, priority)
+fun gotoAction(stuffStr: StuffStr, world: World, priority: Boolean = true): GoToAction {
+    val stuff = world.stuffService.getStuff(stuffStr) as Facility
+    return gotoAction(stuff, priority)
+}
+
+fun gotoAction(to: Facility, priority: Boolean = true): GoToAction {
+    return GoToAction(to, PathPlan.empty, priority)
+}
+fun gotoActionById(to: Id, world: World, priority: Boolean = true): GoToAction {
+    val stuff = world.houseService.getFacility(to) as Facility
+    return gotoAction(stuff, priority)
 }
 
 /**

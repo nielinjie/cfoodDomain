@@ -3,15 +3,16 @@ package xyz.nietongxue.cfood.domain.station
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.Job
+import xyz.nietongxue.cfood.domain.facility.Facility
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Relative
+import xyz.nietongxue.cfood.domain.move.GoToAction
 import xyz.nietongxue.cfood.domain.move.MoveAction
 import xyz.nietongxue.cfood.domain.move.PathPlan
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.order.CheckOrderAbility
 import xyz.nietongxue.cfood.domain.order.CheckOrderAction
 import xyz.nietongxue.cfood.domain.order.OrderService
-import xyz.nietongxue.cfood.domain.path.PathFinder
 import xyz.nietongxue.cfood.domain.product.ProductService
 import xyz.nietongxue.cfood.domain.world.Names.COUNTER
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
@@ -43,11 +44,6 @@ const val counterStuffStr = "$FACILITY:type:$COUNTER"
 val counterLocation = Relative(counterStuffStr)
 
 
-fun rangerToCounterAction(from: Location, world: World): MoveAction {
-    val path = PathFinder(world.localMap!!).findPath(
-        world.locationService.position(from), world.locationService.position(
-            counterLocation
-        )
-    )
-    return MoveAction(counterLocation, PathPlan(path), false)
+fun rangerToCounterAction(world: World): Action {
+    return GoToAction(world.stuffService.getStuff(counterStuffStr) as Facility, priority = false)
 }

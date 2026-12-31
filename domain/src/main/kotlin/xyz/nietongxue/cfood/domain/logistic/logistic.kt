@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.logistic
 
 import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.facility.Facility
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.station.Station
@@ -13,17 +14,20 @@ import xyz.nietongxue.cfood.domain.task.BaseTaskManager
 class LogisticService : BaseTaskManager<LogisticTask>() {
     override val logger = getLogger<LogisticService>()
 
-    fun logisticRequest(productId: String, quantity: Int, dest: Location) {
-        val task = LogisticUnloadTask(productId = productId, quantity = quantity, dest = dest)
-        request(task)
-        logger.info("logistic task created - $task")
-    }
 
-    fun logisticTransformRequest(productId: String, quantity: Int, dest: Station): String {
+    fun logisticTransformRequest(obj: Id, from: Facility, dest: Station): String {
         val task =
-            LogisticTransformTask(productId = productId, quantity = quantity, dest = dest.location, accepter = dest.id)
+            LogisticTransformTask(obj = obj, from = from.id, to = dest.id)
         request(task)
         logger.info("logistic transform task created - $task")
+        return task.id
+    }
+
+    fun logisticSupplyRequest(productId: String, quantity: Int, dest: Station): String {
+        val task =
+            LogisticSupplyTask(productId = productId, quantity = quantity, to = dest.id)
+        request(task)
+        logger.info("logistic supply task created - $task")
         return task.id
     }
 }

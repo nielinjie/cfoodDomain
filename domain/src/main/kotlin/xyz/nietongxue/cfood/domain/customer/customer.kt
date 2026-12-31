@@ -147,7 +147,7 @@ class FindSeatAction : Action
 class TryTakeSeatAction(val port: Port) : Action
 
 
-class OrderRequestAction() : Action
+class OrderRequestAction(val tableId:Id) : Action
 class WaitAndEatAction : Action //吃饭中，包括下单后的等待。
 
 class LeaveAction : Action

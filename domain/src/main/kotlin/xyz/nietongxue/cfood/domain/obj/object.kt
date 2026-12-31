@@ -3,6 +3,7 @@ package xyz.nietongxue.cfood.domain.obj
 import xyz.nietongxue.cfood.domain.base.*
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.product.ProductService
+import xyz.nietongxue.cfood.domain.world.world
 
 /**
  * 可以占有 obj 的东西。比如设备、车辆。
@@ -48,11 +49,13 @@ class ObjectService(
 ) {
     val objects = mutableListOf<Object>()
     val states = mutableMapOf<Id, ObjectState>()
-    val locations = mutableMapOf<Id, Location>()
 
-    fun inputByCode(productCode: String, quantity: Int = 1, location: Location, labels: Stuff = stuff()) {
+    //    val locations = mutableMapOf<Id, Location>() //object 的 location，跟 held 基本上是两个属性，有联系，不是绝对的联系。 TODO 暂时不要了。
+    val heldBy: MutableMap<Id, Id> = mutableMapOf() //object 被谁掌握。跟 state 关系不大，可能跟 locked（owner）有重复。
+
+    fun inputByCode(productCode: String, quantity: Int = 1, held: Id,owner:Id?, labels: Stuff = stuff()) {
         val product = productService.getByCode(productCode)!!
-        input(productId = product.id, quantity = quantity, location = location, labels = labels)
+        input(productId = product.id, quantity = quantity, held = held, owner = owner, labels = labels)
     }
 
     /**
@@ -60,26 +63,29 @@ class ObjectService(
      * 产生和输入没有太多差别，主要是语义不同。
      * @see product
      */
-    fun input(productId: Id, quantity: Int = 1, location: Location, labels: Stuff = stuff()) {
-        for (i in 1..quantity) {
-            val obj = Object(id = v7(), productId = productId, labels = labels.toMutableMap())
-            objects.add(obj)
-            states[obj.id] = ObjectState.Free
-            locations[obj.id] = location
+    fun input(productId: Id, quantity: Int = 1, held: Id, owner: Id?, labels: Stuff = stuff()): List<Id> {
+        return (1..quantity).map {
+            v7().also {
+                val obj = Object(id = it, productId = productId, labels = labels.toMutableMap())
+                objects.add(obj)
+                states[obj.id] = if (owner != null) ObjectState.Locked(owner) else ObjectState.Free
+                heldBy[obj.id] = held
+            }
         }
+
     }
 
     /**
      * 产生了 obj。
      */
-    fun product(productId: Id, quantity: Int = 1, location: Location, labels: Stuff) {
-        input(productId, quantity, location, labels) // 实际上是一样的，语义不同。
+    fun product(productId: Id, quantity: Int = 1, held: Id, owner: Id?, labels: Stuff): List<Id> {
+        return input(productId, quantity, held, owner, labels) // 实际上是一样的，语义不同。
     }
 
     fun consume(objId: Id, ownerId: Id) {
         require(states[objId] is ObjectState.Locked && (states[objId] as ObjectState.Locked).owner == ownerId)
         states[objId] = ObjectState.Destroyed
-        locations.remove(objId)
+        heldBy.remove(objId)
     }
 
     fun get(id: Id): Object? = objects.find { it.id == id && states[it.id] != ObjectState.Destroyed }
@@ -100,9 +106,9 @@ class ObjectService(
         return objects.find { it.productId == productId && states[it.id] == ObjectState.Free }
     }
 
-    fun getLocation(objectId: Id): Location {
-        return locations[objectId]!!
-    }
+//    fun getLocation(objectId: Id): Location {
+//        return locations[objectId]!!
+//    }
 
     fun lock(objectId: Id, owner: Id): Object {
         val obj = objects.find { it.id == objectId }
@@ -123,17 +129,32 @@ class ObjectService(
         states[objectId] = ObjectState.Free
     }
 
-    fun transfer(objectId: Id, to: Id, owner: Id) {
-        require(states[objectId] is ObjectState.Locked && (states[objectId] as ObjectState.Locked).owner == owner) {
-            "object is not locked by this owner"
+    fun transfer(objectId: Id, to: Id, owner: Id?) {
+        if (owner == null) {
+            require(states[objectId] is ObjectState.Free) {
+                "object is not free"
+            }
+        } else {
+            require(states[objectId] is ObjectState.Locked && (states[objectId] as ObjectState.Locked).owner == owner) {
+                "object is not locked by this owner"
+            }
         }
         states[objectId] = ObjectState.Locked(to)
     }
 
-    fun setLocation(objectId: Id, location: Location, owner: Id) {
-        require(states[objectId] is ObjectState.Locked && (states[objectId] as ObjectState.Locked).owner == owner)
-        locations[objectId] = location
+    fun loadFrom(objectId: Id, to: Id, held: Id) {
+//        states[objectId] = ObjectState.Locked(to)
+        setHolder(objectId, to)
     }
+
+    fun setHolder(objectId: Id, holder: Id) {
+        heldBy[objectId] = holder
+    }
+
+//    fun setLocation(objectId: Id, location: Location, owner: Id) {
+//        require(states[objectId] is ObjectState.Locked && (states[objectId] as ObjectState.Locked).owner == owner)
+//        locations[objectId] = location
+//    }
 
     fun partlyConsume(objectId: Id, owner: Id, newPercent: (Int) -> Int): ObjectState.Locked {
         val state = states[objectId]

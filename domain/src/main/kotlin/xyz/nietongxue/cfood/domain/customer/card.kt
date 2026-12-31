@@ -34,7 +34,7 @@ data class CustomerCard(
                 name = name, world = this,
                 wish = wish, character = character
             )
-            customer.location = gateLocation
+            customer.location = gateLocation.plus(5,5)
             customer.state.inShop = true
             this.customerService.add(customer)
             ActionLogging.shop(gateId, "顾客进入。", listOf(customer.id))

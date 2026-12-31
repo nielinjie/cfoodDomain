@@ -6,7 +6,7 @@ import xyz.nietongxue.cfood.domain.action.Actor
 import xyz.nietongxue.cfood.domain.action.Job
 import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
-import xyz.nietongxue.cfood.domain.facility.moveToGateAction
+import xyz.nietongxue.cfood.domain.facility.toGateAction
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.XY
 import xyz.nietongxue.cfood.domain.move.MoveAbility
@@ -117,7 +117,7 @@ class ImpatientJob(
     val actor: Actor,
 ) : Job {
     val whenPatienceGone: List<Action> = listOf(
-        ReleaseSeat(), moveToGateAction(), LeaveAction()
+        ReleaseSeat(), toGateAction(world), LeaveAction()
     )
 
     override val name: String = "impatient"

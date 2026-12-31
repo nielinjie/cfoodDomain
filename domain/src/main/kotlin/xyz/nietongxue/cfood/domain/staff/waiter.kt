@@ -50,7 +50,7 @@ class Deliverer(
     override val abilities: List<Ability> =
         listOf(
             MoveAbility(actor, this, objectService, locationService, world),
-            CarryAbility(actor, this, objectService, locationService),
+            CarryAbility(actor, this, objectService, locationService,world.houseService),
             DeliverTaskHandleAbility(actor, this, this, deliverService)
         )
 

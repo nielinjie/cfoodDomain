@@ -8,6 +8,8 @@ import xyz.nietongxue.cfood.domain.deliver.DeliverTask
 import xyz.nietongxue.cfood.domain.deliver.DeliveringForOrder
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.Movable
+import xyz.nietongxue.cfood.domain.move.gotoAction
+import xyz.nietongxue.cfood.domain.move.gotoActionById
 import xyz.nietongxue.cfood.domain.move.moveAction
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.orchestrate.OrchestrateService
@@ -43,7 +45,7 @@ class CheckOrderAbility(
                                     it.objectId,
                                     it.orderId,
                                     de.customerId,
-                                    de.location
+                                    de.tableId,
                                 )
                             }
                         }
@@ -63,14 +65,14 @@ class CheckOrderAbility(
 fun OrderingTask.toActions(actor: Actor, world: World): List<Action> {
 
     return listOf(
-        moveAction((actor as HasLocation).location, this.location, world),
-        OrderAction(customerId),
+        gotoActionById(this.tableId, world),
+        OrderAction(customerId, this.tableId),
         OrderingTaskStateUpdate(this.id),
-        rangerToCounterAction(this.location, world)
+        rangerToCounterAction(world)
     )
 }
 
-class OrderAction(val customerId: String) : Action
+class OrderAction(val customerId: String, val tableId: String) : Action
 
 class OrderingAbility(
     val actor: Actor,
@@ -120,7 +122,7 @@ class OrderingAbility(
                         orderingMatch.lines,
                         world.time.plusHours(1),
                         DeliveringForOrder(
-                            customer.location, customer.id,
+                            customer.location, customer.id, action.tableId
                         )
                     )
 

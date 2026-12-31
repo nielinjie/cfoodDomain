@@ -6,6 +6,7 @@ import xyz.nietongxue.cfood.domain.base.Name
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.location.Location
 import xyz.nietongxue.cfood.domain.location.Relative
+import xyz.nietongxue.cfood.domain.move.GoToAction
 import xyz.nietongxue.cfood.domain.move.MoveAction
 import xyz.nietongxue.cfood.domain.move.PathPlan
 import xyz.nietongxue.cfood.domain.path.PathFinder
@@ -32,11 +33,6 @@ class Storage(
 const val storageStuffStr = "$FACILITY:type:$STORAGE"
 val storageLocation = Relative(storageStuffStr)
 
-fun rangerToStorageAction(from: Location, world: World): Action {
-    val path = PathFinder(world.localMap!!).findPath(
-        world.locationService.position(from), world.locationService.position(
-            counterLocation
-        )
-    )
-    return MoveAction(counterLocation, PathPlan(path), false)
+fun rangerToStorageAction(world: World): Action {
+    return GoToAction(world.stuffService.getStuff(storageStuffStr) as Storage, priority = false)
 }

@@ -106,10 +106,10 @@ class VisibleService(val world: World) {
                 Physics(p.x, p.y, 0, 0)
             }
 
-            is Object -> world.objectService.locations.get(stuff.id)?.let {
-                val p = world.locationService.position(it)
-                Physics(p.x, p.y, 2, 0)
-            }
+//            is Object -> world.objectService.locations.get(stuff.id)?.let {
+//                val p = world.locationService.position(it)
+//                Physics(p.x, p.y, 2, 0)
+//            }
 
             else -> null
         }

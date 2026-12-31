@@ -2,7 +2,7 @@ package xyz.nietongxue.cfood.domain.customer
 
 import xyz.nietongxue.cfood.domain.action.*
 import xyz.nietongxue.cfood.domain.facility.HouseService
-import xyz.nietongxue.cfood.domain.facility.moveToGateAction
+import xyz.nietongxue.cfood.domain.facility.toGateAction
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.move.moveAction
 import xyz.nietongxue.cfood.domain.obj.Object
@@ -32,7 +32,7 @@ class TakeSeatAbility(
                     else
                         changeTo(whenNotPatience).trace(actor.id, "没耐心了。")
                 } else {
-                    val move = moveAction(customer.location, seat.location, world)
+                    val move = moveAction(seat.location)
                     val seatDown = TryTakeSeatAction(seat)
                     customer.state.setWaiting(world, customer)
                     changeTo(move, seatDown).trace(actor.id, "找到，将移动到座位")
@@ -45,7 +45,7 @@ class TakeSeatAbility(
                     if (houseService.seatAvailable(action.port)) {
                         houseService.takeSeat(action.port, customer.id)
                         customer.state.setWaiting(world, customer)
-                        changeTo(OrderRequestAction()).event(actor.id, "已落座，请求点餐")
+                        changeTo(OrderRequestAction(action.port.facilityId)).event(actor.id, "已落座，请求点餐")
                     } else {
                         customer.state.setWaiting(world, customer)
                         changeTo(FindSeatAction()).trace(actor.id, "座位已被占用，重新找。")
@@ -53,7 +53,7 @@ class TakeSeatAbility(
                 } else {
                     customer.state.setWaiting(world, customer)
                     insert(
-                        moveAction(customer.location, action.port.location, world)
+                        moveAction(action.port.location)
                     ).trace(actor.id, "将移动到座位")
                 }
             }
@@ -77,7 +77,7 @@ class OrderRequestAbility(
     override fun act(action: Action): DoAction {
         return when (action) {
             is OrderRequestAction -> {
-                orderingService.request(OrderingTask(actor.id, (actor as HasLocation).location))
+                orderingService.request(OrderingTask(actor.id, (actor as HasLocation).location, action.tableId))
                 changeTo(WaitAndEatAction())
             }
 
@@ -106,7 +106,7 @@ class WaitAndEatAbility(
                     action.nextTure().trace(actor.id, "吃 - $newPercent", eatingObject.id)
                 } else {
                     if (customer.state.hasAteAll(customer, world)) {
-                        changeTo(ReleaseSeat(), moveToGateAction(), LeaveAction()).event(
+                        changeTo(ReleaseSeat(), toGateAction(world), LeaveAction()).event(
                             actor.id,
                             "已吃完，开始离开"
                         )
@@ -136,7 +136,7 @@ class LeaveAbility(val actor: Actor, val job: Job, val customer: Customer, val w
 
             is LeaveAction -> {
                 world.houseService.unTakeSeat(customer.id)
-                logEvent(actor.id,"放弃座位")
+                logEvent(actor.id, "放弃座位")
                 customer.state.inShop = false
                 finish().shop(customer.id, "离开")
             }

@@ -14,7 +14,7 @@ data class Point(val x: Int, val y: Int)
  * 寻路配置
  */
 class Config {
-    var allowDiagonal: Boolean = false // 是否允许斜角
+    var allowDiagonal: Boolean = true // 是否允许斜角
     var heuristic: Heuristic = Heuristic.MANHATTAN // 距离算法
 }
 
@@ -75,6 +75,7 @@ class PathFinder(val map: GameMap, val config: Config = Config()) {
     //TODO，很多地方 new PathFinder，需要搞成是world 单例的。
     private val pathCache = mutableMapOf<Pair<Position, Position>, List<Position>>()
 
+
     fun findPath(start: Position, end: Position): List<Position> {
         return pathCache.getOrPut(start to end) {
             findPath(start.x, start.y, end.x, end.y).map { Point(it.x, it.y) }
@@ -82,9 +83,19 @@ class PathFinder(val map: GameMap, val config: Config = Config()) {
         }
     }
 
-    fun pathDistance(start: Position, end: Position): Int {
-        return findPath(start, end).size
+    fun findPath(start: Position, ends: Collection<Position>): List<Position> {
+        return ends.map { findPath(start, it) }.filter { it.isNotEmpty() }.minBy { it.size }
     }
+
+    fun pathDistance(start: Position, end: Position): Int {
+        return findPath(start, end).size.let {
+            when (it) {
+                0 -> Int.MAX_VALUE
+                else -> it - 1 //path size = 1， 两点相同。
+            }
+        }
+    }
+
 
     fun findPath(startX: Int, startY: Int, endX: Int, endY: Int): List<Point> {
         if (!map.isWalkable(endX, endY)) {

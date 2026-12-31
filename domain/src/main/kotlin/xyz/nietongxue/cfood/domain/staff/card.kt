@@ -29,7 +29,7 @@ data class StaffCard(
                 locationService = locationService,
                 world = this
             )
-            employee.location = counterLocation
+            employee.location = counterLocation.plus(10,10)
             staffService.staff.add(employee)
             ActionLogging.shop(employee.id, "存在", listOf())
         }

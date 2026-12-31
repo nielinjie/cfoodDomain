@@ -13,11 +13,11 @@ class DeliverTask(
     val objId: Id,
     val orderId: Id,
     val customerId: Id,
-    val location: Location,
+    val accepter: Id,
     override val id: Id = v7()
 ) : Task {}
 
-class DeliveringForOrder(val location: Location, val customerId: Id)
+class DeliveringForOrder(val location: Location, val customerId: Id,val tableId:Id)
 class DeliverService(val world: World) : BaseTaskManager<DeliverTask>() {
     override val logger = getLogger<DeliverService>()
 

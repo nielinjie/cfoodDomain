@@ -1,29 +1,20 @@
 package xyz.nietongxue.cfood.domain.logistic
 
-import xyz.nietongxue.cfood.domain.action.Ability
-import xyz.nietongxue.cfood.domain.action.Action
-import xyz.nietongxue.cfood.domain.action.Actor
-import xyz.nietongxue.cfood.domain.action.DoAction
-import xyz.nietongxue.cfood.domain.action.Job
-import xyz.nietongxue.cfood.domain.action.event
-import xyz.nietongxue.cfood.domain.action.trace
-import xyz.nietongxue.cfood.domain.carry.LoadAction
+import xyz.nietongxue.cfood.domain.action.*
+import xyz.nietongxue.cfood.domain.carry.LoadFromAction
+import xyz.nietongxue.cfood.domain.carry.PutToAction
+import xyz.nietongxue.cfood.domain.carry.TransformFromAction
 import xyz.nietongxue.cfood.domain.carry.TransformToAction
-import xyz.nietongxue.cfood.domain.carry.UnloadAction
 import xyz.nietongxue.cfood.domain.facility.rangerToStorageAction
 import xyz.nietongxue.cfood.domain.location.LocationService
 import xyz.nietongxue.cfood.domain.map.GameMap
+import xyz.nietongxue.cfood.domain.move.GoToAction
 import xyz.nietongxue.cfood.domain.move.Movable
-import xyz.nietongxue.cfood.domain.move.MoveAction
-import xyz.nietongxue.cfood.domain.move.PathPlan
 import xyz.nietongxue.cfood.domain.obj.ObjectService
 import xyz.nietongxue.cfood.domain.staff.CheckLogisticTaskAction
 import xyz.nietongxue.cfood.domain.staff.LogisticTaskStateUpdate
-import xyz.nietongxue.cfood.domain.task.CheckTaskAction
 import xyz.nietongxue.cfood.domain.task.TaskHandle
-import xyz.nietongxue.cfood.domain.task.TaskStateUpdate
 import xyz.nietongxue.cfood.domain.world.World
-import kotlin.math.log
 
 /**
  * 物流能力
@@ -38,63 +29,50 @@ class LogisticAbility(
     val world: World
 ) : Ability() {
 
-    private fun LogisticUnloadTask.toActions(actor: Movable): List<Action> {
-        //TODO 在展开任务时锁定对象，有潜在问题。到锁定时有可能变化。如果此时没有可用对象，如何展开任务？考虑改进为在子任务中寻找、锁定对象。
-        val obj = objectService.getOneFree(this.productId)?.id ?: return listOf()
-        val objLocation = objectService.getLocation(obj)
 
-        return listOf(
-            MoveAction(
-                objLocation,
-                PathPlan.create(
-                    locationService.position(actor.location),
-                    locationService.position(objLocation),
-                    localMap
-                )
-            ),
-            LoadAction(objLocation, obj),
-            MoveAction(
-                this.dest,
-                PathPlan.create(locationService.position(objLocation), locationService.position(this.dest), localMap)
-            ),
-            UnloadAction(this.dest),
-            LogisticTaskStateUpdate(this.id),
-            rangerToStorageAction(this.dest, world = world)
-        )
-    }
-
-    private fun LogisticTransformTask.toActions(actor: Movable): List<Action> {
+    private fun LogisticSupplyTask.toActions(actor: Actor): List<Action> {
         //TODO 在展开任务时锁定对象，有潜在问题。到锁定时有可能变化。如果此时没有可用对象，如何展开任务？考虑改进为在子任务中寻找、锁定对象。
         val obj = objectService.getOneFree(this.productId)?.id ?: return listOf<Action>().also {
             logTrace((actor as Actor).id, "没有可用的 ${this.productId}")
         }
-        val objLocation = objectService.getLocation(obj)
+        val holder = objectService.heldBy[obj]?.let { world.houseService.getFacility(it) } ?: error("no such facility")
+        val dest = world.houseService.getFacility(this.to) ?: error("no such facility")
 
         return listOf(
-            MoveAction(
-                objLocation,
-                PathPlan.create(
-                    locationService.position(actor.location),
-                    locationService.position(objLocation),
-                    localMap
-                )
+            GoToAction(
+                holder,
             ),
-            LoadAction(objLocation, obj),
-            MoveAction(
-                this.dest,
-                PathPlan.create(
-                    locationService.position(objLocation),
-                    locationService.position(this.dest),
-                    localMap
-                )
-            ),
+            LoadFromAction(obj, holder.id),
+            TransformFromAction(obj, null),
+            GoToAction(dest),
+            PutToAction(obj, dest.id),
             TransformToAction(
-                this.dest,
                 obj,
-                this.accepter
+                this.to
             ),
             LogisticTaskStateUpdate(this.id),
-            rangerToStorageAction(this.dest, world = world)
+            rangerToStorageAction(world = world)
+        )
+    }
+    private fun LogisticTransformTask.toActions(actor: Actor): List<Action> {
+
+        val holder = objectService.heldBy[obj]?.let { world.houseService.getFacility(it) } ?: error("no such facility")
+        val dest = world.houseService.getFacility(this.to) ?: error("no such facility")
+
+        return listOf(
+            GoToAction(
+                holder,
+            ),
+            LoadFromAction(obj, holder.id),
+            TransformFromAction(obj, from),
+            GoToAction(dest),
+            PutToAction(obj, dest.id),
+            TransformToAction(
+                obj,
+                this.to
+            ),
+            LogisticTaskStateUpdate(this.id),
+            rangerToStorageAction(world = world)
         )
     }
 
@@ -122,8 +100,8 @@ class LogisticAbility(
                             (job as TaskHandle<LogisticTask>).task = task
 
                             val actions = when (task) {
-                                is LogisticUnloadTask -> task.toActions(actor)
                                 is LogisticTransformTask -> task.toActions(actor)
+                                is LogisticSupplyTask -> task.toActions(actor)
                                 else -> error("Unknown task type")
                             }
 

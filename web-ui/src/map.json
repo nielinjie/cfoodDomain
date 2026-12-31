@@ -40,8 +40,8 @@
       "ports": [
         {
           "name": "port1",
-          "refX": 0,
-          "refY": 0
+          "refX": 10,
+          "refY": 10
         }
       ]
     },
@@ -59,8 +59,8 @@
       "ports": [
         {
           "name": "port1",
-          "refX": 3,
-          "refY": 3
+          "refX": 10,
+          "refY": 10
         }
       ]
     },
@@ -78,8 +78,8 @@
       "ports": [
         {
           "name": "port1",
-          "refX": 0,
-          "refY": 2
+          "refX": 5,
+          "refY": 5
         }
       ]
     },

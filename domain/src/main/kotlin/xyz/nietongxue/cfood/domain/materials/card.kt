@@ -27,7 +27,7 @@ data class MaterialCard(
         with(world) {
             val storageId = (stuffService.getStuff("$FACILITY:type:$STORAGE") as Storage).id
             entries.forEach {
-                objectService.inputByCode(it.productCode, it.quantity, storageLocation)
+                objectService.inputByCode(it.productCode, it.quantity, storageId, null)
             }
             actionLogging.shop(storageId, "原材料进入。", listOf())
         }

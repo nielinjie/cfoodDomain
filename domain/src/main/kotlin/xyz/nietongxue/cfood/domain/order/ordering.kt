@@ -24,7 +24,7 @@ class Menu(val items: List<MenuItem>) {
     }
 }
 
-class OrderingTask(val customerId: Id, val location: Location, override val id: Id = v7()) : Task {}
+class OrderingTask(val customerId: Id, val location: Location,val tableId:Id, override val id: Id = v7()) : Task {}
 class OrderingService(val world: World) : BaseTaskManager<OrderingTask>() {
     override val logger = getLogger<OrderingService>()
 

@@ -13,16 +13,7 @@ import xyz.nietongxue.cfood.domain.task.TaskState
 @JsExport
 interface LogisticTask : Task
 
-/**
- * 物流卸载任务
- */
-@JsExport
-data class LogisticUnloadTask(
-    override val id: Id = v7(),
-    val productId: Id,
-    val quantity: Int,
-    val dest: Location
-) : LogisticTask
+
 
 /**
  * 物流转运任务
@@ -30,10 +21,20 @@ data class LogisticUnloadTask(
 @JsExport
 data class LogisticTransformTask(
     override val id: Id = v7(),
+    val obj: Id,
+    val from: Id,
+    val to: Id,
+) : LogisticTask
+
+/**
+ * 物流供应任务
+ */
+
+data class LogisticSupplyTask(
+    override val id: Id = v7(),
     val productId: Id,
     val quantity: Int,
-    val dest: Location,
-    val accepter: Id
+    val to: Id,
 ) : LogisticTask
 
 

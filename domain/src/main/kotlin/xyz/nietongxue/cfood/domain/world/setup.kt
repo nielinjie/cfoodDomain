@@ -175,8 +175,7 @@ private val facilityTypes = listOf("Stove", "Counter", "Storage", "Table", "Gate
 private val staffTypes = listOf("Carrier", "Waiter")
 
 fun World.setupFromDeclare(worldDeclare: WorldDeclare) {
-    val localMap = SimpleMap(worldDeclare.map.width, worldDeclare.map.height)
-    this.localMap = localMap
+    this.localMap = SimpleMap(worldDeclare.map.width, worldDeclare.map.height,this)
 
     worldDeclare.facilities.forEach { station ->
         val id = v7()
