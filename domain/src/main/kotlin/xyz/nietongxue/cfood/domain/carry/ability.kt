@@ -30,28 +30,12 @@ class CarryAbility(
 
 
                 is TransformToAction -> {
-//                    val facility = houseService.getFacility(action.accepter) ?: error("No such facility")
-//                    if (!locationService.canTouch(
-//                            actor.location, facility
-//                        )
-//                    ) error("Not at the same position")
-
-//                    if (actor.carrying == null) error("carrying ==null")
-
-//                    actor.carrying = null
                     objectService.transfer(action.obj, action.to, actor.id)
                     finish().event(actor.id, "转交对象", action.obj, action.to)
                 }
 
                 is TransformFromAction -> {
-//                    val facility = houseService.getFacility(action.from) ?: error("No such facility")
-//                    if (!locationService.canTouch(
-//                            actor.location, facility
-//                        )
-//                    ) error("Not at the same position")
-//                    if (actor.carrying != null) error("carrying != null")
                     objectService.transfer(action.obj, actor.id, action.from)
-//                    actor.carrying = action.obj
                     finish().event(actor.id, "从...获取对象", action.obj)
                 }
 

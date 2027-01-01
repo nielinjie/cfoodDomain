@@ -193,15 +193,13 @@ abstract class Actor(
         }
     }
 
-    fun doOneAction(action: Action): ActionResult {
+    fun doOneAction(action: Action): ActionResult? {
         for (worker in abilities()) {
             when (val result = worker.act(action)) {
                 is Either.Left<*, *> -> continue
                 is Either.Right<*, *> -> return result.value as ActionResult
             }
         }
-        console.log("debugging actions")
-        console.log(this.abilities())
         error("no worker for ${action::class.simpleName}, actor = ${this::class.simpleName} and staff = ${(this as? Staff)?.name}")
     }
 }
