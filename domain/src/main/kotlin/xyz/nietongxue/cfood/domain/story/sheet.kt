@@ -1,6 +1,7 @@
 package xyz.nietongxue.cfood.domain.story
 
 import xyz.nietongxue.cfood.domain.base.Duration
+import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.base.normal
 import xyz.nietongxue.cfood.domain.customer.*
 import xyz.nietongxue.cfood.domain.materials.MaterialCard
@@ -8,13 +9,23 @@ import xyz.nietongxue.cfood.domain.materials.MaterialEntry
 import xyz.nietongxue.cfood.domain.recipe.RecipeCard
 import xyz.nietongxue.cfood.domain.recipe.recipeExample
 import xyz.nietongxue.cfood.domain.staff.StaffCard
+import xyz.nietongxue.cfood.domain.world.TimeListener
+import xyz.nietongxue.cfood.domain.world.World
 
 
 /**
  * 卡片流，一定程度上就是故事情节。
  */
-object Sheet {
+class Sheet(val world: World) : TimeListener{
+    init {
+        world.addTimeListener(this)
+    }
 
+    override fun onSeasonBegin(time: Time) {
+        this.scheduled.addAll(schedule(time.tick..<time.tick + Balance.Time.SeasonTicks))
+    }
+
+    val scheduled: MutableList<Scheduled> = mutableListOf()
 
     /**
      * 按时间排期的卡片流。

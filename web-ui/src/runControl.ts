@@ -76,16 +76,6 @@ function stopRun(): void {
     updateStatus('已停止')
 }
 
-// 停止仿真（出错调用）：回到停止状态并禁用输入顾客
-function stopSimulation(): void {
-    stopRun()
-
-    const inputCustomerBtn = document.getElementById('inputCustomerBtn') as HTMLButtonElement | null
-    if (inputCustomerBtn) {
-        inputCustomerBtn.disabled = true
-    }
-}
-
 // 按指定档位启动（或切档）仿真：重建定时器以应用新间隔
 function startRun(gear: SpeedGear): void {
     if (simulationInterval) {
@@ -105,7 +95,7 @@ function startRun(gear: SpeedGear): void {
         } catch (error: any) {
             console.error('Tick 错误:', error)
             hooks?.onLog?.(`❌ Tick 错误: ${error.message}`)
-            stopSimulation()
+            stopRun()
         }
     }, config.intervalMs)
 }
@@ -120,12 +110,6 @@ async function toggleRun(): Promise<void> {
 
     const ready = hooks ? await hooks.prepare() : false
     if (!ready) return
-
-    // 仿真启动后允许手动输入顾客
-    const inputCustomerBtn = document.getElementById('inputCustomerBtn') as HTMLButtonElement | null
-    if (inputCustomerBtn) {
-        inputCustomerBtn.disabled = false
-    }
 
     hooks?.onLog?.('🚀 启动仿真...')
     startRun(speedGear)

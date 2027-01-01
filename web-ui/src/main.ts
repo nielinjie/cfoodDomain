@@ -57,7 +57,6 @@ function initDemoPage(): void {
     // 获取页面元素
     const outputDiv = document.getElementById('output')
     const actionLogPanel = document.getElementById('actionLogPanel')
-    const inputCustomerBtn = document.getElementById('inputCustomerBtn') as HTMLButtonElement
 
     // Action Logging 工具按钮
     const scrollToBottomBtn = document.getElementById('scrollToBottomBtn')
@@ -121,22 +120,6 @@ function initDemoPage(): void {
         },
         onLog: (message) => addOutputLine(outputDiv, message),
     })
-
-    // 绑定输入顾客按钮
-    if (inputCustomerBtn) {
-        inputCustomerBtn.addEventListener('click', () => {
-            if (!story) return
-
-            try {
-                story.inputCustomer()
-                refreshCards(story)
-                addOutputLine(outputDiv, '👤 已输入一位顾客')
-            } catch (error: any) {
-                addOutputLine(outputDiv, `❌ 输入顾客失败: ${error.message}`)
-                console.error('输入顾客错误:', error)
-            }
-        })
-    }
 }
 
 // 切换输出面板的显示/隐藏

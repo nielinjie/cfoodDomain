@@ -18,7 +18,6 @@ import xyz.nietongxue.cfood.visible.Visible
 import xyz.nietongxue.cfood.visible.VisibleInLine
 import xyz.nietongxue.cfood.visible.VisibleService
 
-private const val CARD_RELATIVE_TIME = 20L
 
 @JsExport
 val story = Story()
@@ -31,7 +30,6 @@ class Story {
         World()
         world!!.setupMap(mapJson)
         world!!.setupProducts(productsJson)
-        world!!.cardsService.schedule()
         visibleService = VisibleService(world!!)
         cardVisibleService = CardVisibleService(world!!)
     }
@@ -40,10 +38,7 @@ class Story {
         world!!.tick()
     }
 
-    fun inputCustomer() {
-        val card = CustomerCard(getNames().single(), ProductWish("TOMATO_EGG"))
-        world!!.cardsService.push(card, CARD_RELATIVE_TIME)
-    }
+
 
     fun actionLogging(): Array<LogRecord> {
         return ActionLogging.getRecords()

@@ -23,6 +23,18 @@ data class Time(val tick: Long) {
     fun plus(duration: Duration): Time {
         return Time(tick + duration.tick)
     }
+    fun isHourBegin(): Boolean {
+        return tick % HourTicks == 0L
+    }
+    fun isDayBegin(): Boolean {
+        return tick % DayTicks == 0L
+    }
+    fun isSeasonBegin(): Boolean {
+        return tick % SeasonTicks == 0L
+    }
+    fun isYearBegin(): Boolean {
+        return tick % YearTicks == 0L
+    }
 }
 
 data class Duration(val tick: Long) {

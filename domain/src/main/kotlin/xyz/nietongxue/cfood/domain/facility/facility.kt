@@ -1,5 +1,6 @@
 package xyz.nietongxue.cfood.domain.facility
 
+import xyz.nietongxue.cfood.domain.action.Actor
 import kotlin.js.ExperimentalJsExport
 import kotlin.js.JsExport
 import xyz.nietongxue.cfood.domain.base.HasId
@@ -10,6 +11,7 @@ import xyz.nietongxue.cfood.domain.location.Position
 import xyz.nietongxue.cfood.domain.location.Relative
 import xyz.nietongxue.cfood.domain.move.HasLocation
 import xyz.nietongxue.cfood.domain.station.Station
+import xyz.nietongxue.cfood.domain.world.HasActors
 import xyz.nietongxue.cfood.domain.world.HasSize
 import xyz.nietongxue.cfood.domain.world.Names.FACILITY
 import xyz.nietongxue.cfood.domain.world.StuffStr
@@ -21,7 +23,6 @@ import xyz.nietongxue.cfood.domain.world.facilityAndId
  */
 @JsExport
 interface Facility : HasId, HasLocation, HasName, HasSize, HasPorts, HasHealth
-
 
 
 @JsExport
@@ -62,7 +63,7 @@ data class Port(
  * 房屋服务 - 管理设施
  */
 
-class HouseService(val world: World) {
+class HouseService(val world: World) : HasActors {
     fun getFacility(id: Id): Facility? {
         return facilities.find { it.id == id }
     }
@@ -80,6 +81,9 @@ class HouseService(val world: World) {
             "gate" -> facilities.filterIsInstance<Gate>()
             else -> emptyList()
         }
+    }
+    init {
+        world.addTimeListener(this)
     }
 
     /**
@@ -129,6 +133,9 @@ class HouseService(val world: World) {
      * 座位上坐着谁？
      */
     val seats: MutableMap<Port, Id> = mutableMapOf()
+    override fun getActors(): List<Actor> {
+        return facilities.filterIsInstance<Actor>()
+    }
 }
 
 /**

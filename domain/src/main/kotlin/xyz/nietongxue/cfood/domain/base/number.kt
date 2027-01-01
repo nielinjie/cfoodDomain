@@ -3,6 +3,9 @@ package xyz.nietongxue.cfood.domain.base
 import kotlin.math.max
 import kotlin.math.min
 
+/**
+ * 分数
+ */
 data class Fraction(val numerator: Int, val denominator: Int) {
 
     fun percent(): Int = numerator * 100 / denominator
@@ -27,6 +30,10 @@ data class Fraction(val numerator: Int, val denominator: Int) {
         }
     }
 }
+
+/**
+ * 计算百分比
+ */
 
 fun percent(numerator: Number, denominator: Number = 1, clamp: Boolean = false): Int {
     return Fraction.fromTowNumber(numerator, denominator).percent().let {

@@ -1,22 +1,27 @@
 package xyz.nietongxue.cfood.domain.story
 
 import xyz.nietongxue.cfood.domain.base.Id
+import xyz.nietongxue.cfood.domain.base.Time
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.world.World
+import xyz.nietongxue.cfood.domain.world.TimeListener
 
 
 data class Scheduled(val time: Long, val card: Card)
 data class HistoryItem(val time: Long, val card: Card, val result: Any?)
 
+
+/**
+ * 可见、可用的。
+ */
 class Coming(
-    val world: World
+    val sheet: Sheet
 ) {
     val cards: MutableList<Scheduled> = mutableListOf()
-
-
-    fun push(scheduled: Scheduled) {
-        cards.add(scheduled)
-//        ActionLogging.story(scheduled.card.id, "卡片出现 - ${scheduled.card.brief}", listOf())
+    fun dump(range: LongRange){
+        sheet.scheduled.filter { it.time in range }.also {
+            cards.addAll(it)
+        }
     }
 }
 
@@ -68,25 +73,24 @@ class Package(
 }
 
 
-class CardsService(val world: World) {
+class CardsService(val world: World) : TimeListener {
     val history: MutableList<HistoryItem> = mutableListOf()
-    val coming: Coming = Coming(world)
+    val coming: Coming = Coming(world.sheet)
     val slot: Slot = Slot()
     val pck: Package = Package()
     var autoUseCardsInPackage: Boolean = true
 
-    /**
-     * TODO 分次加载 card。
-     */
-    fun schedule() {
-        Sheet.schedule(0L..Balance.Time.Year.times(1).tick).forEach {
-            coming.push(it)
-        }
+    init {
+        world.addTimeListener(this)
     }
 
-    fun push(card: Card, relativeTime: Long) {
-        coming.push(Scheduled(time = world.time.tick + relativeTime, card = card))
+
+
+    override fun onDayBegin(time: Time) {
+        coming.dump(time.tick..<time.tick + Balance.Time.DayTicks)
     }
+
+
 
     private fun use(card: Card) {
         require(slot.contains(card))
@@ -170,6 +174,14 @@ class CardsService(val world: World) {
         val newOrderedCards = ids.map { id -> pck.cards.find { it.id == id }!! }
         pck.cards.clear()
         pck.cards.addAll(newOrderedCards)
+    }
+
+    override fun onTick(time: Time) {
+        val cardTick = this.tick()
+        if (cardTick)
+            this.useInSlot()
+        else
+            error("card ticked failed")
     }
 }
 

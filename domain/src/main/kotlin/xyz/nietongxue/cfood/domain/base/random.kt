@@ -7,6 +7,9 @@ import kotlin.math.roundToLong
 import kotlin.math.sqrt
 import kotlin.random.Random
 
+/**
+ * 权重
+ */
 class Wights {
     val wights: MutableMap<Int, Int> = mutableMapOf()
     fun wight(index: Int, wight: Int) {
@@ -23,6 +26,9 @@ class Wights {
     }
 }
 
+/**
+ * 根据给定的权重从列表中采样
+ */
 fun <T> sample(wights: Wights = Wights(), list: List<T>): T {
     require(list.isNotEmpty()) { "无法从空列表中采样" }
     val weightIterator = wights.seq().iterator()
@@ -37,6 +43,9 @@ fun <T> sample(wights: Wights = Wights(), list: List<T>): T {
     return list.last()
 }
 
+/**
+ * 从给定的区间中生成一个符合正态分布的随机数
+ */
 fun LongRange.normal(): Long {
     require(!isEmpty()) { "区间不能为空" }
     if (start == endInclusive) return start
@@ -50,6 +59,10 @@ fun LongRange.normal(): Long {
     val z = sqrt(-2.0 * ln(u1)) * cos(2.0 * PI * u2)
     return (mean + z * sigma).roundToLong().coerceIn(start, endInclusive)
 }
+
+/**
+ * 以给定的中心和宽度生成一个符合正态分布的随机数
+ */
 
 fun random(center: Long, width: Int): Long {
     return (center - width..center + width).normal()

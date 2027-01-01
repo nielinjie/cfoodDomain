@@ -19,7 +19,7 @@ import xyz.nietongxue.cfood.domain.recipe.RecipeService
 import xyz.nietongxue.cfood.domain.routing.RoutingService
 import xyz.nietongxue.cfood.domain.staff.StaffService
 import xyz.nietongxue.cfood.domain.story.CardsService
-import xyz.nietongxue.cfood.domain.story.Coming
+import xyz.nietongxue.cfood.domain.story.Sheet
 
 
 var world: World? = null
@@ -30,6 +30,10 @@ var world: World? = null
 
 
 class World {
+
+    private val timeListeners = mutableListOf<TimeListener>()
+
+    val sheet: Sheet = Sheet(this)
     val productService: ProductService = ProductService()
     val bomService: BOMService = BOMService(productService)
     val routingService: RoutingService = RoutingService()
@@ -42,7 +46,7 @@ class World {
     )
     val objectService: ObjectService = ObjectService(productService)
     val logisticService: LogisticService = LogisticService()
-    val staffService: StaffService = StaffService()
+    val staffService: StaffService = StaffService(this)
     val houseService: HouseService = HouseService(this)
     var localMap: GameMap? = null  // @JsExport 会自动保持属性名
     val actionLogging: ActionLogging = ActionLogging  // 暴露 ActionLogging
@@ -54,6 +58,13 @@ class World {
     val recipeService = RecipeService(this)
     val cardsService = CardsService(this)
     var time: Time = Time(0)
+
+
+    fun addTimeListener(listener: TimeListener) {
+        if (!timeListeners.contains(listener)) {
+            timeListeners.add(listener)
+        }
+    }
 
     init {
         world = this
@@ -77,20 +88,21 @@ class World {
     }
 
     fun tick() {
-        staffService.staff.forEach {
-            (it as? Actor)?.tick()
+
+
+        timeListeners.forEach { it.onTick(time) }
+        if (time.isYearBegin()) {
+            timeListeners.forEach { it.onYearBegin(time) }
         }
-        houseService.facilities.forEach {
-            (it as? Actor)?.tick()
+        if (time.isSeasonBegin()) {
+            timeListeners.forEach { it.onSeasonBegin(time) }
         }
-        customerService.customers.forEach {
-            (it.value as? Actor)?.tick()
+        if (time.isDayBegin()) {
+            timeListeners.forEach { it.onDayBegin(time) }
         }
-        val cardTick = cardsService.tick()
-        if (cardTick)
-            cardsService.useInSlot()
-        else
-            error("card ticked failed")
+        if (time.isHourBegin()) {
+            timeListeners.forEach { it.onHourBegin(time) }
+        }
         time = time.next()
     }
 
@@ -99,3 +111,18 @@ class World {
     }
 }
 
+
+interface TimeListener {
+    fun onTick(time: Time) {}
+    fun onHourBegin(time: Time) {}
+    fun onDayBegin(time: Time) {}
+    fun onSeasonBegin(time: Time) {}
+    fun onYearBegin(time: Time) {}
+}
+
+interface HasActors : TimeListener {
+    fun getActors(): List<Actor>
+    override fun onTick(time: Time) {
+        getActors().forEach { it.tick() }
+    }
+}

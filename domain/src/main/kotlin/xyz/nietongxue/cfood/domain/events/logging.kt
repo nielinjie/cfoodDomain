@@ -25,7 +25,7 @@ enum class LogLevel {
 data class LogRecord(
     val message: String,
     val level: LogLevel = LogLevel.EVENTS,
-    val timestamp: Double = JsInterop.now().toDouble(),
+    val timestamp: Double = JsInterop.now(),
     val time: Double
 )
 
