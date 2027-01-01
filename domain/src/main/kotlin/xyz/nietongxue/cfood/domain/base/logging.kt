@@ -1,6 +1,4 @@
-package xyz.nietongxue.cfood.domain.logging
-
-import xyz.nietongxue.cfood.domain.base.JsInterop
+package xyz.nietongxue.cfood.domain.base
 
 /**
  * 简单的日志级别

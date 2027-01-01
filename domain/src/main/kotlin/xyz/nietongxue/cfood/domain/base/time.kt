@@ -1,10 +1,12 @@
 package xyz.nietongxue.cfood.domain.base
 
+import kotlinx.serialization.Serializable
 import xyz.nietongxue.cfood.domain.story.Balance.Time.DayTicks
 import xyz.nietongxue.cfood.domain.story.Balance.Time.HourTicks
 import xyz.nietongxue.cfood.domain.story.Balance.Time.SeasonTicks
 import xyz.nietongxue.cfood.domain.story.Balance.Time.YearTicks
 
+@Serializable
 data class Time(val tick: Long) {
     fun plusHours(hours: Int): Time {
         return this.plus(Duration.hours(hours))
@@ -53,7 +55,7 @@ enum class PeriodUnit {
     HOUR,
     DAY, SEASON, YEAR
 }
-
+@Serializable
 data class Period(val start: Time, val end: Time) {
     fun contains(time: Time): Boolean {
         return time.tick >= start.tick && time.tick < end.tick
@@ -90,7 +92,7 @@ data class Period(val start: Time, val end: Time) {
     }
 
 }
-
+@Serializable
 data class NamedPeriod(val name: Int, val unit: PeriodUnit, val period: Period) {
 }
 

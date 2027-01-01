@@ -4,7 +4,6 @@ import xyz.nietongxue.cfood.domain.base.Either
 import xyz.nietongxue.cfood.domain.base.NotMe
 import xyz.nietongxue.cfood.domain.events.ActionLogging
 import xyz.nietongxue.cfood.domain.facility.HasHealth
-import xyz.nietongxue.cfood.domain.logging.getLogger
 import xyz.nietongxue.cfood.domain.staff.Staff
 import xyz.nietongxue.cfood.domain.world.World
 

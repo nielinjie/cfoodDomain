@@ -3,7 +3,7 @@ package xyz.nietongxue.cfood.domain.task
 import xyz.nietongxue.cfood.domain.action.Action
 import xyz.nietongxue.cfood.domain.base.HasId
 import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.logging.Logger
+import xyz.nietongxue.cfood.domain.base.Logger
 
 /**
  * 任务接口

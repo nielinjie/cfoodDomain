@@ -4,7 +4,7 @@ import xyz.nietongxue.cfood.domain.base.Id
 import xyz.nietongxue.cfood.domain.base.v7
 import xyz.nietongxue.cfood.domain.customer.Liking
 import xyz.nietongxue.cfood.domain.location.Location
-import xyz.nietongxue.cfood.domain.logging.getLogger
+import xyz.nietongxue.cfood.domain.base.getLogger
 import xyz.nietongxue.cfood.domain.product.Product
 import xyz.nietongxue.cfood.domain.product.ProductType
 import xyz.nietongxue.cfood.domain.task.BaseTaskManager

@@ -1,5 +1,9 @@
 package xyz.nietongxue.cfood.domain.story
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.encodeToJsonElement
+import xyz.nietongxue.cfood.domain.base.NamedPeriod
 import xyz.nietongxue.cfood.domain.base.ReadableStream
 import xyz.nietongxue.cfood.domain.customer.*
 import xyz.nietongxue.cfood.domain.events.ActionLogging
@@ -84,7 +88,12 @@ class Story {
     fun reorderCards(ids: List<String>) {
         world!!.cardsService.reorderInPackage(ids)
     }
-    fun autoUseInPackage(on: Boolean){
+
+    fun autoUseInPackage(on: Boolean) {
         world!!.cardsService.setAutoUseInPackage(on)
+    }
+
+    fun eventsByHour(): String {
+        return Json.encodeToString(xyz.nietongxue.cfood.domain.events.Statistics.eventsByHour())
     }
 }

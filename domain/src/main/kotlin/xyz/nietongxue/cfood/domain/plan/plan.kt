@@ -1,7 +1,7 @@
 package xyz.nietongxue.cfood.domain.plan
 
 import xyz.nietongxue.cfood.domain.base.Id
-import xyz.nietongxue.cfood.domain.logging.getLogger
+import xyz.nietongxue.cfood.domain.base.getLogger
 import xyz.nietongxue.cfood.domain.operation.Operation
 import xyz.nietongxue.cfood.domain.station.Station
 
